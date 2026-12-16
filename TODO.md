@@ -15,7 +15,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XL] Feuille, courbes, son, clavier, panneau, blocs figés, partage, export, tutoriel
 - [ ] [S] Écouter et régler les sons au casque : kick, snare, gain général, réverb, écho (jamais écoutés)
 - [ ] [S] Faire passer le tutoriel à une personne qui n'a jamais fait de musique (critère « Fini quand »)
-- [ ] [XS] Mettre en ligne : fusionner sur `main` puis `git push`
+- [x] [XS] Mettre en ligne sur https://gridaw.ebgn.fr (dépôt passé public pour recevoir les secrets du VPS)
 - [ ] [S] Vérifier les raccourcis Alt+… sur Mac (Option tape des caractères) et sur clavier AZERTY
 
 ## Améliorations
