@@ -32,6 +32,8 @@ export class Saisie {
     const p = this.feuille.querySelector(".partie.curseur");
     if (!p) return;
     const r = app.rs[app.curseur.r];
+    const refus = r.param === "resume" && lireValeur(r.param, "");
+    if (refus && "erreur" in refus) return dire(refus.erreur, true);
     const pr = p.getBoundingClientRect();
     const cr = this.cadre.getBoundingClientRect();
     const s = this.input.style;

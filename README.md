@@ -46,6 +46,7 @@ Le code de la feuille, `app/static/js/tableur/` :
 | `modele.js` | pistes, lignes, cases, parties ; découper, fusionner, splitter (sans DOM) |
 | `courbes.js` | les courbes entre les valeurs posées, bornées à chaque son |
 | `audio.js` | synthèse Web Audio, lecture en boucle, export WAV |
+| `bus.js` | circuit d'un groupe : ses effets appliqués au mélange de ses pistes |
 | `selection.js` `edition.js` `presse.js` `pistes.js` | curseur, actions sur les cases, copier-coller, pistes |
 | `rendu.js` `panneau.js` | dessin de la feuille (DOM + canvas) et du panneau |
 | `main.js` `clavier.js` `saisie.js` `commandes.js` | état et historique, touches, saisie dans une case, boutons |

@@ -4,7 +4,18 @@
 // courbe de chaque paramètre à travers ses valeurs.
 
 import { evaluateur, points } from "./courbes.js";
-import { PARAMS, fentes, sons, texteValeur } from "./modele.js";
+import {
+  PARAMS,
+  audible,
+  estGroupe,
+  fentes,
+  groupeDe,
+  ligneVide,
+  membresDe,
+  sons,
+  texteValeur,
+  visibles as lignesVisibles,
+} from "./modele.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ONDES_DESSIN = {
@@ -53,8 +64,6 @@ export const geometrie = (feuille) => {
   return { tete: px(s, "--tete"), col: px(s, "--col"), rang: px(s, "--rang") };
 };
 
-export const audible = (projet, piste) => !piste.muet && (!projet.pistes.some((p) => p.solo) || piste.solo);
-
 /** Reconstruit la feuille. Renvoie, pour chaque ligne visible, la liste de ses éléments de partie. */
 export function dessinerFeuille(feuille, projet) {
   feuille.style.setProperty("--pas", String(projet.pas));
@@ -70,19 +79,24 @@ export function dessinerFeuille(feuille, projet) {
   const parRang = [];
   const calques = [];
   projet.pistes.forEach((piste, ip) => {
-    const section = el("section", `piste${audible(projet, piste) ? "" : " eteinte"}`, {
+    const visibles = lignesVisibles(projet, piste);
+    if (!visibles.length) return; // piste d'un groupe replié
+    const groupe = groupeDe(projet, piste);
+    const genre = estGroupe(piste) ? " groupe" : groupe ? " membre" : "";
+    const section = el("section", `piste${genre}${audible(projet, piste) ? "" : " eteinte"}`, {
       role: "rowgroup",
-      "aria-label": piste.nom,
+      "aria-label": groupe ? `${piste.nom}, dans ${groupe.nom}` : piste.nom,
       "data-ip": ip,
     });
     section.style.setProperty("--teinte", `var(--piste-${piste.couleur})`);
+    if (groupe) section.style.setProperty("--teinte-groupe", `var(--piste-${groupe.couleur})`);
     const canvas = el("canvas", "calque", { "aria-hidden": "true" });
     section.append(canvas);
-    const visibles = piste.params.filter((p) => p === "note" || piste.ouverte);
     for (const param of visibles) {
       const r = parRang.length;
       const ligne = el("div", "ligne", { role: "row", "data-r": r });
-      ligne.append(tete(piste, ip, param), cases(piste, param, r, (parRang[r] = []), projet.temps));
+      const cs = param === "resume" ? ligneVide(projet.pas, param) : piste.lignes[param];
+      ligne.append(tete(piste, ip, param), cases(piste, param, cs, r, (parRang[r] = []), projet.temps));
       section.append(ligne);
     }
     for (const v of piste.verrous) section.append(...blocsFiges(v, visibles));
@@ -95,8 +109,8 @@ export function dessinerFeuille(feuille, projet) {
 }
 
 function tete(piste, ip, param) {
-  const t = el("div", `tete ${param === "note" ? "tete-note" : "tete-param"}`, { role: "rowheader" });
-  if (param === "note") {
+  const t = el("div", `tete ${param === "note" || param === "resume" ? "tete-note" : "tete-param"}`, { role: "rowheader" });
+  if (param === "note" || param === "resume") {
     const depli = el("button", "mini depli", {
       type: "button",
       "data-action": "deplier",
@@ -138,16 +152,16 @@ function tete(piste, ip, param) {
   return t;
 }
 
-function cases(piste, param, r, elements, temps) {
+function cases(piste, param, ligne, r, elements, temps) {
   const zone = el("div", "cases");
   const genre = PARAMS[param].genre;
   const parCase = new Map();
-  for (const f of fentes(piste.lignes[param])) {
+  for (const f of fentes(ligne)) {
     if (!parCase.has(f.ci)) parCase.set(f.ci, []);
     parCase.get(f.ci).push(f);
   }
   for (const [ci, fs] of parCase) {
-    const k = piste.lignes[param].cases[ci];
+    const k = ligne.cases[ci];
     const vide = fs.every((f) => f.v === null);
     const fine = fs.some((f) => f.fin - f.debut < 0.75);
     const k0 = fs[0].caseDebut;
@@ -220,8 +234,21 @@ export function plage(piste, param) {
 
 /** Teinte d'une ligne : unie sous une note ou une onde posée ; pour un nombre, d'autant plus forte que sa valeur
  *  (la courbe pendant un son, la valeur posée ailleurs) est haute dans sa plage. */
-function teinter(ctx, piste, param, i, g) {
+function teinter(ctx, projet, piste, param, i, g) {
   const def = PARAMS[param];
+  if (param === "resume") {
+    // ce que jouent les pistes du groupe, une bande par piste, chacune dans sa couleur
+    const ms = membresDe(projet, piste);
+    const h = (g.rang - 4) / ms.length;
+    const couleur = ctx.fillStyle;
+    ctx.globalAlpha = 0.7;
+    ms.forEach((m, k) => {
+      ctx.fillStyle = couleurPiste(projet, m);
+      for (const s of sons(m)) ctx.fillRect(s.debut * g.col + 1, i * g.rang + 2 + k * h, (s.fin - s.debut) * g.col - 2, h - 1);
+    });
+    ctx.fillStyle = couleur;
+    return;
+  }
   const posees = fentes(piste.lignes[param]).filter((f) => f.v !== null);
   if (def.genre !== "nombre") {
     ctx.globalAlpha = 0.3;
@@ -255,11 +282,11 @@ function dessinerCalque(canvas, projet, piste, visibles, g) {
   const couleur = couleurPiste(projet, piste);
   const trait = assombrir(couleur, 0.62);
   ctx.fillStyle = couleur;
-  visibles.forEach((param, i) => teinter(ctx, piste, param, i, g));
+  visibles.forEach((param, i) => teinter(ctx, projet, piste, param, i, g));
   ctx.globalAlpha = 1;
   for (const son of sons(piste)) {
     visibles.forEach((param, i) => {
-      if (PARAMS[param].genre === "onde") return;
+      if (PARAMS[param].genre === "onde" || param === "resume") return;
       const pts = points(piste.lignes[param], son);
       if (!pts.length) return;
       const [min, max] = plage(piste, param);

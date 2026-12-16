@@ -17,6 +17,25 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Groupes de pistes (Claude, demandé par Eliott)
+
+- Fait : Alt+G groupe les pistes sélectionnées (ou défait le groupe sous le curseur). Le groupe se place sous
+  ses pistes : une ligne de tête (nom, M, S, volume, repli) qui montre en petites bandes ce que joue chaque piste,
+  puis ses effets (Alt+P : filtre, passe-haut, résonance, panoramique, distorsion, réverb, écho), qui
+  s'appliquent au mélange de ses pistes, en plus des effets de chacune. Un trait à sa couleur longe ses pistes.
+  Replié, il ne garde que sa ligne de tête. La boucle d'exemple a un groupe « Batterie » (filtre 45 → 100).
+- Données : un groupe est une entrée de `projet.pistes` avec `membres: n` (les n pistes juste au-dessus), sans
+  note ni onde ; il passe dans le lien et le localStorage. La validation des liens refuse un groupe qui contient
+  un groupe, une piste dans deux groupes, ou plus de pistes qu'il n'y en a au-dessus.
+- Son : piste → bus de la piste → circuit du groupe (`bus.js` : filtre → passe-haut → distorsion → pan →
+  master, envois réverb et écho) → master. Les courbes d'un groupe couvrent toute la boucle (pas bornées à une
+  note) ; elles sont planifiées au début de chaque tour, 50 points par seconde. Couper le groupe coupe ses
+  pistes ; l'isoler fait entendre ses pistes.
+- Décision : effets du groupe sous ses pistes (Eliott), tête du groupe sous ses pistes aussi, comme les lignes
+  de synthèse d'un plan Excel. Maj+Espace sur un groupe ne joue rien (il faut aller sur une de ses pistes).
+- Question ouverte : le « pattern » façon FL Studio (groupage dans le temps), voir la réponse à Eliott.
+- À suivre : → TODO.md
+
 ## 2026-12-16 — Ternaire et nombre de colonnes libre (Claude)
 
 - Fait : réglage « Temps » binaire (4 colonnes par temps, double-croches) ou ternaire (3 colonnes par temps,

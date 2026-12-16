@@ -36,9 +36,13 @@ export const PARAMS = {
   distorsion: { nom: "distorsion", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   reverb: { nom: "réverb", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   echo: { nom: "écho", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  // ligne de tête d'un groupe : elle montre ce que jouent ses pistes et ne s'écrit pas
+  resume: { nom: "pistes", genre: "resume" },
 };
-export const ORDRE = Object.keys(PARAMS);
+export const ORDRE = Object.keys(PARAMS).filter((p) => p !== "resume");
 export const OBLIGATOIRES = ORDRE.filter((p) => PARAMS[p].obligatoire);
+/** Ce qu'un groupe peut ajouter : les effets, appliqués au mélange de ses pistes. */
+export const EFFETS_GROUPE = ORDRE.filter((p) => !["note", "onde", "volume"].includes(p));
 
 // ——— notes ———
 
@@ -63,6 +67,7 @@ export const frequence = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export function lireValeur(param, texte) {
   const def = PARAMS[param];
   const t = texte.trim();
+  if (def.genre === "resume") return { erreur: "Cette ligne montre ce que jouent les pistes du groupe : écris dans leurs cases." };
   if (def.genre === "note") {
     const v = lireNote(t);
     return v === null
@@ -120,6 +125,12 @@ export function nouvellePiste(projet, nom) {
   };
   for (const p of piste.params) piste.lignes[p] = ligneVide(projet.pas, p);
   return piste;
+}
+
+/** Un groupe suit ses membres pistes dans projet.pistes : il porte des effets appliqués à leur mélange. */
+export function nouveauGroupe(projet, membres, nom) {
+  const g = nouvellePiste(projet, nom || `Groupe ${projet.pistes.filter(estGroupe).length + 1}`);
+  return { ...g, volume: 100, params: [], lignes: {}, membres };
 }
 
 function idLibre(projet) {
@@ -287,10 +298,48 @@ export function splitter(ligne, ci, pi) {
   return true;
 }
 
+// ——— groupes ———
+
+export const estGroupe = (piste) => piste.membres !== undefined;
+
+/** Les pistes d'un groupe : les `membres` qui le précèdent. */
+export function membresDe(projet, groupe) {
+  const j = projet.pistes.indexOf(groupe);
+  return projet.pistes.slice(j - groupe.membres, j);
+}
+
+export function groupeDe(projet, piste) {
+  const i = projet.pistes.indexOf(piste);
+  return projet.pistes.find((g, j) => estGroupe(g) && j > i && j - g.membres <= i) ?? null;
+}
+
+/** S'entend-elle ? Coupée, ou son groupe coupé : non. Une isolation laisse passer le groupe et ses pistes. */
+export function audible(projet, piste) {
+  if (piste.muet) return false;
+  const groupe = estGroupe(piste) ? null : groupeDe(projet, piste);
+  if (groupe?.muet) return false;
+  if (!projet.pistes.some((p) => p.solo)) return true;
+  if (estGroupe(piste)) return piste.solo || membresDe(projet, piste).some((p) => p.solo);
+  return piste.solo || Boolean(groupe?.solo);
+}
+
+/** Lignes affichées d'une piste : la note, et le reste si elle est dépliée ; rien dans un groupe replié.
+ *  Un groupe : sa ligne de tête (resume), puis ses effets s'il est déplié. */
+export function visibles(projet, piste) {
+  if (estGroupe(piste)) return ["resume", ...(piste.ouverte ? piste.params : [])];
+  if (groupeDe(projet, piste)?.ouverte === false) return [];
+  return piste.params.filter((p) => p === "note" || piste.ouverte);
+}
+
 // ——— sons et verrous ———
 
-/** Les sons d'une piste : les cases non vides de la ligne note. */
+/** Les sons d'une piste : les cases non vides de la ligne note. Un groupe : toute la boucle, un seul « son »
+ *  qui borne les courbes de ses effets. */
 export function sons(piste) {
+  if (estGroupe(piste)) {
+    const l = piste.lignes[piste.params[0]];
+    return l ? [{ debut: 0, fin: l.cases.reduce((n, k) => n + k.l, 0), ci: -1 }] : [];
+  }
   const out = [];
   let debut = 0;
   piste.lignes.note.cases.forEach((k, ci) => {

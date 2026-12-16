@@ -6,7 +6,7 @@
 import * as ed from "./edition.js";
 import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuParam } from "./commandes.js";
 import { annuler, app, contexte, marquer, muter, retablir, saisie } from "./main.js";
-import { ONDES, fenteA, sonA } from "./modele.js";
+import { ONDES, estGroupe, fenteA, sonA } from "./modele.js";
 import * as pistes from "./pistes.js";
 import { bouger, debutLigne, finLigne, tabuler } from "./selection.js";
 
@@ -20,7 +20,9 @@ function aller(pos, etendre = false) {
 }
 
 const pisteCourante = () => app.rs[app.curseur.r];
-const rangNote = (ip) => app.rs.findIndex((x) => x.ip === ip && x.param === "note");
+const tete = (x) => x.param === "note" || x.param === "resume";
+/** Ligne de tête (note d'une piste, résumé d'un groupe) de la piste ip, ou -1 si elle est cachée. */
+const rangNote = (ip) => app.rs.findIndex((x) => x.ip === ip && tete(x));
 
 /** Ctrl+Espace : toutes les lignes de la piste sur la durée du son (ou des colonnes sélectionnées). */
 function sonEntier() {
@@ -42,6 +44,20 @@ function nouvellePiste() {
     return res.message;
   });
   if (creee) aller({ r: rangNote(app.projet.pistes.length - 1), t: 0.5 });
+}
+
+/** Alt+G : groupe les pistes sélectionnées, ou défait le groupe sous le curseur ; le curseur va sur sa tête. */
+function grouper() {
+  const { sel } = contexte();
+  const lignes = app.rs.slice(sel.r0, sel.r1 + 1);
+  const bas = lignes[lignes.length - 1];
+  const derniere = estGroupe(bas.piste) ? app.projet.pistes[bas.ip - 1] : bas.piste;
+  muter((x) => pistes.grouper(x.projet, lignes));
+  // groupé : sur la tête du groupe ; défait : sur la piste du curseur, ou la dernière du groupe défait
+  const ip = app.projet.pistes.indexOf(derniere);
+  const apres = app.projet.pistes[ip + 1];
+  const cible = apres && estGroupe(apres) ? rangNote(ip + 1) : rangNote(ip);
+  if (cible >= 0) aller({ r: cible, t: app.curseur.t });
 }
 
 /** @param {KeyboardEvent} e */
@@ -67,13 +83,14 @@ export function gererTouche(e) {
     }
     if (k === "PageUp" || k === "PageDown") {
       stop();
-      const cible = rangNote(r.ip + (k === "PageDown" ? 1 : -1));
-      return cible >= 0 && aller({ r: cible, t: app.curseur.t });
+      const tetes = app.rs.flatMap((x, i) => (tete(x) ? [i] : []));
+      const cible = tetes[tetes.indexOf(rangNote(r.ip)) + (k === "PageDown" ? 1 : -1)];
+      return cible !== undefined && aller({ r: cible, t: app.curseur.t });
     }
     if (k === "Delete" || k === "Backspace") {
       stop();
       const rang = app.curseur.r;
-      muter((x) => (r.param === "note" ? pistes.supprimerPiste(x.projet, r.piste) : pistes.supprimerParam(r.piste, r.param)));
+      muter((x) => (tete(r) ? pistes.supprimerPiste(x.projet, r.piste) : pistes.supprimerParam(r.piste, r.param)));
       return aller({ r: Math.max(0, Math.min(rang - 1, app.rs.length - 1)), t: app.curseur.t });
     }
     const alt = {
@@ -82,6 +99,7 @@ export function gererTouche(e) {
       m: () => muter(() => pistes.basculerMuet(r.piste)),
       s: () => muter(() => pistes.basculerSolo(app.projet, r.piste)),
       p: () => ouvrirMenuParam(r.ip),
+      g: grouper,
     }[lettre];
     if (alt) return stop(), alt();
     return;

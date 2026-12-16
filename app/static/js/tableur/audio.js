@@ -1,10 +1,11 @@
 // @ts-check
 // Synthèse et lecture. Un son = des sources (une par plage d'onde) → volume → filtre → passe-haut → distorsion
-// → panoramique → bus de la piste → master, avec deux envois (réverb, écho). Chaque paramètre suit sa courbe,
+// → panoramique → bus de la piste → circuit de son groupe (bus.js) ou master, avec deux envois (réverb, écho). Chaque paramètre suit sa courbe,
 // échantillonnée et passée à setValueCurveAtTime. Le même graphe sert à la lecture et à l'export (OfflineAudioContext).
 
+import { CONV, arreterGroupes, automatiser, chaine, courbeDistorsion } from "./bus.js";
 import { evaluateur, segmentsOnde } from "./courbes.js";
-import { frequence, sons } from "./modele.js";
+import { audible, estGroupe, frequence, groupeDe, sons } from "./modele.js";
 
 const RESOLUTION = 400; // points de courbe par seconde
 const AVANCE = 0.12; // secondes planifiées à l'avance
@@ -59,29 +60,49 @@ export function construireGraphe(ctx, projet) {
   retourEcho.gain.value = 0.7;
   assourdi.connect(retourEcho).connect(master);
 
-  return { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), voix: new Set() };
+  return { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), groupes: new Map(), voix: new Set() };
 }
 
-const gainPiste = (piste, projet) => {
-  const solo = projet.pistes.some((p) => p.solo);
-  return piste.muet || (solo && !piste.solo) ? 0 : (piste.volume / 100) ** 2;
-};
+const gainPiste = (piste, projet) => (audible(projet, piste) ? (piste.volume / 100) ** 2 : 0);
 
+/** Le bus d'une piste, branché sur le circuit de son groupe ou sur le master (rebranché s'il change). */
 function bus(g, piste, projet) {
   let b = g.bus.get(piste.id);
   if (!b) {
     b = g.ctx.createGain();
     b.gain.value = gainPiste(piste, projet);
-    b.connect(g.master);
     g.bus.set(piste.id, b);
+  }
+  const groupe = groupeDe(projet, piste);
+  const vers = groupe ? chaine(g, groupe).entree : g.master;
+  if (b.vers !== vers) {
+    b.disconnect();
+    b.connect(vers);
+    b.vers = vers;
   }
   return b;
 }
 
-/** Volume, couper, isoler : appliqué tout de suite, sans toucher aux cases. */
+/** Volume, couper, isoler, groupes : appliqué tout de suite, sans toucher aux cases. */
 export function reglerPistes(g, projet) {
-  for (const piste of projet.pistes) bus(g, piste, projet).gain.setTargetAtTime(gainPiste(piste, projet), 0, 0.02);
+  for (const piste of projet.pistes) {
+    const noeud = estGroupe(piste) ? chaine(g, piste).entree : bus(g, piste, projet);
+    noeud.gain.setTargetAtTime(gainPiste(piste, projet), 0, 0.02);
+  }
   g.echo.delayTime.setTargetAtTime(dureePas(projet) * 3, 0, 0.05);
+}
+
+/** Joue un tour de boucle à partir de quand : les sons qui commencent à la colonne c (toutes si c est null),
+ *  et, au début du tour, les courbes des groupes. */
+function jouerColonne(g, projet, c, quand) {
+  const pas = dureePas(projet);
+  for (const piste of projet.pistes) {
+    if (estGroupe(piste)) {
+      if (c === 0) automatiser(g, piste, quand, projet.pas, pas);
+      continue;
+    }
+    for (const son of sons(piste)) if (son.debut === c) jouerSon(g, projet, piste, son, quand);
+  }
 }
 
 // ——— un son ———
@@ -119,41 +140,39 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
 
   if (a("filtre") || a("resonance")) {
     const filtre = ctx.createBiquadFilter();
-    piloter(filtre.frequency, sur("filtre", (v) => 40 * 2 ** ((v / 100) * 9)), quand, duree);
-    piloter(filtre.Q, sur("resonance", (v) => 0.7 + (v / 100) * 18), quand, duree);
+    piloter(filtre.frequency, sur("filtre", CONV.filtre), quand, duree);
+    piloter(filtre.Q, sur("resonance", CONV.resonance), quand, duree);
     fin = fin.connect(filtre);
   }
   if (a("passehaut")) {
-    // passe-haut : 0 laisse tout passer (20 Hz), 100 ne garde que l'extrême aigu ; un charleston vers 70
     const passeHaut = ctx.createBiquadFilter();
     passeHaut.type = "highpass";
-    piloter(passeHaut.frequency, sur("passehaut", (v) => 20 * 2 ** ((v / 100) * 10)), quand, duree);
+    piloter(passeHaut.frequency, sur("passehaut", CONV.passehaut), quand, duree);
     fin = fin.connect(passeHaut);
   }
   if (a("distorsion")) {
     const forme = ctx.createWaveShaper();
-    const k = new Float32Array(1024).map((_, i) => Math.tanh(((i / 1023) * 2 - 1) * 8));
-    forme.curve = k;
+    forme.curve = courbeDistorsion();
     const sec = ctx.createGain();
     const mouille = ctx.createGain();
-    piloter(sec.gain, sur("distorsion", (v) => 1 - v / 140), quand, duree);
-    piloter(mouille.gain, sur("distorsion", (v) => (v / 100) * 0.35), quand, duree);
+    piloter(sec.gain, sur("distorsion", CONV.sec), quand, duree);
+    piloter(mouille.gain, sur("distorsion", CONV.mouille), quand, duree);
     const somme = ctx.createGain();
     fin.connect(sec).connect(somme);
     fin.connect(forme).connect(mouille).connect(somme);
     fin = somme;
   }
   const pan = ctx.createStereoPanner();
-  if (a("pan")) piloter(pan.pan, sur("pan", (v) => v / 100), quand, duree);
+  if (a("pan")) piloter(pan.pan, sur("pan", CONV.pan), quand, duree);
   fin.connect(pan).connect(sortie);
   const envois = [];
-  for (const [param, cible, k] of [
-    ["reverb", g.reverb, 0.9],
-    ["echo", g.echo, 0.8],
+  for (const [param, cible] of [
+    ["reverb", g.reverb],
+    ["echo", g.echo],
   ]) {
     if (!a(param)) continue;
     const envoi = ctx.createGain();
-    piloter(envoi.gain, sur(param, (v) => (v / 100) * k), quand, duree);
+    piloter(envoi.gain, sur(param, CONV[param]), quand, duree);
     pan.connect(envoi).connect(cible);
     envois.push(envoi);
   }
@@ -216,6 +235,7 @@ export class Lecteur {
     if (!this.ctx) {
       this.ctx = new AudioContext({ latencyHint: "interactive" });
       this.g = construireGraphe(this.ctx, this.lireProjet());
+      reglerPistes(this.g, this.lireProjet());
     }
     if (this.ctx.state === "suspended") this.ctx.resume();
     return this.g;
@@ -241,6 +261,7 @@ export class Lecteur {
       v.vca.gain.setTargetAtTime(0, t, 0.01);
       for (const s of v.sources) s.stop(t + 0.06);
     }
+    arreterGroupes(this.g, t);
   }
 
   planifier() {
@@ -248,9 +269,7 @@ export class Lecteur {
     const pas = dureePas(projet);
     while (this.prochain < this.ctx.currentTime + AVANCE) {
       const c = this.colonne % projet.pas;
-      for (const piste of projet.pistes) {
-        for (const son of sons(piste)) if (son.debut === c) jouerSon(this.g, projet, piste, son, this.prochain);
-      }
+      jouerColonne(this.g, projet, c, this.prochain);
       this.reperes.push({ t: this.prochain, c, pas });
       if (this.reperes.length > 64) this.reperes.shift();
       this.colonne = c + 1;
@@ -291,10 +310,9 @@ export async function exporter(projet, tours = 2) {
   const taux = 44100;
   const ctx = new OfflineAudioContext(2, Math.ceil((boucle * tours + 2.5) * taux), taux);
   const g = construireGraphe(ctx, projet);
+  reglerPistes(g, projet);
   for (let b = 0; b < tours; b++) {
-    for (const piste of projet.pistes) {
-      for (const son of sons(piste)) jouerSon(g, projet, piste, son, b * boucle + son.debut * pas);
-    }
+    for (let c = 0; c < projet.pas; c++) jouerColonne(g, projet, c, b * boucle + c * pas);
   }
   const rendu = await ctx.startRendering();
   return { blob: wav(rendu), secondes: rendu.duration };

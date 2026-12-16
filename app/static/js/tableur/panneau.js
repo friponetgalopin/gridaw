@@ -2,7 +2,7 @@
 // Panneau latéral : tous les paramètres du son sous le curseur d'un coup d'œil, puis les réglages de sa piste.
 
 import { points } from "./courbes.js";
-import { PALETTE, PARAMS, sonA, texteValeur } from "./modele.js";
+import { PALETTE, PARAMS, estGroupe, membresDe, sonA, texteValeur } from "./modele.js";
 import { dessinerApercu } from "./rendu.js";
 import { dureePas } from "./audio.js";
 
@@ -33,14 +33,18 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
   const titre = el("h2");
   titre.append(el("span", "pastille"), document.createTextNode(piste.nom));
   zoneSon.replaceChildren(titre);
-  if (!son) {
+  const groupe = estGroupe(piste);
+  if (groupe) zoneSon.append(el("p", "son-duree", {}, `Groupe : ${membresDe(projet, piste).map((p) => p.nom).join(", ")}`));
+  if (!son && groupe) {
+    zoneSon.append(el("p", "vide-son", {}, "Aucun effet pour l'instant. Alt+P en ajoute un : il s'applique à tout ce que jouent ses pistes."));
+  } else if (!son) {
     zoneSon.append(
       el("p", "vide-son", {}, `Pas de son à cet endroit. Écris une note dans la ligne note de ${piste.nom} pour en créer un.`),
     );
   } else {
     const ms = Math.round((son.fin - son.debut) * dureePas(projet) * 1000);
     const cols = son.fin - son.debut > 1 ? `colonnes ${son.debut + 1} à ${son.fin}` : `colonne ${son.debut + 1}`;
-    zoneSon.append(el("p", "son-duree", {}, `Son ${cols}, ${ms} ms`));
+    if (!groupe) zoneSon.append(el("p", "son-duree", {}, `Son ${cols}, ${ms} ms`));
     const liste = el("div", "params");
     const apercus = [];
     for (const p of piste.params) {
@@ -69,8 +73,9 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
 
 function reglages(projet, piste) {
   const ip = projet.pistes.indexOf(piste);
+  const quoi = estGroupe(piste) ? "du groupe" : "de la piste";
   const zone = el("div", "reglages");
-  const nom = el("label", "champ", {}, "Nom de la piste");
+  const nom = el("label", "champ", {}, `Nom ${quoi}`);
   nom.append(el("input", "", { type: "text", value: piste.nom, maxlength: 24, "data-action": "nom", "data-ip": ip }));
 
   const nuancier = el("fieldset", "nuancier");
@@ -85,15 +90,18 @@ function reglages(projet, piste) {
     nuancier.append(l);
   }
 
-  const volume = el("label", "champ", {}, `Volume de la piste : ${piste.volume}`);
+  const volume = el("label", "champ", {}, `Volume ${quoi} : ${piste.volume}`);
   volume.append(el("input", "", { type: "range", min: 0, max: 100, value: piste.volume, "data-action": "volume", "data-ip": ip }));
 
   const boutons = el("div", "boutons");
   boutons.append(
     el("button", "bouton", { type: "button", "data-action": "muet", "data-ip": ip, "aria-pressed": piste.muet }, "Couper"),
     el("button", "bouton", { type: "button", "data-action": "solo", "data-ip": ip, "aria-pressed": piste.solo }, "Isoler"),
-    el("button", "bouton", { type: "button", "data-action": "ajout-param", "data-ip": ip }, "Ajouter un paramètre"),
-    el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste"),
+    el("button", "bouton", { type: "button", "data-action": "ajout-param", "data-ip": ip },
+      estGroupe(piste) ? "Ajouter un effet" : "Ajouter un paramètre"),
+    estGroupe(piste)
+      ? el("button", "bouton", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Défaire le groupe")
+      : el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste"),
   );
   zone.append(nom, nuancier, volume, boutons);
   return zone;

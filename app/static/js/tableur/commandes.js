@@ -5,7 +5,7 @@
 import { exporter } from "./audio.js";
 import { boucleExemple } from "./exemple.js";
 import { app, changement, dire, lecteur, marquer, mode, muter, sauver, tuto } from "./main.js";
-import { MAX_COLONNES, PARAMS, changerLongueur, sons } from "./modele.js";
+import { MAX_COLONNES, PARAMS, changerLongueur, estGroupe, sons } from "./modele.js";
 import * as pistes from "./pistes.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -28,6 +28,7 @@ export function basculerLecture() {
 
 export function ecouterCurseur() {
   const r = app.rs[app.curseur.r];
+  if (estGroupe(r.piste)) return dire(`Maj+Espace écoute une note : va sur une piste de ${r.piste.nom}.`, true);
   const son = sons(r.piste).find((s) => app.curseur.t >= s.debut && app.curseur.t < s.fin);
   if (!son) return dire("Rien à écouter ici : pas de note dans cette colonne pour cette piste.", true);
   lecteur.ecouter(r.piste, son);
@@ -47,7 +48,7 @@ export async function copierLien() {
 }
 
 export async function lancerExport() {
-  if (!app.projet.pistes.some((p) => sons(p).length)) {
+  if (!app.projet.pistes.some((p) => !estGroupe(p) && sons(p).length)) {
     return dire("Rien à exporter : la feuille n'a encore aucun son. Écris une note pour commencer.", true);
   }
   const bouton = /** @type {HTMLButtonElement} */ ($("exporter"));

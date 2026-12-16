@@ -25,6 +25,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XS] Tab sur la dernière case revient à la première (origine : idem)
 - [x] [S] Teinte par ligne d'après sa propre valeur ; retirer la ligne « + paramètre » (origine : retour Eliott 2026-12-16)
 - [x] [S] Ternaire (3 colonnes par temps) et nombre de colonnes libre (origine : retour Eliott 2026-12-16)
+- [x] [L] Groupes de pistes avec leurs effets, Alt+G (origine : Eliott 2026-12-16)
+- [ ] [S] Revoir les raccourcis clavier : Excel groupe avec Alt+Maj+→ (pris ici pour déplier), Alt+G provisoire
+- [ ] [XS] Maj+Espace sur une piste d'un groupe : l'écouter à travers les effets du groupe (aujourd'hui sans)
 - [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)
 - [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut
 

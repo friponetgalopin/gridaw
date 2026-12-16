@@ -112,6 +112,10 @@
     .tete-note .mini:not(.depli), .mode-courbe { display: grid; }
   }
   .eteinte .tete-note { box-shadow: inset 4px 0 0 var(--piste-eteinte); }
+  /* groupe : un trait à sa couleur longe ses pistes puis sa tête et ses effets, comme le plan d'Excel */
+  .membre > .ligne > .tete { border-left: 4px solid var(--teinte-groupe); }
+  .groupe > .ligne > .tete { border-left: 4px solid var(--teinte); }
+  .groupe .tete-note { box-shadow: none; }
   .eteinte .tete-nom { text-decoration: line-through; color: var(--color-mute); }
 
   .case {

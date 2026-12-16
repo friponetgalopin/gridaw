@@ -175,3 +175,36 @@ def test_export_wav(page):
         }"""
     )
     assert taille == ["RIFF", 7]
+
+
+def test_groupe_membres_isolation_et_lien(page):
+    res = js(
+        page,
+        """const p = e.boucleExemple();
+        const g = p.pistes[3];
+        const noms = m.membresDe(p, g).map((x) => x.nom);
+        const dans = [0, 4].map((i) => m.groupeDe(p, p.pistes[i])?.nom ?? null);
+        g.solo = true;
+        const entendues = p.pistes.filter((x) => m.audible(p, x)).map((x) => x.nom);
+        g.solo = false; g.muet = true;
+        const coupees = p.pistes.filter((x) => !m.audible(p, x)).map((x) => x.nom);
+        g.muet = false;
+        const relu = s.valider(JSON.parse(JSON.stringify(p)));
+        const refus = [
+          (q) => (q.pistes[3].membres = 4),
+          (q) => q.pistes.splice(4, 0, { ...q.pistes[3], membres: 1 }),
+        ].map((f) => {
+          const q = JSON.parse(JSON.stringify(p)); f(q);
+          try { s.valider(q); return false; } catch { return true; }
+        });
+        return [noms, dans, entendues, coupees, relu.pistes[3].membres, relu.pistes[3].params, refus,
+          m.sons(g).map((x) => [x.debut, x.fin])];""",
+    )
+    noms, dans, entendues, coupees, membres, params, refus, sons = res
+    assert noms == ["Kick", "Snare", "Charleston"]
+    assert dans == ["Batterie", None]
+    assert entendues == ["Kick", "Snare", "Charleston", "Batterie"]
+    assert coupees == ["Kick", "Snare", "Charleston", "Batterie"]
+    assert membres == 3 and params == ["filtre"]
+    assert refus == [True, True]
+    assert sons == [[0, 16]]

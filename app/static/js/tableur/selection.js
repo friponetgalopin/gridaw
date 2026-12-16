@@ -3,14 +3,15 @@
 // instant en colonnes (le milieu de la partie visée). Le pas de déplacement est la partie : une case splittée en
 // deux se traverse en deux flèches.
 
-import { fenteA, fentes } from "./modele.js";
+import { fenteA, fentes, ligneVide, visibles } from "./modele.js";
 
-/** Lignes visibles, de haut en bas : la ligne note de chaque piste, puis ses paramètres si elle est dépliée. */
+/** Lignes visibles, de haut en bas : la ligne note de chaque piste, puis ses paramètres si elle est dépliée.
+ *  La ligne de tête d'un groupe n'a pas de cases à elle : une ligne vide, recréée à chaque fois. */
 export function rangs(projet) {
   const out = [];
   projet.pistes.forEach((piste, ip) => {
-    for (const param of piste.params) {
-      if (param === "note" || piste.ouverte) out.push({ piste, ip, param, ligne: piste.lignes[param] });
+    for (const param of visibles(projet, piste)) {
+      out.push({ piste, ip, param, ligne: param === "resume" ? ligneVide(projet.pas, param) : piste.lignes[param] });
     }
   });
   return out;

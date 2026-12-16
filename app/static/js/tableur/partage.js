@@ -2,7 +2,7 @@
 // Le projet vit dans l'adresse (#…, compressé) et dans le localStorage : pas de compte, pas de serveur. Une adresse
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
-import { MAX_COLONNES, MAX_PARTIES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
+import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
 
@@ -77,9 +77,19 @@ export function valider(brut) {
   const pas = entier(brut.pas, 1, MAX_COLONNES);
   const temps = brut.temps === 3 ? 3 : 4; // absent des liens d'avant le ternaire
   const tempo = entier(brut.tempo, 40, 240);
-  if (brut.pistes.length > 16) echec("trop de pistes");
+  if (brut.pistes.length > 32) echec("trop de pistes");
+  const groupees = new Set(); // une piste appartient à un groupe au plus ; un groupe ne contient que des pistes
   const pistes = brut.pistes.map((p, i) => {
-    const params = ORDRE.filter((x) => OBLIGATOIRES.includes(x) || (Array.isArray(p.params) && p.params.includes(x)));
+    const groupe = p?.membres !== undefined;
+    if (groupe) {
+      const n = entier(p.membres, 1, i);
+      for (let j = i - n; j < i; j++) {
+        if (brut.pistes[j]?.membres !== undefined || groupees.has(j)) echec("groupe");
+        groupees.add(j);
+      }
+    }
+    const permis = groupe ? EFFETS_GROUPE : ORDRE;
+    const params = permis.filter((x) => (!groupe && OBLIGATOIRES.includes(x)) || (Array.isArray(p.params) && p.params.includes(x)));
     const lignes = {};
     for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas);
     const verrous = (Array.isArray(p.verrous) ? p.verrous : []).map((v) => {
@@ -88,7 +98,7 @@ export function valider(brut) {
       const vp = (Array.isArray(v.params) ? v.params : []).filter((x) => x !== "note" && params.includes(x));
       return vp.length ? { params: vp, debut, fin } : echec("verrou");
     });
-    return {
+    const piste = {
       id: `p${i + 1}`,
       nom: typeof p.nom === "string" && p.nom.trim() ? p.nom.trim().slice(0, 24) : `Piste ${i + 1}`,
       couleur: entier(p.couleur, 0, PALETTE - 1),
@@ -100,6 +110,9 @@ export function valider(brut) {
       lignes,
       verrous,
     };
+    return groupe ? { ...piste, membres: p.membres } : piste;
   });
+  const n = pistes.filter((p) => !("membres" in p)).length;
+  if (n < 1 || n > 16) echec("nombre de pistes");
   return { v: 1, tempo, pas, temps, pistes };
 }

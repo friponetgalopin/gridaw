@@ -2,7 +2,7 @@
 // La boucle d'exemple, écrite comme on la taperait : une chaîne par ligne, une cellule par mot.
 // « . » vide, « C3|C1 » deux parties, « A1:3 » une case fusionnée sur trois colonnes.
 
-import { ajouterParam, lireValeur, nouvellePiste } from "./modele.js";
+import { ajouterParam, lireValeur, nouveauGroupe, nouvellePiste } from "./modele.js";
 
 function ligne(param, texte) {
   return texte
@@ -57,6 +57,7 @@ export function boucleExemple() {
     passehaut: motif(charleston, "75"),
     pan: motif(charleston, "30"),
   });
+
   const basse = "A1:3 . A1:2 C2:2 G1:3 . E1:2 G1:2";
   piste(projet, "Basse", {
     note: basse,
@@ -69,5 +70,10 @@ export function boucleExemple() {
   const lignesLead = { note: lead, onde: motif(lead, "car"), volume: motif(lead, "45"), filtre: motif(lead, "55") };
   for (const [param, v] of [["echo", "45"], ["reverb", "20"], ["pan", "-25"]]) lignesLead[param] = motif(lead, v);
   piste(projet, "Lead", lignesLead, { note: "glisse" });
+  // la batterie passe ensemble dans un filtre qui s'ouvre sur toute la boucle (créé en dernier : sa couleur)
+  const batterie = nouveauGroupe(projet, 3, "Batterie");
+  projet.pistes.splice(3, 0, batterie);
+  ajouterParam(projet, batterie, "filtre");
+  batterie.lignes.filtre.cases = ligne("filtre", "45 . . . . . . . . . . . . . . 100");
   return projet;
 }

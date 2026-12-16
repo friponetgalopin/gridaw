@@ -6,7 +6,7 @@ import { Lecteur } from "./audio.js";
 import { gererTouche } from "./clavier.js";
 import { lancerExport } from "./commandes.js";
 import { viderSel } from "./edition.js";
-import { PARAMS, fenteA, nouveauProjet, texteValeur, verrouA } from "./modele.js";
+import { PARAMS, fenteA, membresDe, nouveauProjet, texteValeur, verrouA } from "./modele.js";
 import { dessinerPanneau } from "./panneau.js";
 import { decoder, encoder, lireLocal, sauverLocal } from "./partage.js";
 import { coller, collerTexte, copier } from "./presse.js";
@@ -160,7 +160,8 @@ export function marquer(majPiste = false) {
   const f = fenteA(r.ligne, app.curseur.t);
   $("adresse").textContent = adresse(sel);
   const fige = verrouA(r.piste, r.param, app.curseur.t) ? "   bloc figé" : "";
-  $("contenu").textContent = texteValeur(r.param, f.v) + fige;
+  $("contenu").textContent =
+    r.param === "resume" ? membresDe(app.projet, r.piste).map((p) => p.nom).join(", ") : texteValeur(r.param, f.v) + fige;
   $("stats").textContent = statistiques(sel);
   dessinerPanneau($("son"), $("piste"), app.projet, r, app.curseur.t, majPiste);
 }

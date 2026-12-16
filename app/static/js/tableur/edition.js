@@ -28,7 +28,7 @@ import { centre, colonnes, fentesDans } from "./selection.js";
 const FIGE = "Cette zone est figée. Ctrl+Maj+F dessus pour la libérer.";
 
 /** Lignes sélectionnées. */
-export const lignesSel = (x) => x.rs.slice(x.sel.r0, x.sel.r1 + 1);
+export const lignesSel = (x) => x.rs.slice(x.sel.r0, x.sel.r1 + 1).filter((r) => r.param !== "resume");
 const fige = (r, t) => verrouA(r.piste, r.param, t) !== null;
 const figeEntre = (r, c0, c1) => r.piste.verrous.some((v) => v.params.includes(r.param) && v.debut < c1 && v.fin > c0);
 const genre = (param) => PARAMS[param].genre;
@@ -95,7 +95,8 @@ export function viderSel(x) {
       n++;
     }
   }
-  return n ? "Vidé." : FIGE;
+  if (n) return "Vidé.";
+  return lignesSel(x).length ? FIGE : "Cette ligne montre ce que jouent les pistes du groupe : vide leurs cases.";
 }
 
 /** Alt+↑/↓ : monte ou baisse les valeurs posées (demi-ton ou dizaine ; avec Maj, octave ou unité).
