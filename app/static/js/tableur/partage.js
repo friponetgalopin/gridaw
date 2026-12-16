@@ -91,15 +91,14 @@ export function valider(brut) {
   const tempo = entier(brut.tempo, 40, 240);
   if (brut.pistes.length > 32) echec("trop de pistes");
   const source = brut.v === 2 ? brut.pistes : remonterGroupes(brut.pistes);
-  const groupees = new Set(); // une piste appartient à un groupe au plus ; un groupe ne contient que des pistes
+  const fins = []; // fins des groupes ouverts : un groupe tient entièrement dans celui qui le contient
   const pistes = source.map((p, i) => {
+    while (fins.length && fins[fins.length - 1] < i) fins.pop();
     const groupe = p?.membres !== undefined;
     if (groupe) {
-      const n = entier(p.membres, 1, source.length - 1 - i);
-      for (let j = i + 1; j <= i + n; j++) {
-        if (source[j]?.membres !== undefined || groupees.has(j)) echec("groupe");
-        groupees.add(j);
-      }
+      const fin = i + entier(p.membres, 1, source.length - 1 - i);
+      if (fins.length && fin > fins[fins.length - 1]) echec("groupe à cheval");
+      fins.push(fin);
     }
     const permis = groupe ? EFFETS_GROUPE : ORDRE;
     const params = permis.filter((x) => (!groupe && OBLIGATOIRES.includes(x)) || (Array.isArray(p.params) && p.params.includes(x)));
@@ -126,6 +125,6 @@ export function valider(brut) {
     return groupe ? { ...piste, membres: p.membres } : piste;
   });
   const n = pistes.filter((p) => !("membres" in p)).length;
-  if (n < 1 || n > 16) echec("nombre de pistes");
+  if (n < 1 || n > 16 || pistes.length - n > 16) echec("nombre de pistes ou de groupes");
   return { v: 2, tempo, pas, temps, pistes };
 }

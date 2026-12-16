@@ -5,8 +5,9 @@
 
 import * as ed from "./edition.js";
 import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuParam } from "./commandes.js";
-import { annuler, app, contexte, marquer, muter, retablir, saisie } from "./main.js";
-import { ONDES, fenteA, sonA } from "./modele.js";
+import { annuler, app, contexte, dire, marquer, muter, retablir, saisie } from "./main.js";
+import { ONDES, estGroupe, fenteA, sonA } from "./modele.js";
+import { groupeDe } from "./groupes.js";
 import * as pistes from "./pistes.js";
 import { bouger, debutLigne, finLigne, tabuler } from "./selection.js";
 
@@ -46,18 +47,24 @@ function nouvellePiste() {
   if (creee) aller({ r: rangNote(app.projet.pistes.length - 1), t: 0.5 });
 }
 
-/** Alt+G : groupe les pistes sélectionnées, ou défait le groupe sous le curseur ; le curseur va sur sa tête. */
-function grouper() {
-  const { sel } = contexte();
-  const lignes = app.rs.slice(sel.r0, sel.r1 + 1);
+/** Alt+G : groupe ce qui est sélectionné, curseur sur la tête du nouveau groupe ; Alt+Maj+G : défait le groupe. */
+function grouper(defaire) {
   const ici = app.rs[app.curseur.r];
-  const avant = app.projet.pistes.length;
-  muter((x) => pistes.grouper(x.projet, lignes));
-  // groupé : sur la tête du nouveau groupe ; défait : on reste sur la piste, ou sur la première du groupe défait
-  const ps = app.projet.pistes;
-  const ip = ps.length > avant ? Math.min(...lignes.map((l) => l.ip)) : ps.includes(ici.piste) ? ps.indexOf(ici.piste) : ici.ip;
-  const cible = rangNote(Math.min(ip, ps.length - 1));
-  if (cible >= 0) aller({ r: cible, t: app.curseur.t });
+  if (defaire) {
+    const groupe = estGroupe(ici.piste) ? ici.piste : groupeDe(app.projet, ici.piste);
+    if (!groupe) return dire(`${ici.piste.nom} n'est dans aucun groupe.`, true);
+    const ip = app.projet.pistes.indexOf(groupe);
+    muter((x) => pistes.degrouper(x.projet, groupe));
+    // on reste sur la piste, ou sur ce qui suivait la tête du groupe défait
+    const ps = app.projet.pistes;
+    const r = rangNote(ps.includes(ici.piste) ? ps.indexOf(ici.piste) : Math.min(ip, ps.length - 1));
+    return r >= 0 && aller({ r, t: app.curseur.t });
+  }
+  const { sel } = contexte();
+  const avant = new Set(app.projet.pistes);
+  muter((x) => pistes.grouper(x.projet, app.rs.slice(sel.r0, sel.r1 + 1)));
+  const nouveau = app.projet.pistes.findIndex((p) => !avant.has(p));
+  if (nouveau >= 0) aller({ r: rangNote(nouveau), t: app.curseur.t });
 }
 
 /** @param {KeyboardEvent} e */
@@ -99,7 +106,7 @@ export function gererTouche(e) {
       m: () => muter(() => pistes.basculerMuet(r.piste)),
       s: () => muter(() => pistes.basculerSolo(app.projet, r.piste)),
       p: () => ouvrirMenuParam(r.ip),
-      g: grouper,
+      g: () => grouper(e.shiftKey),
     }[lettre];
     if (alt) return stop(), alt();
     return;

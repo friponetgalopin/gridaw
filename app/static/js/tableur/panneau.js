@@ -2,7 +2,8 @@
 // Panneau latéral : tous les paramètres du son sous le curseur d'un coup d'œil, puis les réglages de sa piste.
 
 import { points } from "./courbes.js";
-import { PALETTE, PARAMS, estGroupe, membresDe, sonA, texteValeur } from "./modele.js";
+import { PALETTE, PARAMS, estGroupe, sonA, texteValeur } from "./modele.js";
+import { membresDe } from "./groupes.js";
 import { dessinerApercu } from "./rendu.js";
 import { dureePas } from "./audio.js";
 

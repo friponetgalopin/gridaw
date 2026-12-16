@@ -3,7 +3,8 @@
 // instant en colonnes (le milieu de la partie visée). Le pas de déplacement est la partie : une case splittée en
 // deux se traverse en deux flèches.
 
-import { arbre, fenteA, fentes, ligneVide } from "./modele.js";
+import { fenteA, fentes, ligneVide } from "./modele.js";
+import { arbre } from "./groupes.js";
 
 /** Lignes visibles, de haut en bas (voir arbre). La ligne de tête d'un groupe n'a pas de cases à elle : une
  *  ligne vide, recréée à chaque fois. */

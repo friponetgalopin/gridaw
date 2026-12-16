@@ -21,6 +21,7 @@ MODULES = """
     const c = await import("/static/js/tableur/courbes.js");
     const s = await import("/static/js/tableur/partage.js");
     const e = await import("/static/js/tableur/exemple.js");
+    const gr = await import("/static/js/tableur/groupes.js");
 """
 
 
@@ -182,17 +183,17 @@ def test_groupe_membres_isolation_et_lien(page):
         page,
         """const p = e.boucleExemple();
         const g = p.pistes[0];
-        const noms = m.membresDe(p, g).map((x) => x.nom);
-        const dans = [1, 4].map((i) => m.groupeDe(p, p.pistes[i])?.nom ?? null);
+        const noms = gr.membresDe(p, g).map((x) => x.nom);
+        const dans = [1, 4].map((i) => gr.groupeDe(p, p.pistes[i])?.nom ?? null);
         g.solo = true;
-        const entendues = p.pistes.filter((x) => m.audible(p, x)).map((x) => x.nom);
+        const entendues = p.pistes.filter((x) => gr.audible(p, x)).map((x) => x.nom);
         g.solo = false; g.muet = true;
-        const coupees = p.pistes.filter((x) => !m.audible(p, x)).map((x) => x.nom);
+        const coupees = p.pistes.filter((x) => !gr.audible(p, x)).map((x) => x.nom);
         g.muet = false;
         const relu = s.valider(JSON.parse(JSON.stringify(p)));
         const refus = [
           (q) => (q.pistes[0].membres = 6),
-          (q) => q.pistes.splice(1, 0, { ...q.pistes[0], membres: 1 }),
+          (q) => q.pistes.splice(2, 0, { ...q.pistes[0], membres: 4 }),
         ].map((f) => {
           const q = JSON.parse(JSON.stringify(p)); f(q);
           try { s.valider(q); return false; } catch { return true; }
@@ -201,7 +202,7 @@ def test_groupe_membres_isolation_et_lien(page):
         const v1 = JSON.parse(JSON.stringify(p)); v1.v = 1; v1.pistes.splice(3, 0, v1.pistes.shift());
         const ancien = s.valider(v1).pistes.map((x) => x.nom);
         const tete = (x) => x.param === "note" || x.param === "resume";
-        const branches = m.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
+        const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
         return [noms, dans, entendues, coupees, relu.pistes[0].membres, relu.pistes[0].params, refus,
           m.sons(g).map((x) => [x.debut, x.fin]), ancien, branches.slice(0, 7)];""",
     )
@@ -223,3 +224,48 @@ def test_groupe_membres_isolation_et_lien(page):
         "├─ Charleston",
         "└─ filtre",
     ]
+
+
+def test_groupes_de_groupes(page):
+    res = js(
+        page,
+        """const pi = await import("/static/js/tableur/pistes.js");
+        const sel = await import("/static/js/tableur/selection.js");
+        const p = e.boucleExemple();
+        const lignes = (...ips) => sel.rangs(p).filter((x) => ips.includes(x.ip));
+        // Batterie (tête) et Basse : groupés ensemble, au niveau de la feuille
+        pi.grouper(p, lignes(0, 4));
+        const tout = p.pistes[0];
+        const tete = (x) => x.param === "note" || x.param === "resume";
+        const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
+        // Kick et Snare, à l'intérieur de Batterie
+        pi.grouper(p, lignes(2, 3));
+        const noms = p.pistes.map((x) => `${x.nom}${x.membres ? ":" + x.membres : ""}`);
+        const kick = p.pistes.find((x) => x.nom === "Kick");
+        kick.solo = true;
+        const entendues = p.pistes.filter((x) => gr.audible(p, x)).map((x) => x.nom);
+        kick.solo = false;
+        const relu = s.valider(JSON.parse(JSON.stringify(p))).pistes.map((x) => x.membres ?? "-");
+        // supprimer Kick puis Snare vide le petit groupe, qui disparaît
+        pi.supprimerPiste(p, kick);
+        pi.supprimerPiste(p, p.pistes.find((x) => x.nom === "Snare"));
+        const apres = p.pistes.map((x) => `${x.nom}${x.membres ? ":" + x.membres : ""}`);
+        return [tout.nom, branches.slice(0, 9), noms, entendues, relu, apres];""",
+    )
+    tout, branches, noms, entendues, relu, apres = res
+    assert tout == "Groupe 2"
+    assert branches == [
+        "Groupe 2",
+        "├─ Batterie",
+        "│  ├─ Kick",
+        "│  │  ├─ onde",
+        "│  │  └─ volume",
+        "│  ├─ Snare",
+        "│  ├─ Charleston",
+        "│  └─ filtre",
+        "└─ Basse",
+    ]
+    assert noms == ["Groupe 2:6", "Batterie:4", "Groupe 3:2", "Kick", "Snare", "Charleston", "Basse", "Lead"]
+    assert entendues == ["Groupe 2", "Batterie", "Groupe 3", "Kick"]
+    assert relu == [6, 4, 2, "-", "-", "-", "-", "-"]
+    assert apres == ["Groupe 2:3", "Batterie:1", "Charleston", "Basse", "Lead"]

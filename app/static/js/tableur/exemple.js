@@ -2,7 +2,8 @@
 // La boucle d'exemple, écrite comme on la taperait : une chaîne par ligne, une cellule par mot.
 // « . » vide, « C3|C1 » deux parties, « A1:3 » une case fusionnée sur trois colonnes.
 
-import { ajouterParam, lireValeur, nouveauGroupe, nouvellePiste } from "./modele.js";
+import { ajouterParam, lireValeur, nouvellePiste } from "./modele.js";
+import { nouveauGroupe } from "./groupes.js";
 
 function ligne(param, texte) {
   return texte

@@ -4,18 +4,8 @@
 // courbe de chaque paramètre à travers ses valeurs.
 
 import { evaluateur, points } from "./courbes.js";
-import {
-  PARAMS,
-  arbre,
-  audible,
-  estGroupe,
-  fentes,
-  groupeDe,
-  ligneVide,
-  membresDe,
-  sons,
-  texteValeur,
-} from "./modele.js";
+import { PARAMS, estGroupe, fentes, ligneVide, sons, texteValeur } from "./modele.js";
+import { arbre, audible, descendants, groupeDe } from "./groupes.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ONDES_DESSIN = {
@@ -61,7 +51,8 @@ function el(tag, cls = "", attrs = {}, texte = "") {
 const px = (style, nom) => parseFloat(style.getPropertyValue(nom));
 export const geometrie = (feuille) => {
   const s = getComputedStyle(feuille);
-  return { tete: px(s, "--tete"), col: px(s, "--col"), rang: px(s, "--rang") };
+  // --tete est un calc() qui dépend de la profondeur de l'arbre : on mesure la case du coin
+  return { tete: feuille.querySelector(".coin").getBoundingClientRect().width, col: px(s, "--col"), rang: px(s, "--rang") };
 };
 
 /** Reconstruit la feuille. Renvoie, pour chaque ligne visible, la liste de ses éléments de partie. */
@@ -80,7 +71,11 @@ export function dessinerFeuille(feuille, projet) {
   const calques = [];
   // une section par suite de lignes d'une même piste : un groupe en a deux, sa tête et ses effets
   const blocs = [];
-  for (const x of arbre(projet)) {
+  const arbo = arbre(projet);
+  // la colonne des noms s'élargit d'un cran par niveau d'arbre au-delà du premier (têtes de piste seulement)
+  const niveaux = arbo.filter((x) => x.param === "note" || x.param === "resume").map((x) => x.branche.length / 3);
+  document.documentElement.style.setProperty("--profondeur", String(Math.max(1, ...niveaux) - 1));
+  for (const x of arbo) {
     const dernier = blocs[blocs.length - 1];
     if (dernier?.piste === x.piste) dernier.lignes.push(x);
     else blocs.push({ piste: x.piste, ip: x.ip, lignes: [x] });
@@ -251,7 +246,7 @@ function teinter(ctx, projet, piste, param, i, g) {
   const def = PARAMS[param];
   if (param === "resume") {
     // ce que jouent les pistes du groupe, une bande par piste, chacune dans sa couleur
-    const ms = membresDe(projet, piste);
+    const ms = descendants(projet, piste).filter((p) => !estGroupe(p));
     const h = (g.rang - 4) / ms.length;
     const couleur = ctx.fillStyle;
     ctx.globalAlpha = 0.7;

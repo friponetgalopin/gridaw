@@ -1,11 +1,23 @@
 // @ts-check
 // Synthèse et lecture. Un son = des sources (une par plage d'onde) → volume → filtre → passe-haut → distorsion
-// → panoramique → bus de la piste → circuit de son groupe (bus.js) ou master, avec deux envois (réverb, écho). Chaque paramètre suit sa courbe,
-// échantillonnée et passée à setValueCurveAtTime. Le même graphe sert à la lecture et à l'export (OfflineAudioContext).
+// → panoramique → bus de la piste → circuit de son groupe (bus.js) ou master, avec deux envois (réverb, écho).
+// Chaque paramètre suit sa courbe, échantillonnée et passée à setValueCurveAtTime. Le même graphe sert à la
+// lecture et à l'export (OfflineAudioContext).
 
 import { CONV, arreterGroupes, automatiser, chaine, courbeDistorsion } from "./bus.js";
 import { evaluateur, segmentsOnde } from "./courbes.js";
-import { audible, estGroupe, frequence, groupeDe, sons } from "./modele.js";
+import { estGroupe, frequence, sons } from "./modele.js";
+import { audible, groupeDe } from "./groupes.js";
+
+/** Branche un nœud sur le circuit du groupe de la piste, ou sur le master ; rebranche s'il a changé. */
+function brancher(g, projet, piste, noeud) {
+  const groupe = groupeDe(projet, piste);
+  const vers = groupe ? chaine(g, groupe).entree : g.master;
+  if (noeud.vers === vers) return;
+  noeud.disconnect();
+  noeud.connect(vers);
+  noeud.vers = vers;
+}
 
 const RESOLUTION = 400; // points de courbe par seconde
 const AVANCE = 0.12; // secondes planifiées à l'avance
@@ -73,19 +85,14 @@ function bus(g, piste, projet) {
     b.gain.value = gainPiste(piste, projet);
     g.bus.set(piste.id, b);
   }
-  const groupe = groupeDe(projet, piste);
-  const vers = groupe ? chaine(g, groupe).entree : g.master;
-  if (b.vers !== vers) {
-    b.disconnect();
-    b.connect(vers);
-    b.vers = vers;
-  }
+  brancher(g, projet, piste, b);
   return b;
 }
 
 /** Volume, couper, isoler, groupes : appliqué tout de suite, sans toucher aux cases. */
 export function reglerPistes(g, projet) {
   for (const piste of projet.pistes) {
+    if (estGroupe(piste)) brancher(g, projet, piste, chaine(g, piste).sortie);
     const noeud = estGroupe(piste) ? chaine(g, piste).entree : bus(g, piste, projet);
     noeud.gain.setTargetAtTime(gainPiste(piste, projet), 0, 0.02);
   }

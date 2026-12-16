@@ -1,7 +1,8 @@
 // @ts-check
-// Le circuit d'un groupe : ses pistes y arrivent mélangées, passent par ses effets (filtre, passe-haut, distorsion,
-// panoramique, envois réverb et écho), puis vont au master. Les nœuds durent toute la session ; leurs réglages
-// suivent les courbes du groupe, planifiées tour de boucle après tour de boucle.
+// Le circuit d'un groupe : ses pistes (et ses groupes) y arrivent mélangées, passent par ses effets (filtre,
+// passe-haut, distorsion, panoramique, envois réverb et écho), puis vont au circuit de son propre groupe, ou au
+// master. Les nœuds durent toute la session ; leurs réglages suivent les courbes du groupe, planifiées tour de
+// boucle après tour de boucle.
 
 import { evaluateur } from "./courbes.js";
 import { PARAMS } from "./modele.js";
@@ -39,13 +40,15 @@ export function chaine(g, groupe) {
   entree.connect(filtre).connect(passeHaut);
   passeHaut.connect(sec).connect(somme);
   passeHaut.connect(forme).connect(mouille).connect(somme);
-  somme.connect(pan).connect(g.master);
+  const sortie = ctx.createGain(); // branchée par audio.js sur le groupe parent ou le master
+  somme.connect(pan).connect(sortie);
   const reverb = ctx.createGain();
   const echo = ctx.createGain();
   pan.connect(reverb).connect(g.reverb);
   pan.connect(echo).connect(g.echo);
   c = {
     entree,
+    sortie,
     reglages: [
       ["filtre", filtre.frequency, CONV.filtre],
       ["resonance", filtre.Q, CONV.resonance],

@@ -1,20 +1,11 @@
 // @ts-check
 // Opérations sur les pistes et leurs paramètres. Renvoient le message de la barre d'état.
 
-import {
-  EFFETS_GROUPE,
-  ORDRE,
-  PALETTE,
-  PARAMS,
-  ajouterParam,
-  estGroupe,
-  groupeDe,
-  membresDe,
-  nouveauGroupe,
-  nouvellePiste,
-} from "./modele.js";
+import { EFFETS_GROUPE, ORDRE, PALETTE, PARAMS, ajouterParam, estGroupe, nouvellePiste } from "./modele.js";
+import { ancetres, groupeDe, membresDe, nouveauGroupe } from "./groupes.js";
 
 export const MAX_PISTES = 16;
+export const MAX_GROUPES = 16;
 
 /** Une nouvelle piste s'ajoute toujours en bas de la feuille. */
 export function ajouterPiste(projet) {
@@ -27,29 +18,41 @@ export function ajouterPiste(projet) {
 export function supprimerPiste(projet, piste) {
   if (estGroupe(piste)) return degrouper(projet, piste);
   if (projet.pistes.filter((p) => !estGroupe(p)).length === 1) return "Une feuille garde au moins une piste.";
-  const groupe = groupeDe(projet, piste);
+  const haut = ancetres(projet, piste);
   projet.pistes.splice(projet.pistes.indexOf(piste), 1);
-  if (groupe && !--groupe.membres) projet.pistes.splice(projet.pistes.indexOf(groupe), 1);
+  for (const g of haut) g.membres--;
+  // un groupe vidé disparaît, et ses propres groupes perdent une entrée de plus
+  for (let k = 0; k < haut.length && haut[k].membres === 0; k++) {
+    projet.pistes.splice(projet.pistes.indexOf(haut[k]), 1);
+    for (const g of haut.slice(k + 1)) g.membres--;
+  }
   return `${piste.nom} supprimée. Ctrl+Z pour la retrouver.`;
 }
 
-/** Alt+G : groupe les pistes des lignes sélectionnées ; sur un groupe ou l'une de ses pistes, le défait. */
+/** Alt+G : groupe ce que touchent les lignes sélectionnées (pistes et groupes entiers) à l'intérieur de leur
+ *  plus petit groupe commun ; le nouveau groupe prend aussi ce qui se trouve entre eux. */
 export function grouper(projet, lignes) {
-  for (const { piste } of lignes) {
-    const groupe = estGroupe(piste) ? piste : groupeDe(projet, piste);
-    if (groupe) return degrouper(projet, groupe);
-  }
-  const ips = lignes.map((l) => l.ip);
-  const [a, b] = [Math.min(...ips), Math.max(...ips)];
-  const groupe = nouveauGroupe(projet, b - a + 1);
-  projet.pistes.splice(a, 0, groupe); // le groupe précède ses pistes
+  if (projet.pistes.filter(estGroupe).length >= MAX_GROUPES) return `${MAX_GROUPES} groupes au plus : défais-en un d'abord.`;
+  const touchees = [...new Set(lignes.map((l) => l.piste))];
+  const chaines = touchees.map((p) => ancetres(projet, p));
+  const parent = chaines[0].find((g) => chaines.every((c) => c.includes(g))) ?? null;
+  // chaque entrée touchée remonte jusqu'à l'enfant direct du parent commun qui la contient
+  const enfants = touchees.map((p) => [p, ...ancetres(projet, p)].find((x) => groupeDe(projet, x) === parent));
+  const debut = Math.min(...enfants.map((x) => projet.pistes.indexOf(x)));
+  const fin = Math.max(...enfants.map((x) => projet.pistes.indexOf(x) + (estGroupe(x) ? x.membres : 0)));
+  const groupe = nouveauGroupe(projet, fin - debut + 1);
+  for (const g of ancetres(projet, projet.pistes[debut])) g.membres++;
+  projet.pistes.splice(debut, 0, groupe); // le groupe précède ce qu'il contient
   const noms = membresDe(projet, groupe).map((p) => p.nom).join(", ");
-  return `${groupe.nom} créé avec ${noms}. Alt+P lui ajoute un effet, appliqué à tout ce que jouent ses pistes.`;
+  const dans = parent ? `, dans ${parent.nom}` : "";
+  return `${groupe.nom} créé avec ${noms}${dans}. Alt+P lui ajoute un effet, appliqué à tout ce qu'il contient.`;
 }
 
+/** Alt+Maj+G : retire le groupe ; ce qu'il contient reste, à sa place. */
 export function degrouper(projet, groupe) {
+  for (const g of ancetres(projet, groupe)) g.membres--;
   projet.pistes.splice(projet.pistes.indexOf(groupe), 1);
-  return `${groupe.nom} défait : ses pistes restent, ses effets partent. Ctrl+Z pour le retrouver.`;
+  return `${groupe.nom} défait : son contenu reste, ses effets partent. Ctrl+Z pour le retrouver.`;
 }
 
 export function supprimerParam(piste, param) {

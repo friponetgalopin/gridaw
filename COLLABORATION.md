@@ -17,6 +17,25 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Groupes de groupes (Claude, demandé par Eliott)
+
+- Fait : un groupe peut contenir d'autres groupes, sans limite de profondeur. Alt+G groupe ce qui est sélectionné,
+  pistes et groupes mêlés, dans leur parent commun ; dans un groupe, il crée un sous-groupe. Alt+Maj+G défait le
+  groupe sous le curseur (ou celui qui contient la piste). Muet et solo suivent l'arbre : un groupe muet coupe
+  tout ce qu'il contient, un solo garde audibles ses ancêtres. La colonne des noms s'élargit de 14 px par niveau
+  au-delà du premier, pour que les noms restent lisibles.
+- Données : toujours `projet.pistes`, à plat ; un groupe garde `membres` = nombre d'entrées qui le suivent,
+  sous-groupes compris. Le parent d'une entrée = le groupe précédent le plus proche dont l'étendue la couvre.
+  Supprimer une piste décrémente tous ses ancêtres et retire les groupes vidés. Le lien partagé est validé avec
+  une pile d'étendues : un groupe doit tenir entier dans son parent (sinon « groupe à cheval »).
+- Son : piste → circuit de son groupe → circuit du groupe parent → … → sortie générale (`brancher()` dans
+  audio.js, qui rebranche quand le parent change).
+- Décision : les fonctions de l'arbre (parent, ancêtres, descendants, audible, arbre) passent dans `groupes.js`,
+  parce que `modele.js` dépassait 400 lignes. Limites inchangées : 16 pistes, 16 groupes, 32 entrées.
+- Décision : Alt+Maj+G remplace la bascule d'Alt+G (qui défaisait quand le curseur était déjà sur un groupe) :
+  avec des groupes imbriqués, « grouper ce groupe » devient une action normale.
+- À suivre : → TODO.md (revoir les raccourcis)
+
 ## 2026-12-16 — Groupes : tête en haut, arbre dans la colonne des noms (Claude, demandé par Eliott)
 
 - Fait : un groupe déplié montre sa ligne de tête, puis ses pistes, puis ses effets. La colonne des noms dessine

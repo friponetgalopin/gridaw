@@ -74,13 +74,13 @@
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     /* géométrie de la feuille (lue aussi par rendu.js) */
-    --tete: 116px;           /* colonne des noms de lignes */
+    --tete: calc(116px + var(--profondeur, 0) * 14px); /* colonne des noms, élargie par niveau d'arbre */
     --col: 46px;             /* une colonne = une double-croche */
     --rang: 34px;            /* hauteur d'une ligne */
     --panneau: 18.5rem;
   }
   @media (min-width: 48rem) {
-    :root { --tete: 208px; --col: 48px; }
+    :root { --tete: calc(208px + var(--profondeur, 0) * 14px); --col: 48px; }
   }
 }
 
