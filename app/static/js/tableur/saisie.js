@@ -60,7 +60,7 @@ export class Saisie {
   valider(vers = null, partout = false, insister = false) {
     if (!this.actif) return;
     const texte = this.input.value;
-    const lu = texte.trim() ? lireValeur(app.rs[app.curseur.r].param, texte) : {};
+    const lu = texte.trim() ? lireValeur(app.rs[app.curseur.r].param, texte, app.projet.samples.map((s) => s.nom)) : {};
     if ("erreur" in lu) {
       dire(lu.erreur, true);
       if (insister) return this.input.select();

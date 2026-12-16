@@ -4,8 +4,9 @@
 // courbe de chaque paramètre à travers ses valeurs.
 
 import { evaluateur, points } from "./courbes.js";
-import { PARAMS, estGroupe, fentes, ligneVide, sons, texteValeur } from "./modele.js";
+import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sons, texteValeur } from "./modele.js";
 import { arbre, audible, descendants, groupeDe } from "./groupes.js";
+import { forme } from "./samples.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ONDES_DESSIN = {
@@ -73,7 +74,7 @@ export function dessinerFeuille(feuille, projet) {
   const blocs = [];
   const arbo = arbre(projet);
   // la colonne des noms s'élargit d'un cran par niveau d'arbre au-delà du premier (têtes de piste seulement)
-  const niveaux = arbo.filter((x) => x.param === "note" || x.param === "resume").map((x) => x.branche.length / 3);
+  const niveaux = arbo.filter((x) => x.param === ligneTete(x.piste)).map((x) => x.branche.length / 3);
   document.documentElement.style.setProperty("--profondeur", String(Math.max(1, ...niveaux) - 1));
   for (const x of arbo) {
     const dernier = blocs[blocs.length - 1];
@@ -95,7 +96,7 @@ export function dessinerFeuille(feuille, projet) {
       const r = parRang.length;
       const ligne = el("div", "ligne", { role: "row", "data-r": r });
       const cs = x.param === "resume" ? ligneVide(projet.pas, x.param) : piste.lignes[x.param];
-      ligne.append(tete(piste, ip, x.param, x.branche), cases(piste, x.param, cs, r, (parRang[r] = []), projet.temps));
+      ligne.append(tete(piste, ip, x.param, x.branche), cases(projet, piste, x.param, cs, r, (parRang[r] = [])));
       section.append(ligne);
     }
     for (const v of piste.verrous) section.append(...blocsFiges(v, visibles));
@@ -116,9 +117,10 @@ function branches(branche) {
 }
 
 function tete(piste, ip, param, branche) {
-  const t = el("div", `tete ${param === "note" || param === "resume" ? "tete-note" : "tete-param"}`, { role: "rowheader" });
+  const enTete = param === ligneTete(piste);
+  const t = el("div", `tete ${enTete ? "tete-note" : "tete-param"}`, { role: "rowheader" });
   if (branche) t.append(branches(branche));
-  if (param === "note" || param === "resume") {
+  if (enTete) {
     const depli = el("button", "mini depli", {
       type: "button",
       "data-action": "deplier",
@@ -160,7 +162,20 @@ function tete(piste, ip, param, branche) {
   return t;
 }
 
-function cases(piste, param, ligne, r, elements, temps) {
+/** Un sample dans sa case : sa forme (des barres de crêtes, comme un éditeur audio) puis son nom. */
+function iconeSample(cretes) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 22 12");
+  svg.setAttribute("class", "icone-onde");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(NS, "path");
+  path.setAttribute("d", cretes.map((c, i) => `M${1 + i * 2} ${6 - c * 5 - 0.5}V${6 + c * 5 + 0.5}`).join(""));
+  svg.append(path);
+  return svg;
+}
+
+function cases(projet, piste, param, ligne, r, elements) {
+  const temps = projet.temps;
   const zone = el("div", "cases");
   const genre = PARAMS[param].genre;
   const parCase = new Map();
@@ -173,7 +188,7 @@ function cases(piste, param, ligne, r, elements, temps) {
     const vide = fs.every((f) => f.v === null);
     const fine = fs.some((f) => f.fin - f.debut < 0.75);
     const k0 = fs[0].caseDebut;
-    const div = el("div", `case${k0 % temps === 0 ? " temps" : ""}${param === "note" && !vide ? " son" : ""}${fine ? " fine" : ""}`, {
+    const div = el("div", `case${k0 % temps === 0 ? " temps" : ""}${param === ligneTete(piste) && !vide ? " son" : ""}${fine ? " fine" : ""}`, {
       "data-r": r,
       "data-c": k0,
     });
@@ -188,7 +203,12 @@ function cases(piste, param, ligne, r, elements, temps) {
       });
       p.style.flexGrow = String(f.fin - f.debut);
       if (f.v !== null) {
-        if (genre === "onde") p.append(iconeOnde(f.v));
+        if (genre === "onde" && f.v in ONDES_DESSIN) p.append(iconeOnde(f.v));
+        else if (genre === "onde") {
+          const cretes = forme(projet, f.v);
+          if (cretes) p.append(iconeSample(cretes));
+          p.append(f.v);
+        }
         else p.textContent = texteValeur(param, f.v);
       }
       p.setAttribute("aria-label", `${piste.nom}, ${PARAMS[param].nom}, colonne ${Math.floor(f.debut) + 1} : ${f.v === null ? "vide" : texteValeur(param, f.v)}`);

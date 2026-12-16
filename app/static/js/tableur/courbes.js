@@ -24,8 +24,7 @@ export function evaluateur(piste, param, son) {
   const def = PARAMS[param];
   const pts = ligne ? points(ligne, son) : [];
   if (!pts.length) {
-    const v = def.genre === "note" ? null : def.defaut;
-    return () => v;
+    return () => def.defaut;
   }
   const escalier = !ligne || ligne.mode === "escalier" || def.genre === "onde";
   return (t) => {

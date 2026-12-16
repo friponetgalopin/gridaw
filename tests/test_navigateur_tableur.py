@@ -269,3 +269,72 @@ def test_groupes_de_groupes(page):
     assert entendues == ["Groupe 2", "Batterie", "Groupe 3", "Kick"]
     assert relu == [6, 4, 2, "-", "-", "-", "-", "-"]
     assert apres == ["Groupe 2:3", "Batterie:1", "Charleston", "Basse", "Lead"]
+
+
+def test_sample_se_joue_comme_un_enregistrement(page):
+    """La snare samplée (colonnes 1 à 8) rejouée sur 8 colonnes : en C3 elle tombe en colonne 5, en C4 deux fois
+    plus tôt ; sur 2 colonnes, le sample est coupé avant elle."""
+    res = page.evaluate(
+        """async () => {
+            const m = await import("/static/js/tableur/modele.js");
+            const a = await import("/static/js/tableur/audio.js");
+            const e = await import("/static/js/tableur/exemple.js");
+            const sp = await import("/static/js/tableur/samples.js");
+            const s = await import("/static/js/tableur/partage.js");
+            const p = e.boucleExemple();
+            const snare = p.pistes.find((x) => x.nom === "Snare");
+            const message = sp.sampler(p, [{ piste: snare }], 0, 8);
+            await sp.preparer(p);
+            const lecture = async (note, l) => {
+              const q = structuredClone(p);
+              const k = m.nouvellePiste(q, "Échantillon");
+              for (const [param, v] of [["note", note], ["onde", "S1"], ["volume", 100]]) {
+                k.lignes[param].cases.splice(0, l, { l, p: [{ v, w: 1 }] });
+              }
+              q.pistes.push(k);
+              for (const x of q.pistes) x.solo = x === k;
+              const { blob } = await a.exporter(q, 1);
+              const dv = new DataView(await blob.arrayBuffer());
+              let max = 0, quand = 0;
+              for (let i = 44; i < dv.byteLength; i += 4) {
+                const v = Math.abs(dv.getInt16(i, true));
+                if (v > max) [max, quand] = [v, (i - 44) / 4 / 44100];
+              }
+              return [Math.round(quand * 100) / 100, max];
+            };
+            const c3 = await lecture(48, 8);
+            const c4 = await lecture(60, 8);
+            const court = await lecture(48, 2);
+            const q = JSON.parse(JSON.stringify(p));
+            q.samples[0].source.pistes[1].lignes.onde.cases[4].p[0].v = "S1"; // un sample qui se jouerait lui-même
+            let refus = "";
+            try { s.valider(q); } catch (err) { refus = err.message; }
+            return { message, c3: c3[0], c4: c4[0], fort: c3[1] > 3000, court: court[1],
+              relu: s.valider(JSON.parse(JSON.stringify(p))).samples.map((x) => x.nom), refus };
+        }"""
+    )
+    assert res["message"].startswith("S1 enregistré : 1,07 s")
+    assert abs(res["c3"] - 0.54) <= 0.06 and abs(res["c4"] - 0.27) <= 0.04 and res["fort"]
+    assert res["court"] < 30
+    assert res["relu"] == ["S1"] and "onde S1" in res["refus"]
+
+
+def test_note_facultative(page):
+    res = js(
+        page,
+        """const pi = await import("/static/js/tableur/pistes.js");
+        const p = e.boucleExemple();
+        const ch = p.pistes.find((x) => x.nom === "Charleston");
+        const bornes = () => m.sons(ch).map((x) => `${x.debut}-${x.fin}`).join(" ");
+        const avant = bornes();
+        ch.lignes.onde.cases.splice(0, 2, { l: 2, p: [{ v: "bru", w: 1 }] }); // une onde sans note dessous
+        const sansNote = [pi.supprimerParam(ch, "note"), gr.arbre(p).find((x) => x.piste === ch).param, bornes()];
+        m.ajouterParam(p, ch, "note");
+        const notes = [...new Set(c.points(ch.lignes.note, { debut: 0, fin: p.pas }).map((x) => x.v))];
+        const neutre = c.evaluateur({ ...ch, params: ["onde"] }, "note", m.sons(ch)[0])(0.5);
+        return [avant, ...sansNote, bornes(), notes, neutre, pi.supprimerParam(ch, "onde")];""",
+    )
+    assert res[2] == "onde"  # sans note, l'onde devient la ligne de tête
+    assert res[3].startswith("0-2 ") and res[3] != res[0]
+    assert res[4] == res[3] and res[5] == [48] and res[6] == 48
+    assert "obligatoire" in res[7] and "suivent maintenant ses cases d'onde" in res[1]

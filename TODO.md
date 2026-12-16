@@ -28,7 +28,15 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [L] Groupes de pistes avec leurs effets, Alt+G (origine : Eliott 2026-12-16)
 - [x] [S] Groupe déplié : tête, pistes puis effets ; hiérarchie dessinée comme `tree -F` (origine : Eliott 2026-12-16)
 - [x] [M] Groupes de groupes : circuit du groupe vers celui de son parent, Alt+G dans un groupe, validation des liens
-- [ ] [S] Revoir les raccourcis clavier : Excel groupe avec Alt+Maj+→ (pris ici pour déplier), Alt+G et Alt+Maj+G provisoires
+- [x] [L] Note facultative (C3 par défaut, l'onde découpe les sons sans elle) et samples d'une zone (origine : Eliott 2026-12-16)
+- [x] [S] Bug : réverb et écho d'une piste ignoraient couper, isoler et son volume (envois branchés avant le bus)
+- [ ] [S] Revoir les raccourcis clavier : Excel groupe avec Alt+Maj+→ (pris ici pour déplier), Alt+G et Alt+Maj+G
+  provisoires, S majuscule pour taper un sample dans la ligne onde
+- [ ] [S] Retirer un sample et voir la liste des samples (raccourci : 16 au plus par feuille, jamais retirés)
+- [ ] [M] Samples venus d'un fichier audio : ils ne tiendront pas dans le lien, il faudra un autre stockage
+  (Eliott : le lien est un bonus, on s'en privera alors)
+- [ ] [XS] Forme d'un sample peu lisible dans une case d'une colonne (11 barres sur 22 px)
+- [ ] [XS] Nom par défaut « Piste N » : N compte aussi les groupes (Piste 7 pour la 6ᵉ piste de l'exemple)
 - [ ] [XS] Maj+Espace sur une piste d'un groupe : l'écouter à travers les effets du groupe (aujourd'hui sans)
 - [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)
 - [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut

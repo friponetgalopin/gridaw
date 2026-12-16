@@ -103,7 +103,7 @@ export function collerTexte(x, texte) {
     const cases = cellules.map((cellule) => {
       const p = cellule.split("|").map((morceau) => {
         if (!morceau.trim()) return { v: null, w: 1 };
-        const lu = lireValeur(r.param, morceau);
+        const lu = lireValeur(r.param, morceau, x.projet.samples.map((s) => s.nom));
         if ("erreur" in lu) illisibles++;
         return { v: "erreur" in lu ? null : lu.v, w: 1 };
       });

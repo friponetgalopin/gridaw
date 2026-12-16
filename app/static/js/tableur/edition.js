@@ -15,6 +15,7 @@ import {
   fenteA,
   fentes,
   fusionner,
+  ligneTete,
   lireValeur,
   remplacer,
   reunir,
@@ -38,10 +39,11 @@ function poser(ligne, f, v) {
   ligne.cases[f.ci].p[f.pi].v = v;
 }
 
-/** Une nouvelle note sur une case vide reprend l'onde et le volume de la note précédente de la piste. */
+/** Un nouveau son (case vide de la ligne de tête) reprend l'onde et le volume du son précédent de la piste. */
 function completer(piste, debut, fin, pas) {
   for (const param of ["onde", "volume"]) {
     const ligne = piste.lignes[param];
+    if (!ligne || param === piste.params[0]) continue;
     if (fentes(ligne).some((f) => f.v !== null && f.fin > debut && f.debut < fin)) continue;
     if (piste.verrous.some((v) => v.params.includes(param) && v.debut < fin && v.fin > debut)) continue;
     const avant = fentes(ligne).filter((f) => f.v !== null && f.fin <= debut);
@@ -53,7 +55,7 @@ function completer(piste, debut, fin, pas) {
 /** Écrit une valeur tapée dans la partie du curseur, ou dans toute la sélection (Ctrl+Entrée). */
 export function ecrire(x, texte, partout) {
   const r = x.rs[x.curseur.r];
-  const lu = lireValeur(r.param, texte);
+  const lu = lireValeur(r.param, texte, x.projet.samples.map((s) => s.nom));
   if ("erreur" in lu) return lu.erreur;
   const cibles = partout
     ? lignesSel(x).filter((l) => genre(l.param) === genre(r.param))
@@ -67,7 +69,7 @@ export function ecrire(x, texte, partout) {
         figees++;
         continue;
       }
-      const nouveau = l.param === "note" && estVide(l.ligne.cases[f.ci]);
+      const nouveau = l.param === ligneTete(l.piste) && estVide(l.ligne.cases[f.ci]);
       poser(l.ligne, f, lu.v);
       if (nouveau) completer(l.piste, f.caseDebut, f.caseFin, x.projet.pas);
       n++;
@@ -219,7 +221,7 @@ export function recopierBas(x) {
   }
   return n
     ? `Recopié vers le bas sur ${pluriel(n, "ligne")}.`
-    : `Sélectionne des lignes du même genre (${haut.param === "note" ? "note" : PARAMS[haut.param].nom}) en dessous.`;
+    : `Sélectionne des lignes du même genre (${PARAMS[haut.param].nom}) en dessous.`;
 }
 
 /** Ctrl+G : passe la courbe des lignes sélectionnées de glissée à escalier, et retour. */
@@ -235,7 +237,7 @@ export function basculerMode(x) {
   return dernier || "L'onde change toujours d'un coup.";
 }
 
-/** Ctrl+Maj+F : fige le rectangle sélectionné (hors note), ou libère le bloc sous le curseur. */
+/** Ctrl+Maj+F : fige le rectangle sélectionné (hors ligne de tête), ou libère le bloc sous le curseur. */
 export function figer(x) {
   const r = x.rs[x.curseur.r];
   const v = verrouA(r.piste, r.param, x.curseur.t);
@@ -245,8 +247,9 @@ export function figer(x) {
   }
   const lignes = lignesSel(x);
   if (lignes.some((l) => l.piste !== r.piste)) return "Un bloc figé tient dans une seule piste.";
-  const params = lignes.map((l) => l.param).filter((p) => p !== "note");
-  if (!params.length) return "Sélectionne les lignes à figer (onde, volume…) : la note reste toujours libre.";
+  const tete = PARAMS[ligneTete(r.piste)].nom;
+  const params = lignes.map((l) => l.param).filter((p) => p !== ligneTete(r.piste));
+  if (!params.length) return `Sélectionne les lignes à figer (volume, filtre…) : la ligne ${tete} reste toujours libre.`;
   const [debut, fin] = colonnes(x.sel);
   if (r.piste.verrous.some((b) => b.debut < fin && b.fin > debut && b.params.some((p) => params.includes(p)))) {
     return "Ce rectangle chevauche un bloc déjà figé.";
@@ -257,5 +260,5 @@ export function figer(x) {
   }
   r.piste.verrous.push({ params, debut, fin });
   const noms = params.map((p) => PARAMS[p].nom).join(", ");
-  return `Figé : ${noms}, ${fin - debut > 1 ? `colonnes ${debut + 1} à ${fin}` : `colonne ${debut + 1}`}. La note reste libre.`;
+  return `Figé : ${noms}, ${fin - debut > 1 ? `colonnes ${debut + 1} à ${fin}` : `colonne ${debut + 1}`}. La ligne ${tete} reste libre.`;
 }

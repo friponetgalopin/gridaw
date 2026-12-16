@@ -61,6 +61,7 @@ export function supprimerParam(piste, param) {
   delete piste.lignes[param];
   for (const v of piste.verrous) v.params = v.params.filter((p) => p !== param);
   piste.verrous = piste.verrous.filter((v) => v.params.length);
+  if (param === "note") return `Ligne note retirée de ${piste.nom} : ses sons suivent maintenant ses cases d'onde, en C3. Ctrl+Z pour la retrouver.`;
   return `Ligne ${PARAMS[param].nom} retirée de ${piste.nom}. Ctrl+Z pour la retrouver.`;
 }
 

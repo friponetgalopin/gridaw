@@ -7,6 +7,8 @@ import { boucleExemple } from "./exemple.js";
 import { app, changement, dire, lecteur, marquer, mode, muter, sauver, tuto } from "./main.js";
 import { MAX_COLONNES, PARAMS, changerLongueur, estGroupe, sons } from "./modele.js";
 import * as pistes from "./pistes.js";
+import { preparer, sampler } from "./samples.js";
+import { colonnes } from "./selection.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const feuille = $("feuille");
@@ -47,6 +49,12 @@ export async function copierLien() {
   }
 }
 
+/** Ctrl+Maj+S : fige ce que joue la sélection en un sample, jouable ensuite comme une onde. */
+export function samplerSel() {
+  muter((x) => sampler(x.projet, x.rs.slice(x.sel.r0, x.sel.r1 + 1), ...colonnes(x.sel)));
+  feuille.focus();
+}
+
 export async function lancerExport() {
   if (!app.projet.pistes.some((p) => !estGroupe(p) && sons(p).length)) {
     return dire("Rien à exporter : la feuille n'a encore aucun son. Écris une note pour commencer.", true);
@@ -56,6 +64,7 @@ export async function lancerExport() {
   mode("Export");
   dire("Export en cours : deux tours de boucle…");
   try {
+    await preparer(app.projet);
     const { blob, secondes } = await exporter(app.projet);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -136,6 +145,7 @@ for (const zone of [feuille, $("piste")]) {
 $("lecture").addEventListener("click", basculerLecture);
 $("lien").addEventListener("click", copierLien);
 $("exporter").addEventListener("click", lancerExport);
+$("sampler").addEventListener("click", samplerSel);
 $("aide").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).showModal());
 $("raccourcis-fermer").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).close());
 $("raccourcis").addEventListener("click", (e) => e.target === $("raccourcis") && /** @type {HTMLDialogElement} */ ($("raccourcis")).close());

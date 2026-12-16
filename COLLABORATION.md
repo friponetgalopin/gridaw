@@ -17,6 +17,36 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Note facultative et samples (Claude, demandé par Eliott)
+
+- Fait : seule l'onde est obligatoire. La note et le volume se retirent (bouton « Retirer la ligne note » du
+  panneau, × pour le volume). Sans note, un son joue en C3 et ce sont les cases d'onde qui découpent les sons :
+  l'onde devient la ligne de tête (nom, M, S, volume). Rajouter une note (Alt+P) la remplit de C3 sous chaque son,
+  pour que rien ne change à l'écoute.
+- Fait : « Sampler » (Ctrl+Maj+S, ou le bouton) fige ce que joue la sélection : S1, S2… Un sample se tape dans
+  une case d'onde (S majuscule, puis le numéro). Il se joue comme un enregistrement : tempo d'origine, en C3 tel
+  quel, transposé (plus vite, plus court) sinon, coupé net au bout de sa case et au bord de la zone samplée. La
+  case montre sa forme (crêtes) puis son nom. 16 samples au plus par feuille.
+- Données : `projet.samples = [{ nom, cle, source: { tempo, temps, pas, debut, fin, pistes } }]`, format v3.
+  La source est une copie des pistes entendues dans la zone (et des groupes qui les contiennent), tronquée à
+  `fin` ; rien ne la relie plus à la feuille, donc modifier la batterie ne change pas S1. Au chargement (et après
+  chaque changement), `preparer()` rejoue chaque source dans un OfflineAudioContext depuis la colonne 1, coupe la
+  zone, et garde l'AudioBuffer en mémoire par `cle` (`tampons`, audio.js). Un sample ne peut jouer que ceux d'avant
+  lui : pas de boucle possible. Un sample pèse environ 1,3 Ko dans le lien.
+```
+Ctrl+Maj+S → sampler() → projet.samples (lien, localStorage)
+                       → preparer() → OfflineAudioContext → tampons[cle]
+lecture : case d'onde « S1 » → jouerSon → AudioBufferSource(tampons[cle]), vitesse = 2^((note−C3)/12)
+```
+- Décision : la ligne qui découpe les sons est la première de la piste : la note si elle existe, sinon l'onde.
+  Écarté : l'onde découpe toujours. Une onde fusionnée sur toute la ligne, ou une note allongée (le tutoriel
+  le fait), aurait cassé les sons existants.
+- Décision : un sample est stocké comme une recette (les pistes de la zone), pas comme de l'audio, pour le lien.
+  Rien ne le montre à l'écran. Pour des samples importés d'un fichier, on abandonnera le lien (Eliott).
+- Bug corrigé : la réverb et l'écho d'une piste partaient avant son bus, et ignoraient donc couper, isoler et son
+  volume. Chaque piste a maintenant deux envois réglés comme son bus.
+- À suivre : → TODO.md
+
 ## 2026-12-16 — Groupes de groupes (Claude, demandé par Eliott)
 
 - Fait : un groupe peut contenir d'autres groupes, sans limite de profondeur. Alt+G groupe ce qui est sélectionné,

@@ -3,7 +3,7 @@
 // `membres` = le nombre d'entrées qui le suivent et en font partie, groupes compris. Ses effets s'appliquent au
 // mélange de son contenu (bus.js).
 
-import { estGroupe, nouvellePiste } from "./modele.js";
+import { estGroupe, ligneTete, nouvellePiste } from "./modele.js";
 
 /** Un nouveau groupe, à placer juste avant les `membres` entrées qu'il contient. */
 export function nouveauGroupe(projet, membres, nom) {
@@ -48,7 +48,7 @@ export function audible(projet, piste) {
 }
 
 /** Les lignes affichées, dans l'ordre, avec leur branche d'arbre (comme `tree -F`) : un groupe, puis ses pistes,
- *  puis ses effets ; une piste, sa note puis ses paramètres si elle est dépliée. */
+ *  puis ses effets ; une piste, sa ligne de tête puis ses autres lignes si elle est dépliée. */
 export function arbre(projet) {
   const out = [];
   const ligne = (piste, ip, param, branche) => out.push({ piste, ip, param, branche });
@@ -56,7 +56,7 @@ export function arbre(projet) {
     const piste = projet.pistes[ip];
     const branche = racine ? "" : avant + (dernier ? "└─ " : "├─ ");
     const suite = racine ? "" : avant + (dernier ? "   " : "│  ");
-    const tete = estGroupe(piste) ? "resume" : "note";
+    const tete = ligneTete(piste);
     ligne(piste, ip, tete, branche);
     if (!piste.ouverte) return;
     const enfants = estGroupe(piste) ? membresDe(projet, piste).map((m) => projet.pistes.indexOf(m)) : [];

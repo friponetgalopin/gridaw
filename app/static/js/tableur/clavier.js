@@ -4,9 +4,9 @@
 // Alt+… pour les pistes. La liste affichée à l'écran est dans feuille.html (dialogue « Raccourcis »).
 
 import * as ed from "./edition.js";
-import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuParam } from "./commandes.js";
+import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuParam, samplerSel } from "./commandes.js";
 import { annuler, app, contexte, dire, marquer, muter, retablir, saisie } from "./main.js";
-import { ONDES, estGroupe, fenteA, sonA } from "./modele.js";
+import { ONDES, estGroupe, fenteA, ligneTete, sonA } from "./modele.js";
 import { groupeDe } from "./groupes.js";
 import * as pistes from "./pistes.js";
 import { bouger, debutLigne, finLigne, tabuler } from "./selection.js";
@@ -21,9 +21,9 @@ function aller(pos, etendre = false) {
 }
 
 const pisteCourante = () => app.rs[app.curseur.r];
-const tete = (x) => x.param === "note" || x.param === "resume";
+const tete = (x) => x.param === ligneTete(x.piste);
 /** Ligne de tête (note d'une piste, résumé d'un groupe) de la piste ip, ou -1 si elle est cachée. */
-const rangNote = (ip) => app.rs.findIndex((x) => x.ip === ip && tete(x));
+const rangTete = (ip) => app.rs.findIndex((x) => x.ip === ip && tete(x));
 
 /** Ctrl+Espace : toutes les lignes de la piste sur la durée du son (ou des colonnes sélectionnées). */
 function sonEntier() {
@@ -44,7 +44,7 @@ function nouvellePiste() {
     creee = res.piste;
     return res.message;
   });
-  if (creee) aller({ r: rangNote(app.projet.pistes.length - 1), t: 0.5 });
+  if (creee) aller({ r: rangTete(app.projet.pistes.length - 1), t: 0.5 });
 }
 
 /** Alt+G : groupe ce qui est sélectionné, curseur sur la tête du nouveau groupe ; Alt+Maj+G : défait le groupe. */
@@ -57,14 +57,14 @@ function grouper(defaire) {
     muter((x) => pistes.degrouper(x.projet, groupe));
     // on reste sur la piste, ou sur ce qui suivait la tête du groupe défait
     const ps = app.projet.pistes;
-    const r = rangNote(ps.includes(ici.piste) ? ps.indexOf(ici.piste) : Math.min(ip, ps.length - 1));
+    const r = rangTete(ps.includes(ici.piste) ? ps.indexOf(ici.piste) : Math.min(ip, ps.length - 1));
     return r >= 0 && aller({ r, t: app.curseur.t });
   }
   const { sel } = contexte();
   const avant = new Set(app.projet.pistes);
   muter((x) => pistes.grouper(x.projet, app.rs.slice(sel.r0, sel.r1 + 1)));
   const nouveau = app.projet.pistes.findIndex((p) => !avant.has(p));
-  if (nouveau >= 0) aller({ r: rangNote(nouveau), t: app.curseur.t });
+  if (nouveau >= 0) aller({ r: rangTete(nouveau), t: app.curseur.t });
 }
 
 /** @param {KeyboardEvent} e */
@@ -86,12 +86,12 @@ export function gererTouche(e) {
     if (e.shiftKey && (k === "ArrowRight" || k === "ArrowLeft")) {
       stop();
       muter(() => pistes.deplier(r.piste, k === "ArrowRight"));
-      return aller({ r: rangNote(r.ip), t: app.curseur.t });
+      return aller({ r: rangTete(r.ip), t: app.curseur.t });
     }
     if (k === "PageUp" || k === "PageDown") {
       stop();
       const tetes = app.rs.flatMap((x, i) => (tete(x) ? [i] : []));
-      const cible = tetes[tetes.indexOf(rangNote(r.ip)) + (k === "PageDown" ? 1 : -1)];
+      const cible = tetes[tetes.indexOf(rangTete(r.ip)) + (k === "PageDown" ? 1 : -1)];
       return cible !== undefined && aller({ r: cible, t: app.curseur.t });
     }
     if (k === "Delete" || k === "Backspace") {
@@ -129,7 +129,7 @@ export function gererTouche(e) {
       d: () => muter(ed.recopierBas),
       r: () => muter(ed.recopierDroite),
       g: () => muter(ed.basculerMode),
-      s: copierLien,
+      s: () => (e.shiftKey ? samplerSel() : copierLien()),
       e: () => e.shiftKey && lancerExport(),
       f: () => e.shiftKey && muter(ed.figer),
     }[lettre];
@@ -162,6 +162,8 @@ export function gererTouche(e) {
   if (k === "*") return stop(), muter(ed.fusionnerSel);
   if (k === "?") return stop(), /** @type {HTMLDialogElement} */ (document.getElementById("raccourcis")).showModal();
   if (r.param === "onde") {
+    // minuscule ou chiffre : une onde tout de suite ; S majuscule commence le nom d'un sample (S1, S2…)
+    if (k === "S" && app.projet.samples.length) return stop(), saisie.commencer(k);
     const onde = ONDES.find((o) => o.touche === k.toLowerCase()) ?? ONDES[Number(k) - 1];
     if (onde) return stop(), muter((x) => ed.choisirOnde(x, onde.id));
   }

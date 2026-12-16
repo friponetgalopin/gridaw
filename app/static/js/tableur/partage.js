@@ -2,7 +2,7 @@
 // Le projet vit dans l'adresse (#…, compressé) et dans le localStorage : pas de compte, pas de serveur. Une adresse
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
-import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
+import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, MAX_SAMPLES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
 
@@ -48,22 +48,22 @@ const echec = (quoi) => {
 };
 const entier = (x, a, b) => (Number.isInteger(x) && x >= a && x <= b ? x : echec(`${x} hors de [${a}, ${b}]`));
 
-function valeur(param, v) {
+function valeur(param, v, noms) {
   if (v === null) return null;
   const def = PARAMS[param];
   if (def.genre === "note") return entier(v, def.min, def.max);
-  if (def.genre === "onde") return ONDES.some((o) => o.id === v) ? v : echec(`onde ${v}`);
+  if (def.genre === "onde") return ONDES.some((o) => o.id === v) || noms.includes(v) ? v : echec(`onde ${v}`);
   return typeof v === "number" && Number.isFinite(v) ? borner(Math.round(v), def.min, def.max) : echec(`nombre ${v}`);
 }
 
-function ligne(param, brut, pas) {
+function ligne(param, brut, pas, noms) {
   if (!brut || !Array.isArray(brut.cases)) echec("ligne");
   const cases = brut.cases.map((k) => {
     const l = entier(k?.l, 1, pas);
     if (!Array.isArray(k.p) || !k.p.length || k.p.length > MAX_PARTIES) echec("parties");
     const p = k.p.map((x) => {
       const w = typeof x?.w === "number" && x.w > 0 && Number.isFinite(x.w) ? x.w : echec("poids");
-      return { v: valeur(param, x.v ?? null), w };
+      return { v: valeur(param, x.v ?? null, noms), w };
     });
     return { l, p };
   });
@@ -83,14 +83,33 @@ function remonterGroupes(brut) {
   return out;
 }
 
-/** Reconstruit un projet propre à partir d'un objet venu de l'extérieur ; lève une erreur s'il est incohérent. */
-export function valider(brut) {
+/** Les samples, dans l'ordre : chacun ne peut jouer que ceux d'avant lui. Remplit noms au passage. */
+function samples(bruts, noms) {
+  if (bruts.length > MAX_SAMPLES) echec("trop de samples");
+  const cles = [];
+  return bruts.map((s) => {
+    const nom = typeof s?.nom === "string" && /^S\d{1,3}$/.test(s.nom) && !noms.includes(s.nom) ? s.nom : echec("nom de sample");
+    const cle = typeof s.cle === "string" && /^[a-z0-9]{1,16}$/.test(s.cle) && !cles.includes(s.cle) ? s.cle : echec("clé de sample");
+    const { tempo, temps, pas, pistes } = valider(s.source, [...noms]);
+    const fin = entier(s.source.fin, 1, pas);
+    const debut = entier(s.source.debut, 0, fin - 1);
+    noms.push(nom);
+    cles.push(cle);
+    return { nom, cle, source: { tempo, temps, pas, debut, fin, pistes } };
+  });
+}
+
+/** Reconstruit un projet propre à partir d'un objet venu de l'extérieur ; lève une erreur s'il est incohérent.
+ *  noms : pour la source d'un sample, les samples qu'elle peut jouer. */
+export function valider(brut, noms = null) {
   if (!brut || typeof brut !== "object" || !Array.isArray(brut.pistes)) echec("racine");
   const pas = entier(brut.pas, 1, MAX_COLONNES);
   const temps = brut.temps === 3 ? 3 : 4; // absent des liens d'avant le ternaire
   const tempo = entier(brut.tempo, 40, 240);
   if (brut.pistes.length > 32) echec("trop de pistes");
-  const source = brut.v === 2 ? brut.pistes : remonterGroupes(brut.pistes);
+  const source = brut.v >= 2 || noms ? brut.pistes : remonterGroupes(brut.pistes); // la source d'un sample est récente
+  const permisSamples = noms ?? [];
+  const liste = noms ? [] : samples(Array.isArray(brut.samples) ? brut.samples : [], permisSamples);
   const fins = []; // fins des groupes ouverts : un groupe tient entièrement dans celui qui le contient
   const pistes = source.map((p, i) => {
     while (fins.length && fins[fins.length - 1] < i) fins.pop();
@@ -103,11 +122,11 @@ export function valider(brut) {
     const permis = groupe ? EFFETS_GROUPE : ORDRE;
     const params = permis.filter((x) => (!groupe && OBLIGATOIRES.includes(x)) || (Array.isArray(p.params) && p.params.includes(x)));
     const lignes = {};
-    for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas);
+    for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas, permisSamples);
     const verrous = (Array.isArray(p.verrous) ? p.verrous : []).map((v) => {
       const debut = entier(v?.debut, 0, pas - 1);
       const fin = entier(v.fin, debut + 1, pas);
-      const vp = (Array.isArray(v.params) ? v.params : []).filter((x) => x !== "note" && params.includes(x));
+      const vp = (Array.isArray(v.params) ? v.params : []).filter((x) => x !== params[0] && params.includes(x));
       return vp.length ? { params: vp, debut, fin } : echec("verrou");
     });
     const piste = {
@@ -126,5 +145,5 @@ export function valider(brut) {
   });
   const n = pistes.filter((p) => !("membres" in p)).length;
   if (n < 1 || n > 16 || pistes.length - n > 16) echec("nombre de pistes ou de groupes");
-  return { v: 2, tempo, pas, temps, pistes };
+  return { v: 3, tempo, pas, temps, pistes, samples: liste };
 }

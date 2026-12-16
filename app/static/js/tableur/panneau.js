@@ -2,7 +2,7 @@
 // Panneau latéral : tous les paramètres du son sous le curseur d'un coup d'œil, puis les réglages de sa piste.
 
 import { points } from "./courbes.js";
-import { PALETTE, PARAMS, estGroupe, sonA, texteValeur } from "./modele.js";
+import { PALETTE, PARAMS, estGroupe, ligneTete, sonA, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
 import { dessinerApercu } from "./rendu.js";
 import { dureePas } from "./audio.js";
@@ -40,7 +40,9 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
     zoneSon.append(el("p", "vide-son", {}, "Aucun effet pour l'instant. Alt+P en ajoute un : il s'applique à tout ce que jouent ses pistes."));
   } else if (!son) {
     zoneSon.append(
-      el("p", "vide-son", {}, `Pas de son à cet endroit. Écris une note dans la ligne note de ${piste.nom} pour en créer un.`),
+      el("p", "vide-son", {}, ligneTete(piste) === "note"
+        ? `Pas de son à cet endroit. Écris une note dans la ligne note de ${piste.nom} pour en créer un.`
+        : `Pas de son à cet endroit. Écris une onde dans la ligne onde de ${piste.nom} pour en créer un : il joue en C3.`),
     );
   } else {
     const ms = Math.round((son.fin - son.debut) * dureePas(projet) * 1000);
@@ -100,6 +102,10 @@ function reglages(projet, piste) {
     el("button", "bouton", { type: "button", "data-action": "solo", "data-ip": ip, "aria-pressed": piste.solo }, "Isoler"),
     el("button", "bouton", { type: "button", "data-action": "ajout-param", "data-ip": ip },
       estGroupe(piste) ? "Ajouter un effet" : "Ajouter un paramètre"),
+    // la ligne note porte le nom de la piste, sans bouton × : on la retire d'ici (sans elle, l'onde découpe les sons)
+    piste.params.includes("note")
+      ? el("button", "bouton", { type: "button", "data-action": "retirer", "data-ip": ip, "data-param": "note" }, "Retirer la ligne note")
+      : "",
     estGroupe(piste)
       ? el("button", "bouton", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Défaire le groupe")
       : el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste"),

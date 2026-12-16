@@ -44,6 +44,7 @@
     }
     & select#temps { width: auto; font-family: var(--font-sans); }
   }
+  .outils { display: flex; flex-wrap: wrap; align-items: center; } /* le padding des boutons fait l'espace */
   .outil {
     min-height: 36px; padding-inline: var(--space-2); border: 1px solid transparent; background: none;
     font-size: var(--step--1); cursor: pointer; color: var(--color-ink);

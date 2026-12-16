@@ -12,6 +12,7 @@ import { dessinerPanneau } from "./panneau.js";
 import { decoder, encoder, lireLocal, sauverLocal } from "./partage.js";
 import { coller, collerTexte, copier } from "./presse.js";
 import { dessinerFeuille } from "./rendu.js";
+import { preparer } from "./samples.js";
 import { Saisie } from "./saisie.js";
 import { rangs, selection } from "./selection.js";
 import { Tuto } from "./tuto.js";
@@ -105,6 +106,8 @@ export function changement() {
     });
   }
   lecteur.regler();
+  // le son d'un sample nouveau (ou venu d'un lien) se calcule en tâche de fond ; ses cases se redessinent après
+  preparer(app.projet).then((neuf) => neuf && dessiner());
   tuto.verifier(app.projet);
   clearTimeout(minuteurSauvegarde);
   minuteurSauvegarde = window.setTimeout(sauver, 250);

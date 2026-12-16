@@ -24,11 +24,14 @@
       <select id="temps"><option value="4">binaire</option><option value="3">ternaire</option></select>
     </label>
     <span class="barre-vide"></span>
-    <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>
-    <button class="outil" id="exemple" type="button">Boucle d'exemple</button>
-    <button class="outil" id="lien" type="button">Copier le lien</button>
-    <button class="outil" id="exporter" type="button">Exporter en WAV</button>
-    <button class="outil outil-rond" id="aide" type="button" aria-label="Raccourcis clavier">?</button>
+    <div class="outils">
+      <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>
+      <button class="outil" id="exemple" type="button">Boucle d'exemple</button>
+      <button class="outil" id="lien" type="button">Copier le lien</button>
+      <button class="outil" id="sampler" type="button" title="Sampler la sélection (Ctrl+Maj+S)">Sampler</button>
+      <button class="outil" id="exporter" type="button">Exporter en WAV</button>
+      <button class="outil outil-rond" id="aide" type="button" aria-label="Raccourcis clavier">?</button>
+    </div>
   </header>
 
   <div class="formule">
@@ -113,7 +116,7 @@
         {{ touches("*", "fusionner, ou défaire la fusion") }}
         {{ touches("Alt+↑, Alt+↓", "monter, baisser : demi-ton, ou 10 (Maj : octave, ou 1)") }}
         {{ touches("Ctrl+G", "courbe glissée ou escalier") }}
-        {{ touches("s t c d b", "onde : sinus, triangle, carré, dent de scie, bruit") }}
+        {{ touches("s t c d b", "onde : sinus, triangle, carré, dent de scie, bruit ; S1, S2… pour un sample") }}
         {{ touches("Ctrl+Maj+F", "figer ou libérer un bloc") }}
       </dl>
       <h3>Projet</h3>
@@ -121,6 +124,7 @@
         {{ touches("Alt+P", "ajouter un paramètre") }}
         {{ touches("Ctrl+S", "copier le lien de partage") }}
         {{ touches("Ctrl+Maj+E", "exporter en WAV") }}
+        {{ touches("Ctrl+Maj+S", "sampler la sélection : elle devient une onde, S1, S2…") }}
         {{ touches("?", "cette liste") }}
       </dl>
     </section>
