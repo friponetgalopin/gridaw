@@ -3,18 +3,12 @@
 // instant en colonnes (le milieu de la partie visée). Le pas de déplacement est la partie : une case splittée en
 // deux se traverse en deux flèches.
 
-import { fenteA, fentes, ligneVide, visibles } from "./modele.js";
+import { arbre, fenteA, fentes, ligneVide } from "./modele.js";
 
-/** Lignes visibles, de haut en bas : la ligne note de chaque piste, puis ses paramètres si elle est dépliée.
- *  La ligne de tête d'un groupe n'a pas de cases à elle : une ligne vide, recréée à chaque fois. */
+/** Lignes visibles, de haut en bas (voir arbre). La ligne de tête d'un groupe n'a pas de cases à elle : une
+ *  ligne vide, recréée à chaque fois. */
 export function rangs(projet) {
-  const out = [];
-  projet.pistes.forEach((piste, ip) => {
-    for (const param of visibles(projet, piste)) {
-      out.push({ piste, ip, param, ligne: param === "resume" ? ligneVide(projet.pas, param) : piste.lignes[param] });
-    }
-  });
-  return out;
+  return arbre(projet).map((x) => ({ ...x, ligne: x.param === "resume" ? ligneVide(projet.pas, x.param) : x.piste.lignes[x.param] }));
 }
 
 export const centre = (f) => (f.debut + f.fin) / 2;

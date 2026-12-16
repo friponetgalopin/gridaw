@@ -42,7 +42,7 @@ export function grouper(projet, lignes) {
   const ips = lignes.map((l) => l.ip);
   const [a, b] = [Math.min(...ips), Math.max(...ips)];
   const groupe = nouveauGroupe(projet, b - a + 1);
-  projet.pistes.splice(b + 1, 0, groupe);
+  projet.pistes.splice(a, 0, groupe); // le groupe précède ses pistes
   const noms = membresDe(projet, groupe).map((p) => p.nom).join(", ");
   return `${groupe.nom} créé avec ${noms}. Alt+P lui ajoute un effet, appliqué à tout ce que jouent ses pistes.`;
 }

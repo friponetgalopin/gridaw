@@ -17,6 +17,20 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Groupes : tête en haut, arbre dans la colonne des noms (Claude, demandé par Eliott)
+
+- Fait : un groupe déplié montre sa ligne de tête, puis ses pistes, puis ses effets. La colonne des noms dessine
+  la hiérarchie en branches de `tree` (├─, │, └─ en traits continus d'une ligne à l'autre) et un groupe porte
+  un « / » après son nom, comme un dossier dans `tree -F`. Les paramètres d'une piste sont ses branches.
+- Données : un groupe précède maintenant ses pistes dans `projet.pistes` (`membres` = le nombre d'entrées qui le
+  suivent) ; le projet passe en `v: 2`. Un lien ou une sauvegarde v1 (groupe après ses pistes, le format de
+  quelques heures) est remis dans l'ordre à la lecture. L'ordre d'affichage vient d'une seule fonction,
+  `arbre()` (modele.js), utilisée par le dessin et par le curseur.
+- Décision : le format est prêt pour des groupes de groupes (le groupe d'une piste est le plus proche qui la
+  couvre, l'arbre se dessine à toute profondeur), mais Alt+G et la validation des liens les refusent encore :
+  le son (circuit d'un groupe vers celui de son parent) et Alt+G sur une partie d'un groupe sont à faire.
+- À suivre : → TODO.md
+
 ## 2026-12-16 — Groupes de pistes (Claude, demandé par Eliott)
 
 - Fait : Alt+G groupe les pistes sélectionnées (ou défait le groupe sous le curseur). Le groupe se place sous

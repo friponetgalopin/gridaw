@@ -92,7 +92,6 @@
   .piste > .ligne { background: inherit; }
   .tete-note { color: var(--color-ink); font-weight: 600; box-shadow: inset 4px 0 0 var(--teinte); }
   .tete-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tete-param { padding-left: var(--space-4); }
   .mini {
     flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
     border: 1px solid transparent; background: none; color: var(--color-mute); cursor: pointer;
@@ -112,10 +111,16 @@
     .tete-note .mini:not(.depli), .mode-courbe { display: grid; }
   }
   .eteinte .tete-note { box-shadow: inset 4px 0 0 var(--piste-eteinte); }
-  /* groupe : un trait à sa couleur longe ses pistes puis sa tête et ses effets, comme le plan d'Excel */
-  .membre > .ligne > .tete { border-left: 4px solid var(--teinte-groupe); }
-  .groupe > .ligne > .tete { border-left: 4px solid var(--teinte); }
-  .groupe .tete-note { box-shadow: none; }
+  /* la hiérarchie dans la colonne des noms, en branches de `tree` */
+  .arbre { flex: none; align-self: stretch; display: flex; margin-block: -1px; }
+  .arbre > span { position: relative; width: 14px; }
+  .a-tronc::before, .a-branche::before, .a-fin::before {
+    content: ""; position: absolute; left: 5px; top: 0; bottom: 0; border-left: 1px solid var(--color-mute);
+  }
+  .a-fin::before { bottom: 50%; }
+  .a-branche::after, .a-fin::after {
+    content: ""; position: absolute; left: 5px; right: 1px; top: 50%; border-top: 1px solid var(--color-mute);
+  }
   .eteinte .tete-nom { text-decoration: line-through; color: var(--color-mute); }
 
   .case {

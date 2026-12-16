@@ -6,7 +6,7 @@
 import * as ed from "./edition.js";
 import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuParam } from "./commandes.js";
 import { annuler, app, contexte, marquer, muter, retablir, saisie } from "./main.js";
-import { ONDES, estGroupe, fenteA, sonA } from "./modele.js";
+import { ONDES, fenteA, sonA } from "./modele.js";
 import * as pistes from "./pistes.js";
 import { bouger, debutLigne, finLigne, tabuler } from "./selection.js";
 
@@ -50,13 +50,13 @@ function nouvellePiste() {
 function grouper() {
   const { sel } = contexte();
   const lignes = app.rs.slice(sel.r0, sel.r1 + 1);
-  const bas = lignes[lignes.length - 1];
-  const derniere = estGroupe(bas.piste) ? app.projet.pistes[bas.ip - 1] : bas.piste;
+  const ici = app.rs[app.curseur.r];
+  const avant = app.projet.pistes.length;
   muter((x) => pistes.grouper(x.projet, lignes));
-  // groupé : sur la tête du groupe ; défait : sur la piste du curseur, ou la dernière du groupe défait
-  const ip = app.projet.pistes.indexOf(derniere);
-  const apres = app.projet.pistes[ip + 1];
-  const cible = apres && estGroupe(apres) ? rangNote(ip + 1) : rangNote(ip);
+  // groupé : sur la tête du nouveau groupe ; défait : on reste sur la piste, ou sur la première du groupe défait
+  const ps = app.projet.pistes;
+  const ip = ps.length > avant ? Math.min(...lignes.map((l) => l.ip)) : ps.includes(ici.piste) ? ps.indexOf(ici.piste) : ici.ip;
+  const cible = rangNote(Math.min(ip, ps.length - 1));
   if (cible >= 0) aller({ r: cible, t: app.curseur.t });
 }
 

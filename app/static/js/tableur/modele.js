@@ -141,7 +141,7 @@ function idLibre(projet) {
 
 /** @returns {Projet} */
 export function nouveauProjet() {
-  const projet = { v: 1, tempo: 112, pas: 16, temps: 4, pistes: [] };
+  const projet = { v: 2, tempo: 112, pas: 16, temps: 4, pistes: [] };
   projet.pistes.push(nouvellePiste(projet, "Kick"));
   return projet;
 }
@@ -302,15 +302,20 @@ export function splitter(ligne, ci, pi) {
 
 export const estGroupe = (piste) => piste.membres !== undefined;
 
-/** Les pistes d'un groupe : les `membres` qui le précèdent. */
+/** Un groupe précède ses pistes dans projet.pistes : `membres` = le nombre d'entrées qui le suivent et en font
+ *  partie. Prévu pour des groupes dans des groupes (le plus proche qui couvre une piste est son groupe). */
 export function membresDe(projet, groupe) {
   const j = projet.pistes.indexOf(groupe);
-  return projet.pistes.slice(j - groupe.membres, j);
+  return projet.pistes.slice(j + 1, j + 1 + groupe.membres).filter((p) => groupeDe(projet, p) === groupe);
 }
 
 export function groupeDe(projet, piste) {
   const i = projet.pistes.indexOf(piste);
-  return projet.pistes.find((g, j) => estGroupe(g) && j > i && j - g.membres <= i) ?? null;
+  for (let j = i - 1; j >= 0; j--) {
+    const g = projet.pistes[j];
+    if (estGroupe(g) && j + g.membres >= i) return g;
+  }
+  return null;
 }
 
 /** S'entend-elle ? Coupée, ou son groupe coupé : non. Une isolation laisse passer le groupe et ses pistes. */
@@ -323,12 +328,26 @@ export function audible(projet, piste) {
   return piste.solo || Boolean(groupe?.solo);
 }
 
-/** Lignes affichées d'une piste : la note, et le reste si elle est dépliée ; rien dans un groupe replié.
- *  Un groupe : sa ligne de tête (resume), puis ses effets s'il est déplié. */
-export function visibles(projet, piste) {
-  if (estGroupe(piste)) return ["resume", ...(piste.ouverte ? piste.params : [])];
-  if (groupeDe(projet, piste)?.ouverte === false) return [];
-  return piste.params.filter((p) => p === "note" || piste.ouverte);
+/** Les lignes affichées, dans l'ordre, avec leur branche d'arbre (comme `tree -F`) : un groupe, puis ses pistes,
+ *  puis ses effets ; une piste, sa note puis ses paramètres si elle est dépliée. */
+export function arbre(projet) {
+  const out = [];
+  const ligne = (piste, ip, param, branche) => out.push({ piste, ip, param, branche });
+  const noeud = (ip, avant, dernier, racine) => {
+    const piste = projet.pistes[ip];
+    const branche = racine ? "" : avant + (dernier ? "└─ " : "├─ ");
+    const suite = racine ? "" : avant + (dernier ? "   " : "│  ");
+    const tete = estGroupe(piste) ? "resume" : "note";
+    ligne(piste, ip, tete, branche);
+    if (!piste.ouverte) return;
+    const enfants = estGroupe(piste) ? membresDe(projet, piste).map((m) => projet.pistes.indexOf(m)) : [];
+    const params = piste.params.filter((p) => p !== tete);
+    const n = enfants.length + params.length;
+    enfants.forEach((e, k) => noeud(e, suite, k === n - 1, false));
+    params.forEach((p, k) => ligne(piste, ip, p, suite + (enfants.length + k === n - 1 ? "└─ " : "├─ ")));
+  };
+  projet.pistes.forEach((piste, ip) => groupeDe(projet, piste) === null && noeud(ip, "", true, true));
+  return out;
 }
 
 // ——— sons et verrous ———

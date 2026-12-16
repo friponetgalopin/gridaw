@@ -6,6 +6,7 @@
 import { evaluateur, points } from "./courbes.js";
 import {
   PARAMS,
+  arbre,
   audible,
   estGroupe,
   fentes,
@@ -14,7 +15,6 @@ import {
   membresDe,
   sons,
   texteValeur,
-  visibles as lignesVisibles,
 } from "./modele.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -78,38 +78,51 @@ export function dessinerFeuille(feuille, projet) {
 
   const parRang = [];
   const calques = [];
-  projet.pistes.forEach((piste, ip) => {
-    const visibles = lignesVisibles(projet, piste);
-    if (!visibles.length) return; // piste d'un groupe replié
+  // une section par suite de lignes d'une même piste : un groupe en a deux, sa tête et ses effets
+  const blocs = [];
+  for (const x of arbre(projet)) {
+    const dernier = blocs[blocs.length - 1];
+    if (dernier?.piste === x.piste) dernier.lignes.push(x);
+    else blocs.push({ piste: x.piste, ip: x.ip, lignes: [x] });
+  }
+  for (const { piste, ip, lignes } of blocs) {
     const groupe = groupeDe(projet, piste);
-    const genre = estGroupe(piste) ? " groupe" : groupe ? " membre" : "";
-    const section = el("section", `piste${genre}${audible(projet, piste) ? "" : " eteinte"}`, {
+    const section = el("section", `piste${estGroupe(piste) ? " groupe" : ""}${audible(projet, piste) ? "" : " eteinte"}`, {
       role: "rowgroup",
       "aria-label": groupe ? `${piste.nom}, dans ${groupe.nom}` : piste.nom,
       "data-ip": ip,
     });
     section.style.setProperty("--teinte", `var(--piste-${piste.couleur})`);
-    if (groupe) section.style.setProperty("--teinte-groupe", `var(--piste-${groupe.couleur})`);
     const canvas = el("canvas", "calque", { "aria-hidden": "true" });
     section.append(canvas);
-    for (const param of visibles) {
+    const visibles = lignes.map((x) => x.param);
+    for (const x of lignes) {
       const r = parRang.length;
       const ligne = el("div", "ligne", { role: "row", "data-r": r });
-      const cs = param === "resume" ? ligneVide(projet.pas, param) : piste.lignes[param];
-      ligne.append(tete(piste, ip, param), cases(piste, param, cs, r, (parRang[r] = []), projet.temps));
+      const cs = x.param === "resume" ? ligneVide(projet.pas, x.param) : piste.lignes[x.param];
+      ligne.append(tete(piste, ip, x.param, x.branche), cases(piste, x.param, cs, r, (parRang[r] = []), projet.temps));
       section.append(ligne);
     }
     for (const v of piste.verrous) section.append(...blocsFiges(v, visibles));
     feuille.append(section);
     calques.push({ canvas, piste, visibles });
-  });
+  }
   const g = geometrie(feuille);
   for (const c of calques) dessinerCalque(c.canvas, projet, c.piste, c.visibles, g);
   return parRang;
 }
 
-function tete(piste, ip, param) {
+/** Les branches de `tree` (« │  ├─ ») dessinées en traits continus d'une ligne à l'autre : un morceau par niveau. */
+const MORCEAUX = { "│  ": "a-tronc", "├─ ": "a-branche", "└─ ": "a-fin", "   ": "a-vide" };
+function branches(branche) {
+  const a = el("span", "arbre", { "aria-hidden": "true" });
+  for (let i = 0; i < branche.length; i += 3) a.append(el("span", MORCEAUX[branche.slice(i, i + 3)]));
+  return a;
+}
+
+function tete(piste, ip, param, branche) {
   const t = el("div", `tete ${param === "note" || param === "resume" ? "tete-note" : "tete-param"}`, { role: "rowheader" });
+  if (branche) t.append(branches(branche));
   if (param === "note" || param === "resume") {
     const depli = el("button", "mini depli", {
       type: "button",
@@ -130,7 +143,7 @@ function tete(piste, ip, param) {
     });
     t.append(
       depli,
-      el("span", "tete-nom", {}, piste.nom),
+      el("span", "tete-nom", {}, estGroupe(piste) ? `${piste.nom}/` : piste.nom), // « / » : un dossier, comme tree -F
       el("button", "mini", { type: "button", "data-action": "muet", "data-ip": ip, "aria-pressed": piste.muet,
         "aria-label": `Couper ${piste.nom}`, title: "Couper (Alt+M)" }, "M"),
       el("button", "mini", { type: "button", "data-action": "solo", "data-ip": ip, "aria-pressed": piste.solo,

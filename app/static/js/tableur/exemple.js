@@ -39,7 +39,7 @@ const motif = (notes, v) =>
     .join(" ");
 
 export function boucleExemple() {
-  const projet = { v: 1, tempo: 112, pas: 16, temps: 4, pistes: [] };
+  const projet = { v: 2, tempo: 112, pas: 16, temps: 4, pistes: [] };
   const kick = "G3|C1 . . . G3|C1 . . . G3|C1 . . . G3|C1 . . .";
   piste(projet, "Kick", { note: kick, onde: motif(kick, "sin"), volume: motif(kick, "100|0") }, { note: "glisse" }).ouverte = true;
   const snare = ". . . . E4 . . . . . . . E4 . . .";
@@ -72,7 +72,7 @@ export function boucleExemple() {
   piste(projet, "Lead", lignesLead, { note: "glisse" });
   // la batterie passe ensemble dans un filtre qui s'ouvre sur toute la boucle (créé en dernier : sa couleur)
   const batterie = nouveauGroupe(projet, 3, "Batterie");
-  projet.pistes.splice(3, 0, batterie);
+  projet.pistes.unshift(batterie);
   ajouterParam(projet, batterie, "filtre");
   batterie.lignes.filtre.cases = ligne("filtre", "45 . . . . . . . . . . . . . . 100");
   return projet;

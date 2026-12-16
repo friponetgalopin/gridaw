@@ -149,9 +149,9 @@ def test_lien_refuse_les_donnees_incoherentes(page):
         const essais = [
           (p) => (p.pas = 17),
           (p) => (p.pas = 513),
-          (p) => (p.pistes[0].lignes.note.cases[0].l = 5),
-          (p) => (p.pistes[0].lignes.note.cases[0].p[0].v = 500),
-          (p) => (p.pistes[0].lignes.onde.cases[0].p[0].v = "<img>"),
+          (p) => (p.pistes[1].lignes.note.cases[0].l = 5),
+          (p) => (p.pistes[1].lignes.note.cases[0].p[0].v = 500),
+          (p) => (p.pistes[1].lignes.onde.cases[0].p[0].v = "<img>"),
           (p) => (p.pistes = "x"),
         ];
         return essais.map((f) => {
@@ -181,9 +181,9 @@ def test_groupe_membres_isolation_et_lien(page):
     res = js(
         page,
         """const p = e.boucleExemple();
-        const g = p.pistes[3];
+        const g = p.pistes[0];
         const noms = m.membresDe(p, g).map((x) => x.nom);
-        const dans = [0, 4].map((i) => m.groupeDe(p, p.pistes[i])?.nom ?? null);
+        const dans = [1, 4].map((i) => m.groupeDe(p, p.pistes[i])?.nom ?? null);
         g.solo = true;
         const entendues = p.pistes.filter((x) => m.audible(p, x)).map((x) => x.nom);
         g.solo = false; g.muet = true;
@@ -191,20 +191,35 @@ def test_groupe_membres_isolation_et_lien(page):
         g.muet = false;
         const relu = s.valider(JSON.parse(JSON.stringify(p)));
         const refus = [
-          (q) => (q.pistes[3].membres = 4),
-          (q) => q.pistes.splice(4, 0, { ...q.pistes[3], membres: 1 }),
+          (q) => (q.pistes[0].membres = 6),
+          (q) => q.pistes.splice(1, 0, { ...q.pistes[0], membres: 1 }),
         ].map((f) => {
           const q = JSON.parse(JSON.stringify(p)); f(q);
           try { s.valider(q); return false; } catch { return true; }
         });
-        return [noms, dans, entendues, coupees, relu.pistes[3].membres, relu.pistes[3].params, refus,
-          m.sons(g).map((x) => [x.debut, x.fin])];""",
+        // un lien v1 : le groupe venait après ses pistes
+        const v1 = JSON.parse(JSON.stringify(p)); v1.v = 1; v1.pistes.splice(3, 0, v1.pistes.shift());
+        const ancien = s.valider(v1).pistes.map((x) => x.nom);
+        const tete = (x) => x.param === "note" || x.param === "resume";
+        const branches = m.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
+        return [noms, dans, entendues, coupees, relu.pistes[0].membres, relu.pistes[0].params, refus,
+          m.sons(g).map((x) => [x.debut, x.fin]), ancien, branches.slice(0, 7)];""",
     )
-    noms, dans, entendues, coupees, membres, params, refus, sons = res
+    noms, dans, entendues, coupees, membres, params, refus, sons, ancien, branches = res
     assert noms == ["Kick", "Snare", "Charleston"]
     assert dans == ["Batterie", None]
-    assert entendues == ["Kick", "Snare", "Charleston", "Batterie"]
-    assert coupees == ["Kick", "Snare", "Charleston", "Batterie"]
+    assert entendues == ["Batterie", "Kick", "Snare", "Charleston"]
+    assert coupees == ["Batterie", "Kick", "Snare", "Charleston"]
     assert membres == 3 and params == ["filtre"]
     assert refus == [True, True]
     assert sons == [[0, 16]]
+    assert ancien == ["Batterie", "Kick", "Snare", "Charleston", "Basse", "Lead"]
+    assert branches == [
+        "Batterie",
+        "├─ Kick",
+        "│  ├─ onde",
+        "│  └─ volume",
+        "├─ Snare",
+        "├─ Charleston",
+        "└─ filtre",
+    ]

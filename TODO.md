@@ -26,6 +26,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [S] Teinte par ligne d'après sa propre valeur ; retirer la ligne « + paramètre » (origine : retour Eliott 2026-12-16)
 - [x] [S] Ternaire (3 colonnes par temps) et nombre de colonnes libre (origine : retour Eliott 2026-12-16)
 - [x] [L] Groupes de pistes avec leurs effets, Alt+G (origine : Eliott 2026-12-16)
+- [x] [S] Groupe déplié : tête, pistes puis effets ; hiérarchie dessinée comme `tree -F` (origine : Eliott 2026-12-16)
+- [ ] [M] Groupes de groupes : circuit du groupe vers celui de son parent, Alt+G dans un groupe, validation des liens
 - [ ] [S] Revoir les raccourcis clavier : Excel groupe avec Alt+Maj+→ (pris ici pour déplier), Alt+G provisoire
 - [ ] [XS] Maj+Espace sur une piste d'un groupe : l'écouter à travers les effets du groupe (aujourd'hui sans)
 - [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)

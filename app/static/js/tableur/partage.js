@@ -71,6 +71,18 @@ function ligne(param, brut, pas) {
   return { mode: brut.mode === "escalier" ? "escalier" : "glisse", cases };
 }
 
+/** v1 (le premier jour des groupes) : un groupe suivait ses pistes ; depuis la v2, il les précède. */
+function remonterGroupes(brut) {
+  const out = [...brut];
+  for (const g of brut) {
+    if (g?.membres === undefined) continue;
+    const k = out.indexOf(g);
+    out.splice(k, 1);
+    out.splice(Math.max(0, k - entier(g.membres, 1, k)), 0, g);
+  }
+  return out;
+}
+
 /** Reconstruit un projet propre à partir d'un objet venu de l'extérieur ; lève une erreur s'il est incohérent. */
 export function valider(brut) {
   if (!brut || typeof brut !== "object" || !Array.isArray(brut.pistes)) echec("racine");
@@ -78,13 +90,14 @@ export function valider(brut) {
   const temps = brut.temps === 3 ? 3 : 4; // absent des liens d'avant le ternaire
   const tempo = entier(brut.tempo, 40, 240);
   if (brut.pistes.length > 32) echec("trop de pistes");
+  const source = brut.v === 2 ? brut.pistes : remonterGroupes(brut.pistes);
   const groupees = new Set(); // une piste appartient à un groupe au plus ; un groupe ne contient que des pistes
-  const pistes = brut.pistes.map((p, i) => {
+  const pistes = source.map((p, i) => {
     const groupe = p?.membres !== undefined;
     if (groupe) {
-      const n = entier(p.membres, 1, i);
-      for (let j = i - n; j < i; j++) {
-        if (brut.pistes[j]?.membres !== undefined || groupees.has(j)) echec("groupe");
+      const n = entier(p.membres, 1, source.length - 1 - i);
+      for (let j = i + 1; j <= i + n; j++) {
+        if (source[j]?.membres !== undefined || groupees.has(j)) echec("groupe");
         groupees.add(j);
       }
     }
@@ -114,5 +127,5 @@ export function valider(brut) {
   });
   const n = pistes.filter((p) => !("membres" in p)).length;
   if (n < 1 || n > 16) echec("nombre de pistes");
-  return { v: 1, tempo, pas, temps, pistes };
+  return { v: 2, tempo, pas, temps, pistes };
 }
