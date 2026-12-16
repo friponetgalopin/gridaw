@@ -134,12 +134,6 @@
   .case.fine .partie { font-size: var(--step--2); padding-inline: 2px; }
   .icone-onde { width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 
-  .ajout {
-    height: 28px; display: grid; grid-template-columns: var(--tete) auto; border-top: 1px solid var(--color-line);
-    & .mini { width: auto; padding-inline: var(--space-2); margin-left: var(--space-4); font-weight: 400; }
-    & > div { position: sticky; left: 0; display: flex; align-items: center; background: inherit; }
-  }
-  .piste > .ajout { background: inherit; }
 
   .fige {
     position: absolute; z-index: 2; pointer-events: none;

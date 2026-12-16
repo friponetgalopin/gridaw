@@ -17,6 +17,17 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Teinte par ligne, plus de ligne « + paramètre » (Claude)
+
+- Fait : chaque ligne se teinte seule, là où elle a une valeur. Note et onde : teinte unie sous chaque case
+  posée (une onde fusionnée sur 16 colonnes fait un seul rectangle, même entre les notes). Nombres : teinte
+  d'autant plus forte que la valeur est haute dans sa plage (la courbe pendant un son, la valeur posée ailleurs),
+  rien à la valeur minimale. La ligne « + paramètre » sous une piste dépliée est retirée ; on ajoute un
+  paramètre avec Alt+P ou le bouton du panneau. Dessin seulement (`rendu.js`, `tableur.css`), aucune donnée.
+- Décision : demandé par Eliott ; ça remplace la règle du pitch « colorées là où le volume interpolé est > 0 »,
+  qui teignait toute la hauteur de la piste d'après le volume.
+- À suivre : → TODO.md
+
 ## 2026-12-16 — Retours d'Eliott sur le premier prototype (Claude)
 
 - Fait : nouveau paramètre « passe-haut » (0 = neutre, 100 ≈ 20 kHz, échelle exponentielle) ; la boucle

@@ -1,6 +1,7 @@
 // @ts-check
 // Dessin de la feuille. Le DOM porte les cases (texte, icônes, sélection) ; sous chaque piste, un canvas teinte
-// les colonnes où le volume interpolé dépasse 0 et trace la courbe de chaque paramètre à travers ses valeurs.
+// chaque ligne là où elle a une valeur (d'autant plus fort que la valeur est haute pour les nombres) et trace la
+// courbe de chaque paramètre à travers ses valeurs.
 
 import { evaluateur, points } from "./courbes.js";
 import { PARAMS, fentes, sons, texteValeur } from "./modele.js";
@@ -83,13 +84,6 @@ export function dessinerFeuille(feuille, projet) {
       const ligne = el("div", "ligne", { role: "row", "data-r": r });
       ligne.append(tete(piste, ip, param), cases(piste, param, r, (parRang[r] = [])));
       section.append(ligne);
-    }
-    if (piste.ouverte) {
-      const ajout = el("div", "ajout");
-      const zone = el("div");
-      zone.append(el("button", "mini", { type: "button", "data-action": "ajout-param", "data-ip": ip }, "+ paramètre"));
-      ajout.append(zone);
-      section.append(ajout);
     }
     for (const v of piste.verrous) section.append(...blocsFiges(v, visibles));
     feuille.append(section);
@@ -224,6 +218,29 @@ export function plage(piste, param) {
   return notes.length ? [Math.min(...notes) - 2, Math.max(...notes) + 2] : [0, 1];
 }
 
+/** Teinte d'une ligne : unie sous une note ou une onde posée ; pour un nombre, d'autant plus forte que sa valeur
+ *  (la courbe pendant un son, la valeur posée ailleurs) est haute dans sa plage. */
+function teinter(ctx, piste, param, i, g) {
+  const def = PARAMS[param];
+  const posees = fentes(piste.lignes[param]).filter((f) => f.v !== null);
+  if (def.genre !== "nombre") {
+    ctx.globalAlpha = 0.3;
+    for (const f of posees) ctx.fillRect(f.debut * g.col, i * g.rang, (f.fin - f.debut) * g.col, g.rang);
+    return;
+  }
+  const courbes = sons(piste).map((son) => ({ son, f: evaluateur(piste, param, son) }));
+  for (const f of posees) {
+    for (let x = f.debut * g.col; x < f.fin * g.col; x += 2) {
+      const t = (x + 1) / g.col;
+      const c = courbes.find((k) => t >= k.son.debut && t < k.son.fin);
+      const n = ((c ? c.f(t) : f.v) - def.min) / (def.max - def.min);
+      if (n <= 0) continue;
+      ctx.globalAlpha = 0.1 + 0.38 * n;
+      ctx.fillRect(x, i * g.rang, 2, g.rang);
+    }
+  }
+}
+
 function dessinerCalque(canvas, projet, piste, visibles, g) {
   const dpr = window.devicePixelRatio || 1;
   const w = projet.pas * g.col;
@@ -237,17 +254,10 @@ function dessinerCalque(canvas, projet, piste, visibles, g) {
   ctx.scale(dpr, dpr);
   const couleur = couleurPiste(projet, piste);
   const trait = assombrir(couleur, 0.62);
+  ctx.fillStyle = couleur;
+  visibles.forEach((param, i) => teinter(ctx, piste, param, i, g));
+  ctx.globalAlpha = 1;
   for (const son of sons(piste)) {
-    // teinte : là où le volume interpolé dépasse 0, d'autant plus forte que le son est fort
-    const vol = evaluateur(piste, "volume", son);
-    ctx.fillStyle = couleur;
-    for (let x = son.debut * g.col; x < son.fin * g.col; x += 2) {
-      const v = vol((x + 1) / g.col);
-      if (v <= 0) continue;
-      ctx.globalAlpha = 0.1 + 0.38 * (v / 100);
-      ctx.fillRect(x, 0, 2, h);
-    }
-    ctx.globalAlpha = 1;
     visibles.forEach((param, i) => {
       if (PARAMS[param].genre === "onde") return;
       const pts = points(piste.lignes[param], son);

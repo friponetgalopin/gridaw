@@ -23,6 +23,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [S] Fusion après split : les parties gardent leur place (origine : idem)
 - [x] [XS] Alt+↑/↓ sur une sélection : les cases vides restent vides (origine : idem)
 - [x] [XS] Tab sur la dernière case revient à la première (origine : idem)
+- [x] [S] Teinte par ligne d'après sa propre valeur ; retirer la ligne « + paramètre » (origine : retour Eliott 2026-12-16)
 - [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut
 
 ## Améliorations
