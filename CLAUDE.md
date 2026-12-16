@@ -114,5 +114,6 @@ produit paraît soigné, ce sont les preuves accumulées à l'usage, à trois en
 ## Rappels
 
 - `uv run dev` (local, http://localhost:8000), `uv run check` (lint + tests, refusé au push s'il échoue),
-  `uv run shot` (captures à regarder). `git push` sur `main` met en ligne.
+  `uv run shot` (captures à regarder). `git push` sur `main` met en ligne : une fois `uv run check` vert,
+  toujours pousser aussi sur `main`, sans redemander (décidé par Eliott le 2026-12-16).
 - Aucun build, aucun CDN, pas de style ni de JS dans le HTML, fichiers de moins de 400 lignes : voir STACK.md §1.
