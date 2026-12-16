@@ -123,7 +123,8 @@ export async function sauver() {
 function dessiner() {
   app.parRang = dessinerFeuille(feuille, app.projet);
   /** @type {HTMLInputElement} */ ($("tempo")).value = String(app.projet.tempo);
-  /** @type {HTMLSelectElement} */ ($("longueur")).value = String(app.projet.pas);
+  /** @type {HTMLInputElement} */ ($("longueur")).value = String(app.projet.pas);
+  /** @type {HTMLSelectElement} */ ($("temps")).value = String(app.projet.temps);
   marquer(true);
 }
 

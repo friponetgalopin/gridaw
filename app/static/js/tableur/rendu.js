@@ -63,7 +63,7 @@ export function dessinerFeuille(feuille, projet) {
   const colonnes = el("div", "colonnes");
   entete.append(el("div", "coin"), colonnes);
   for (let c = 0; c < projet.pas; c++) {
-    colonnes.append(el("div", `col${c % 4 === 0 ? " temps" : ""}`, { role: "columnheader", "data-c": c }, String(c + 1)));
+    colonnes.append(el("div", `col${c % projet.temps === 0 ? " temps" : ""}`, { role: "columnheader", "data-c": c }, String(c + 1)));
   }
   feuille.append(entete);
 
@@ -82,7 +82,7 @@ export function dessinerFeuille(feuille, projet) {
     for (const param of visibles) {
       const r = parRang.length;
       const ligne = el("div", "ligne", { role: "row", "data-r": r });
-      ligne.append(tete(piste, ip, param), cases(piste, param, r, (parRang[r] = [])));
+      ligne.append(tete(piste, ip, param), cases(piste, param, r, (parRang[r] = []), projet.temps));
       section.append(ligne);
     }
     for (const v of piste.verrous) section.append(...blocsFiges(v, visibles));
@@ -138,7 +138,7 @@ function tete(piste, ip, param) {
   return t;
 }
 
-function cases(piste, param, r, elements) {
+function cases(piste, param, r, elements, temps) {
   const zone = el("div", "cases");
   const genre = PARAMS[param].genre;
   const parCase = new Map();
@@ -151,7 +151,7 @@ function cases(piste, param, r, elements) {
     const vide = fs.every((f) => f.v === null);
     const fine = fs.some((f) => f.fin - f.debut < 0.75);
     const k0 = fs[0].caseDebut;
-    const div = el("div", `case${k0 % 4 === 0 ? " temps" : ""}${param === "note" && !vide ? " son" : ""}${fine ? " fine" : ""}`, {
+    const div = el("div", `case${k0 % temps === 0 ? " temps" : ""}${param === "note" && !vide ? " son" : ""}${fine ? " fine" : ""}`, {
       "data-r": r,
       "data-c": k0,
     });
@@ -242,8 +242,8 @@ function teinter(ctx, piste, param, i, g) {
 }
 
 function dessinerCalque(canvas, projet, piste, visibles, g) {
-  const dpr = window.devicePixelRatio || 1;
   const w = projet.pas * g.col;
+  const dpr = Math.min(window.devicePixelRatio || 1, 32000 / w); // un canvas ne dépasse pas 32 767 px de large
   const h = visibles.length * g.rang;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);

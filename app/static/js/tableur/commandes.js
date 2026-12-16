@@ -5,7 +5,7 @@
 import { exporter } from "./audio.js";
 import { boucleExemple } from "./exemple.js";
 import { app, changement, dire, lecteur, marquer, mode, muter, sauver, tuto } from "./main.js";
-import { PARAMS, changerLongueur, sons } from "./modele.js";
+import { MAX_COLONNES, PARAMS, changerLongueur, sons } from "./modele.js";
 import * as pistes from "./pistes.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -154,7 +154,11 @@ $("tempo").addEventListener("change", (e) => {
   muter(() => ((app.projet.tempo = t), `Tempo : ${t}.`));
 });
 $("longueur").addEventListener("change", (e) => {
-  const pas = Number(/** @type {HTMLSelectElement} */ (e.target).value);
+  const pas = Math.round(Number(/** @type {HTMLInputElement} */ (e.target).value));
+  if (!(pas >= 1 && pas <= MAX_COLONNES)) {
+    return dire(`Le nombre de colonnes va de 1 à ${MAX_COLONNES}.`, true), changement();
+  }
+  if (pas === app.projet.pas) return;
   muter(() => {
     const moins = pas < app.projet.pas;
     changerLongueur(app.projet, pas);
@@ -162,6 +166,10 @@ $("longueur").addEventListener("change", (e) => {
   });
 });
 
+$("temps").addEventListener("change", (e) => {
+  const temps = Number(/** @type {HTMLSelectElement} */ (e.target).value);
+  muter(() => ((app.projet.temps = temps), temps === 3 ? "Ternaire : 3 colonnes par temps." : "Binaire : 4 colonnes par temps."));
+});
 
 // ——— tête de lecture ———
 

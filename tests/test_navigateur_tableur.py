@@ -130,12 +130,25 @@ def test_lien_de_partage_aller_retour(page):
     assert res == [True, True]
 
 
+def test_ternaire_et_colonnes_libres(page):
+    res = js(
+        page,
+        """const p = m.nouveauProjet();
+        m.changerLongueur(p, 12); p.temps = 3;
+        const relu = s.valider(JSON.parse(JSON.stringify(p)));
+        const ancien = s.valider({ ...JSON.parse(JSON.stringify(p)), temps: undefined });
+        return [relu.pas, relu.temps, ancien.temps, relu.pistes[0].lignes.note.cases.length];""",
+    )
+    assert res == [12, 3, 4, 12]
+
+
 def test_lien_refuse_les_donnees_incoherentes(page):
     erreurs = js(
         page,
         """const bon = s.valider(e.boucleExemple());
         const essais = [
           (p) => (p.pas = 17),
+          (p) => (p.pas = 513),
           (p) => (p.pistes[0].lignes.note.cases[0].l = 5),
           (p) => (p.pistes[0].lignes.note.cases[0].p[0].v = 500),
           (p) => (p.pistes[0].lignes.onde.cases[0].p[0].v = "<img>"),
@@ -146,7 +159,7 @@ def test_lien_refuse_les_donnees_incoherentes(page):
           try { s.valider(p); return false; } catch { return true; }
         });""",
     )
-    assert erreurs == [True] * 5
+    assert erreurs == [True] * 6
     nom = 'const p = e.boucleExemple(); p.pistes[0].nom = "x".repeat(99); return s.valider(p).pistes[0].nom.length'
     assert js(page, nom) == 24
 

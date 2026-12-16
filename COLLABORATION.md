@@ -17,6 +17,18 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Ternaire et nombre de colonnes libre (Claude)
+
+- Fait : réglage « Temps » binaire (4 colonnes par temps, double-croches) ou ternaire (3 colonnes par temps,
+  croches de triolet) ; les numéros des temps passent en gras en conséquence. Le nombre de colonnes se tape
+  librement, de 1 à 512. Données : `projet.temps` (3 ou 4) s'ajoute au projet, donc au lien et au localStorage ;
+  un lien d'avant, sans `temps`, s'ouvre en binaire. `pas` est revalidé entre 1 et 512.
+- Décision : le ternaire change la durée d'une colonne (60 / tempo / temps), pas les cases : passer de binaire à
+  ternaire garde les notes à leurs colonnes. Écarté : un shuffle (décalage d'une colonne sur deux), à revoir si
+  le ternaire ne suffit pas. Limite 512 : la feuille est redessinée en entier à chaque modification, environ
+  30 ms à 64 colonnes, 200 ms à 512 (mesuré dans Chromium).
+- À suivre : → TODO.md
+
 ## 2026-12-16 — Teinte par ligne, plus de ligne « + paramètre » (Claude)
 
 - Fait : chaque ligne se teinte seule, là où elle a une valeur. Note et onde : teinte unie sous chaque case

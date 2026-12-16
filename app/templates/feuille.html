@@ -18,7 +18,10 @@
     </button>
     <label class="reglage">Tempo <input id="tempo" type="number" min="40" max="240" step="1" inputmode="numeric"></label>
     <label class="reglage">Colonnes
-      <select id="longueur"><option value="8">8</option><option value="16">16</option><option value="32">32</option></select>
+      <input id="longueur" type="number" min="1" max="512" step="1" inputmode="numeric">
+    </label>
+    <label class="reglage">Temps
+      <select id="temps"><option value="4">binaire</option><option value="3">ternaire</option></select>
     </label>
     <span class="barre-vide"></span>
     <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>

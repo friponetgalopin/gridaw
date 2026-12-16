@@ -2,10 +2,9 @@
 // Le projet vit dans l'adresse (#…, compressé) et dans le localStorage : pas de compte, pas de serveur. Une adresse
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
-import { MAX_PARTIES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
+import { MAX_COLONNES, MAX_PARTIES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
-const LONGUEURS = [8, 16, 32];
 
 const b64 = (octets) => btoa(String.fromCharCode(...octets)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const deb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
@@ -75,7 +74,8 @@ function ligne(param, brut, pas) {
 /** Reconstruit un projet propre à partir d'un objet venu de l'extérieur ; lève une erreur s'il est incohérent. */
 export function valider(brut) {
   if (!brut || typeof brut !== "object" || !Array.isArray(brut.pistes)) echec("racine");
-  const pas = LONGUEURS.includes(brut.pas) ? brut.pas : echec("longueur");
+  const pas = entier(brut.pas, 1, MAX_COLONNES);
+  const temps = brut.temps === 3 ? 3 : 4; // absent des liens d'avant le ternaire
   const tempo = entier(brut.tempo, 40, 240);
   if (brut.pistes.length > 16) echec("trop de pistes");
   const pistes = brut.pistes.map((p, i) => {
@@ -101,5 +101,5 @@ export function valider(brut) {
       verrous,
     };
   });
-  return { v: 1, tempo, pas, pistes };
+  return { v: 1, tempo, pas, temps, pistes };
 }

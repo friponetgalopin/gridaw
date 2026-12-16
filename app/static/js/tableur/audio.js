@@ -10,7 +10,8 @@ const RESOLUTION = 400; // points de courbe par seconde
 const AVANCE = 0.12; // secondes planifiées à l'avance
 const TYPES = { sin: "sine", tri: "triangle", car: "square", sci: "sawtooth" };
 
-export const dureePas = (projet) => 60 / projet.tempo / 4; // une colonne = une double-croche
+// une colonne = une double-croche (4 par temps) ou une croche de triolet (3 par temps, ternaire)
+export const dureePas = (projet) => 60 / projet.tempo / projet.temps;
 
 // ——— graphe commun ———
 

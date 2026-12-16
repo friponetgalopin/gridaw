@@ -9,9 +9,10 @@
 /** @typedef {{ params: string[], debut: number, fin: number }} Verrou */
 /** @typedef {{ id: string, nom: string, couleur: number, volume: number, muet: boolean, solo: boolean,
  *   ouverte: boolean, params: string[], lignes: Record<string, Ligne>, verrous: Verrou[] }} Piste */
-/** @typedef {{ v: number, tempo: number, pas: number, pistes: Piste[] }} Projet */
+/** @typedef {{ v: number, tempo: number, pas: number, temps: number, pistes: Piste[] }} Projet */
 
 export const MAX_PARTIES = 8;
+export const MAX_COLONNES = 512;
 export const PALETTE = 8; // nombre de couleurs de piste (définies dans les tokens CSS)
 
 export const ONDES = [
@@ -129,7 +130,7 @@ function idLibre(projet) {
 
 /** @returns {Projet} */
 export function nouveauProjet() {
-  const projet = { v: 1, tempo: 112, pas: 16, pistes: [] };
+  const projet = { v: 1, tempo: 112, pas: 16, temps: 4, pistes: [] };
   projet.pistes.push(nouvellePiste(projet, "Kick"));
   return projet;
 }

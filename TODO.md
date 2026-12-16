@@ -24,6 +24,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XS] Alt+↑/↓ sur une sélection : les cases vides restent vides (origine : idem)
 - [x] [XS] Tab sur la dernière case revient à la première (origine : idem)
 - [x] [S] Teinte par ligne d'après sa propre valeur ; retirer la ligne « + paramètre » (origine : retour Eliott 2026-12-16)
+- [x] [S] Ternaire (3 colonnes par temps) et nombre de colonnes libre (origine : retour Eliott 2026-12-16)
+- [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)
 - [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut
 
 ## Améliorations

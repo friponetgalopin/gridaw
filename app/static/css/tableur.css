@@ -42,6 +42,7 @@
       width: 4.5rem; min-height: 36px; padding-inline: var(--space-2); font: var(--step-0) var(--font-mono);
       border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-ink);
     }
+    & select#temps { width: auto; font-family: var(--font-sans); }
   }
   .outil {
     min-height: 36px; padding-inline: var(--space-2); border: 1px solid transparent; background: none;
