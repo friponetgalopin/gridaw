@@ -10,21 +10,51 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Plex Mono";
+  src: url("../fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("../fonts/plex-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
 
+/* Plan : un tableur imprimé sur du papier listing. Bandes vertes alternées (une par piste), encre vert-noir,
+   quadrillage gris-vert, et le bleu d'un stylo bille pour ce que fait la personne (curseur, sélection, lecture).
+   La seule couleur vive : celle des pistes, là où le son s'entend. */
 @layer tokens {
   :root {
     color-scheme: light;
-    --color-ink: #121212;
-    --color-mute: #77776f;
-    --color-line: #e3e2dc;
-    --color-paper: #fbfbf9;
-    --color-surface: #ffffff;
-    --color-accent: #a3142e;
+    --color-paper: #ffffff;      /* bande claire du listing */
+    --color-listing: #eaf3e6;    /* bande verte du listing */
+    --color-cadre: #dce4dc;      /* barres et en-têtes */
+    --color-line: #c5d1c8;       /* quadrillage */
+    --color-mute: #56645d;       /* libellés, en-têtes (5,6:1 sur blanc) */
+    --color-ink: #16201b;        /* encre */
+    --color-accent: #2337c6;     /* stylo bille : curseur, sélection, tête de lecture */
+    --color-accent-voile: rgb(35 55 198 / 0.12);
     --color-danger: #b3261e;
     --color-ok: #1f7a4d;
+    --color-surface: #ffffff;
+
+    /* couleurs de piste, lues aussi par le canvas (rendu.js) */
+    --piste-0: #ff6b3d;
+    --piste-1: #f2b705;
+    --piste-2: #12a99b;
+    --piste-3: #9b5de5;
+    --piste-4: #2f80ed;
+    --piste-5: #e5468c;
+    --piste-6: #5bb12f;
+    --piste-7: #00b4d8;
+    --piste-eteinte: #9aa59f;
 
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --step--2: 0.6875rem;   /* 11px : parties d'une case splittée */
     --step--1: 0.8125rem;   /* 13px */
     --step-0: 1rem;          /* 16px : jamais moins sur un champ (zoom iOS) */
     --step-1: 1.25rem;
@@ -42,6 +72,15 @@
     --tap: 44px;             /* cible tactile minimale */
     --page: 72rem;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* géométrie de la feuille (lue aussi par rendu.js) */
+    --tete: 116px;           /* colonne des noms de lignes */
+    --col: 46px;             /* une colonne = une double-croche */
+    --rang: 34px;            /* hauteur d'une ligne */
+    --panneau: 18.5rem;
+  }
+  @media (min-width: 48rem) {
+    :root { --tete: 208px; --col: 48px; }
   }
 }
 

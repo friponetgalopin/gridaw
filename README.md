@@ -1,8 +1,9 @@
-# __titre__
+# Gridaw
 
-> Modèle non initialisé : `python3 scripts/init_project.py <nom> --titre "…"` (STACK.md §17).
+Un tableur qui fait de la musique : une piste par son, une ligne par paramètre, les raccourcis d'Excel.
 
-`https://__domaine__` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
+`https://gridaw.ebgn.fr` · FastAPI sert une page ; tout le reste est du JS natif (modules ES, Web Audio) dans
+`app/static/js/tableur/`, sans build. Le projet vit dans l'adresse (`#…`) et le localStorage : pas de base.
 
 ## Lancer en local
 
@@ -38,5 +39,16 @@ Lire dans cet ordre :
 | [STACK.md](STACK.md) | la stack technique complète ; §3 (arborescence) et §4 (commandes) pour s'y retrouver |
 | [CLAUDE.md](CLAUDE.md) | les consignes de Claude |
 
-Le code : `app/main.py` (application, en-têtes, santé), `app/routes/` (les pages et fragments HTMX),
-`app/db.py` (SQLite, migrations), `app/templates/`, `app/static/`, `tests/`.
+Le code de la feuille, `app/static/js/tableur/` :
+
+| Module | Rôle |
+|---|---|
+| `modele.js` | pistes, lignes, cases, parties ; découper, fusionner, splitter (sans DOM) |
+| `courbes.js` | les courbes entre les valeurs posées, bornées à chaque son |
+| `audio.js` | synthèse Web Audio, lecture en boucle, export WAV |
+| `selection.js` `edition.js` `presse.js` `pistes.js` | curseur, actions sur les cases, copier-coller, pistes |
+| `rendu.js` `panneau.js` | dessin de la feuille (DOM + canvas) et du panneau |
+| `main.js` `clavier.js` `saisie.js` `commandes.js` | état et historique, touches, saisie dans une case, boutons |
+| `partage.js` `tuto.js` `exemple.js` | lien de partage validé, tutoriel, boucle d'exemple |
+
+Côté serveur : `app/main.py` (en-têtes, santé), `app/routes/public.py` (la page), `app/templates/feuille.html`.

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Gridaw — un tableur qui fait de la musique{% endblock %}
+{% block description %}Des boucles de musique écrites comme un tableur : une piste par son, une ligne par paramètre, les raccourcis d'Excel.{% endblock %}
+{% block head %}
+<link rel="preload" href="{{ static('fonts/plex-mono-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ static('css/tableur.css') }}">
+<script type="module" src="{{ static('js/tableur/demarrage.js') }}"></script>
+{% endblock %}
+{% from "macros.html" import touches %}
+{% block body %}
+<div class="appli">
+  <header class="barre">
+    <p class="marque">gridaw</p>
+    <button class="lecture" id="lecture" type="button" aria-pressed="false">
+      <svg class="lecture-icone" viewBox="0 0 16 16" aria-hidden="true"><path class="si-arret" d="M4 2.5v11l9-5.5z"/><path class="si-lecture" d="M3.5 3h9v10h-9z"/></svg>
+      <span id="lecture-texte">Lire</span>
+      <kbd>Espace</kbd>
+    </button>
+    <label class="reglage">Tempo <input id="tempo" type="number" min="40" max="240" step="1" inputmode="numeric"></label>
+    <label class="reglage">Colonnes
+      <select id="longueur"><option value="8">8</option><option value="16">16</option><option value="32">32</option></select>
+    </label>
+    <span class="barre-vide"></span>
+    <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>
+    <button class="outil" id="exemple" type="button">Boucle d'exemple</button>
+    <button class="outil" id="lien" type="button">Copier le lien</button>
+    <button class="outil" id="exporter" type="button">Exporter en WAV</button>
+    <button class="outil outil-rond" id="aide" type="button" aria-label="Raccourcis clavier">?</button>
+  </header>
+
+  <div class="formule">
+    <output class="adresse" id="adresse" aria-label="Case sélectionnée"></output>
+    <div class="contenu" id="contenu"></div>
+  </div>
+
+  <div class="plan">
+    <div class="cadre" id="cadre">
+      <div class="feuille" id="feuille" role="grid" tabindex="0" aria-label="Feuille de musique" aria-multiselectable="true"></div>
+    </div>
+    <aside class="panneau" aria-label="Son sélectionné">
+      <section class="tuto" id="tuto" hidden aria-live="polite"></section>
+      <section class="son" id="son"></section>
+      <section class="piste-reglages" id="piste"></section>
+    </aside>
+  </div>
+
+  <footer class="etat">
+    <span class="etat-mode" id="mode">Prêt</span>
+    <span class="etat-message" id="message" role="status" aria-live="polite"></span>
+    <span class="etat-stats" id="stats"></span>
+  </footer>
+</div>
+
+<div class="menu" id="menu-param" popover aria-label="Ajouter un paramètre"></div>
+
+<dialog class="dialogue" id="raccourcis" aria-labelledby="raccourcis-titre">
+  <div class="dialogue-tete">
+    <h2 id="raccourcis-titre">Raccourcis</h2>
+    <button class="outil" type="button" id="raccourcis-fermer">Fermer</button>
+  </div>
+  <div class="raccourcis">
+    <section>
+      <h3>Se déplacer</h3>
+      <dl>
+        {{ touches("Flèches", "case voisine, partie par partie") }}
+        {{ touches("Ctrl+flèche", "au bout du bloc rempli") }}
+        {{ touches("Maj+flèche", "étendre la sélection") }}
+        {{ touches("Ctrl+Maj+flèche", "étendre jusqu'au bout") }}
+        {{ touches("Origine, Ctrl+Origine, Ctrl+Fin", "début de ligne, début, fin de la feuille") }}
+        {{ touches("Ctrl+A", "tout sélectionner") }}
+        {{ touches("Ctrl+Espace", "le son entier : toutes les lignes de la piste") }}
+      </dl>
+    </section>
+    <section>
+      <h3>Écouter</h3>
+      <dl>
+        {{ touches("Espace", "lancer ou arrêter la boucle") }}
+        {{ touches("Maj+Espace", "écouter le son sous le curseur") }}
+      </dl>
+      <h3>Pistes</h3>
+      <dl>
+        {{ touches("Alt+N", "nouvelle piste") }}
+        {{ touches("Alt+Pg.Préc, Alt+Pg.Suiv", "piste précédente, suivante") }}
+        {{ touches("Alt+C", "couleur suivante") }}
+        {{ touches("Alt+M, Alt+S", "couper, isoler") }}
+        {{ touches("Alt+Maj+→, Alt+Maj+←", "déplier, replier") }}
+        {{ touches("Alt+Suppr", "supprimer la ligne ou la piste") }}
+      </dl>
+    </section>
+    <section>
+      <h3>Écrire</h3>
+      <dl>
+        {{ touches("Taper", "écrire : A2, C#4, sol3, 80") }}
+        {{ touches("F2", "modifier la case") }}
+        {{ touches("Entrée, Tab", "valider et descendre, aller à droite") }}
+        {{ touches("Ctrl+Entrée", "écrire dans toute la sélection") }}
+        {{ touches("Suppr", "vider") }}
+        {{ touches("Ctrl+C, Ctrl+X, Ctrl+V", "copier, couper, coller") }}
+        {{ touches("Ctrl+Maj+V", "coller seulement le paramètre de la ligne") }}
+        {{ touches("Ctrl+D, Ctrl+R", "recopier vers le bas, vers la droite") }}
+        {{ touches("Ctrl+Z, Ctrl+Y", "annuler, rétablir") }}
+      </dl>
+    </section>
+    <section>
+      <h3>Façonner le son</h3>
+      <dl>
+        {{ touches("/", "splitter la case") }}
+        {{ touches("*", "fusionner, ou défaire la fusion") }}
+        {{ touches("Alt+↑, Alt+↓", "monter, baisser (Maj : octave ou dizaine)") }}
+        {{ touches("Ctrl+G", "courbe glissée ou escalier") }}
+        {{ touches("s t c d b", "onde : sinus, triangle, carré, dent de scie, bruit") }}
+        {{ touches("Ctrl+Maj+F", "figer ou libérer un bloc") }}
+      </dl>
+      <h3>Projet</h3>
+      <dl>
+        {{ touches("Alt+P", "ajouter un paramètre") }}
+        {{ touches("Ctrl+S", "copier le lien de partage") }}
+        {{ touches("Ctrl+Maj+E", "exporter en WAV") }}
+        {{ touches("?", "cette liste") }}
+      </dl>
+    </section>
+  </div>
+</dialog>
+{% endblock %}

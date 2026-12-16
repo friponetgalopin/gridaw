@@ -1,36 +1,45 @@
-# PITCH — __titre__
-
-<!-- Une page, écrite par la personne qui porte le projet. Claude ne la modifie pas sans le demander.
-     Chaque rubrique en quelques phrases ; un exemple entre parenthèses, à remplacer. -->
+# PITCH — Gridaw (nom provisoire)
 
 ## Auteur
 
-<!-- Qui porte le projet cette semaine. (Eliott) -->
+Eliott, 16 déc. 2026.
 
 ## Projet
 
-<!-- Nom et une phrase. (Iodej : choisir en deux minutes où déjeuner entre collègues.) -->
+Un Excel qui fait de la musique : une webapp pour créer des boucles sympas sans trop de connaissances, avec les
+gestes et les raccourcis d'Excel. Un petit outil alternatif qui a du charme, pas un DAW « triple A ».
 
 ## Problème
 
-<!-- Ce qui ne va pas aujourd'hui, pour qui, et comment c'est contourné. (Chaque midi, 15 minutes de messages pour
-     décider du restaurant, et ceux qui ne répondent pas mangent seuls.) -->
+Une musique, ce sont des moments où l'on joue des sons, et un son, ce sont des paramètres. D'une note à l'autre,
+presque tout reste identique : on copie, on colle, on change la note. C'est exactement ce qu'un tableur sait faire,
+mais les outils de musique ne le permettent pas.
 
 ## Pour qui
 
-<!-- Les personnes précises qui vont l'utiliser : combien, où, avec quel appareil. (Les 8 personnes du bureau de
-     Nantes, sur téléphone, entre 11 h 30 et 12 h.) -->
+Des gens à l'aise avec un tableur, sans connaissances en synthèse sonore, sur ordinateur, au clavier. Les
+championnes et champions d'Excel doivent s'y retrouver.
 
 ## Version minimale
 
-<!-- Ce que fait le prototype, du point de vue de l'utilisateur, en 3 à 5 phrases ou étapes. Rien de plus. -->
+- Une seule feuille, le temps de gauche à droite, des pistes dépliables en une ligne par paramètre : note, onde,
+  volume (obligatoires), puis des paramètres optionnels à valeur neutre (filtre, réverb…).
+- Des valeurs simples dans les cases (A2, B5, une icône d'onde). Split et merge d'une case, sur un seul paramètre.
+- Des courbes automatiques entre les valeurs posées, bornées par la note ; une case vide est un silence. Les cases
+  se colorent là où le volume interpolé est supérieur à 0.
+- Un panneau latéral avec tous les paramètres du son sélectionné ; des pistes colorées avec curseur de volume,
+  couper, isoler ; une note à la fois par piste.
+- Tout au clavier, avec les réflexes d'Excel (flèches, Ctrl+flèches, Ctrl+Maj+flèches, Ctrl+C/X/V, Ctrl+D/R…).
+- Verrouiller un bloc (plusieurs paramètres sur un même intervalle) ; la note reste libre.
+- Un tutoriel jusqu'à la première boucle : kick, snare, basse statique, lead. Un lien de partage, un export audio.
 
 ## Fini quand
 
-<!-- Un critère mesurable qui clôt le prototype d'une semaine. (5 collègues ont voté trois midis de suite, et le
-     groupe proposé a été suivi au moins deux fois.) -->
+Une personne qui n'a jamais fait de musique arrive à sa première boucle (kick, snare, basse, lead) avec le
+tutoriel, au clavier, et l'exporte en fichier audio.
 
 ## Hors scope
 
-<!-- Ce qu'on ne fera pas cette semaine, même si c'est tentant. (Comptes utilisateurs, historique, notation des
-     restaurants, application mobile.) -->
+Formules dans les cases. Comptes utilisateurs. Encore à trancher : la liste exacte des paramètres optionnels, ce
+que deviennent les parties verrouillées quand on allonge une note, les touches exactes hors Excel, la méthode de
+calcul des courbes, le nom du projet, le compactage de pistes verrouillées ensemble (accords).

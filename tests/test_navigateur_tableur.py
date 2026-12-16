@@ -1,0 +1,146 @@
+"""Logique de la feuille (modules JS sans DOM), vérifiée dans un vrai navigateur (STACK.md §10)."""
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+from app.tasks import _browser, _server
+
+
+@pytest.fixture(scope="module")
+def page():
+    with _server() as url, sync_playwright() as p:
+        navigateur = _browser(p)
+        page = navigateur.new_page()
+        page.goto(url + "/healthz")  # même origine que /static
+        yield page
+        navigateur.close()
+
+
+MODULES = """
+    const m = await import("/static/js/tableur/modele.js");
+    const c = await import("/static/js/tableur/courbes.js");
+    const s = await import("/static/js/tableur/partage.js");
+    const e = await import("/static/js/tableur/exemple.js");
+"""
+
+
+def js(page, corps):
+    """Exécute corps avec m (modele), c (courbes), s (partage), e (exemple) ; renvoie son return."""
+    return page.evaluate(f"async () => {{ {MODULES} {corps} }}")
+
+
+def test_notes(page):
+    assert js(page, 'return ["A4", "c#4", "Eb3", "sol2", "do0", "H3", "C9", "A"].map(m.lireNote)') == [
+        69,
+        61,
+        51,
+        43,
+        12,
+        None,
+        None,
+        None,
+    ]
+    assert js(page, "return [m.nomNote(69), m.nomNote(61), m.nomNote(12)]") == ["A4", "C#4", "C0"]
+
+
+def test_valeurs_bornees_et_messages(page):
+    assert js(page, 'return m.lireValeur("volume", "140").v') == 100
+    assert "n'est pas un nombre" in js(page, 'return m.lireValeur("volume", "fort").erreur')
+    assert js(page, 'return m.lireValeur("onde", "b").v') == "bru"
+
+
+def test_couper_garde_chaque_partie_a_sa_place(page):
+    cases = js(
+        page,
+        """const l = { mode: "glisse", cases: [{ l: 2, p: [{ v: 100, w: 1 }, { v: 0, w: 1 }] }, m.caseVide(2)] };
+        m.couper(l, 1);
+        return l.cases.map((k) => [k.l, k.p.map((x) => x.v)]);""",
+    )
+    assert cases == [[1, [100]], [1, [0]], [2, [None]]]
+
+
+def test_fusion_et_defusion(page):
+    res = js(
+        page,
+        """const l = m.ligneVide(4, "note");
+        l.cases[0].p[0].v = 45; l.cases[2].p[0].v = 47;
+        m.fusionner(l, 0, 4);
+        const fusion = [l.cases.length, l.cases[0].l, l.cases[0].p.map((x) => x.v)];
+        m.defusionner(l, 0);
+        return [fusion, l.cases.map((k) => k.p[0].v)];""",
+    )
+    assert res == [[1, 4, [45, 47]], [45, 45, 47, 47]]
+
+
+def test_split_limite(page):
+    assert js(page, 'const l = m.ligneVide(1, "note"); let n = 0; while (m.splitter(l, 0, 0)) n++; return n') == 7
+
+
+def test_courbe_bornee_au_son(page):
+    res = js(
+        page,
+        """const p = m.nouveauProjet(); const k = p.pistes[0];
+        k.lignes.note.cases[0].p[0].v = 48;
+        k.lignes.volume.cases[0] = { l: 1, p: [{ v: 100, w: 0.5 }, { v: 0, w: 0.5 }] };
+        const son = m.sons(k)[0];
+        const f = c.evaluateur(k, "volume", son);
+        k.lignes.volume.mode = "escalier";
+        const g = c.evaluateur(k, "volume", son);
+        return [m.sons(k).length, f(0), Math.round(f(0.5)), f(0.99), g(0.4), g(0.6)];""",
+    )
+    assert res == [1, 100, 50, 0, 100, 0]
+
+
+def test_valeur_neutre_sans_ligne(page):
+    res = js(
+        page,
+        """const p = m.nouveauProjet(); const k = p.pistes[0];
+        k.lignes.note.cases[0].p[0].v = 48;
+        return c.evaluateur(k, "filtre", m.sons(k)[0])(0.5);""",
+    )
+    assert res == 100
+
+
+def test_lien_de_partage_aller_retour(page):
+    res = js(
+        page,
+        """const p = e.boucleExemple();
+        const lien = await s.encoder(p);
+        const relu = await s.decoder(lien);
+        return [JSON.stringify(relu) === JSON.stringify(s.valider(p)), lien.length < 3000];""",
+    )
+    assert res == [True, True]
+
+
+def test_lien_refuse_les_donnees_incoherentes(page):
+    erreurs = js(
+        page,
+        """const bon = s.valider(e.boucleExemple());
+        const essais = [
+          (p) => (p.pas = 17),
+          (p) => (p.pistes[0].lignes.note.cases[0].l = 5),
+          (p) => (p.pistes[0].lignes.note.cases[0].p[0].v = 500),
+          (p) => (p.pistes[0].lignes.onde.cases[0].p[0].v = "<img>"),
+          (p) => (p.pistes = "x"),
+        ];
+        return essais.map((f) => {
+          const p = structuredClone(bon); f(p);
+          try { s.valider(p); return false; } catch { return true; }
+        });""",
+    )
+    assert erreurs == [True] * 5
+    nom = 'const p = e.boucleExemple(); p.pistes[0].nom = "x".repeat(99); return s.valider(p).pistes[0].nom.length'
+    assert js(page, nom) == 24
+
+
+def test_export_wav(page):
+    taille = page.evaluate(
+        """async () => {
+            const a = await import("/static/js/tableur/audio.js");
+            const e = await import("/static/js/tableur/exemple.js");
+            const { blob, secondes } = await a.exporter(e.boucleExemple());
+            const entete = new TextDecoder().decode(await blob.slice(0, 4).arrayBuffer());
+            return [entete, Math.round(secondes)];
+        }"""
+    )
+    assert taille == ["RIFF", 7]

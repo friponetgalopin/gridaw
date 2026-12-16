@@ -6,8 +6,14 @@ from app import config
 def test_accueil(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert config.TITLE in r.text
-    assert "/static/css/app.css?v=" in r.text
+    assert 'role="grid"' in r.text
+    assert "/static/js/tableur/demarrage.js?v=" in r.text
+    assert "/static/css/tableur.css?v=" in r.text
+
+
+def test_modules_sans_empreinte_revalides(client):
+    r = client.get("/static/js/tableur/main.js")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
 
 
 def test_entetes_de_securite(client):

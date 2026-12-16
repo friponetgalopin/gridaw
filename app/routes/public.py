@@ -10,4 +10,4 @@ router = APIRouter()
 
 @router.get("/")
 def home(request: Request):
-    return render(request, "index.html")
+    return render(request, "feuille.html")

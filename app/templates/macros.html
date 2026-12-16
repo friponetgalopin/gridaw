@@ -15,3 +15,7 @@
   <span>{{ label }}</span><span class="htmx-indicator spinner" aria-hidden="true"></span>
 </button>
 {%- endmacro %}
+
+{% macro touches(combinaison, effet) -%}
+<div class="touche"><dt><kbd>{{ combinaison }}</kbd></dt><dd>{{ effet }}</dd></div>
+{%- endmacro %}

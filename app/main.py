@@ -57,6 +57,8 @@ async def headers(request: Request, call_next):
         h["X-Robots-Tag"] = "noindex, nofollow"
     if request.url.path.startswith("/static/") and "v=" in request.url.query:
         h["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif request.url.path.startswith("/static/"):  # modules JS importés sans empreinte : toujours revalidés
+        h["Cache-Control"] = "no-cache"
     return response
 
 
@@ -112,8 +114,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#fbfbf9",
-        "theme_color": "#fbfbf9",
+        "background_color": "#dce4dc",
+        "theme_color": "#dce4dc",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")

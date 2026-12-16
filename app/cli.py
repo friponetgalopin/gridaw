@@ -1,4 +1,4 @@
-"""CLI de prod : `uv run __p__ serve|init`. stack-deploy appelle `init` à chaque déploiement, systemd `serve`."""
+"""CLI de prod : `uv run gridaw serve|init`. stack-deploy appelle `init` à chaque déploiement, systemd `serve`."""
 
 import argparse
 
@@ -6,7 +6,7 @@ from app import config, db
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="__p__")
+    parser = argparse.ArgumentParser(prog="gridaw")
     sub = parser.add_subparsers(dest="cmd", required=True)
     serve = sub.add_parser("serve", help="lance le serveur")
     serve.add_argument("--host", default=config.HOST)
