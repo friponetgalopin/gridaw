@@ -72,6 +72,24 @@ def test_fusion_et_defusion(page):
     assert res == [[1, 4, [45, 47]], [45, 45, 47, 47]]
 
 
+def test_split_puis_fusion_garde_les_durees(page):
+    res = js(
+        page,
+        """const l = m.ligneVide(4, "note");
+        l.cases[0].p[0].v = 48; m.splitter(l, 0, 0); l.cases[0].p[1].v = 24;
+        const bords = () => m.fentes(l).map((f) => [f.debut, f.fin, f.v]);
+        const avant = bords();
+        m.fusionner(l, 0, 2);
+        const fusion = bords();
+        m.defusionner(l, 0);
+        return [avant, fusion, bords()];""",
+    )
+    avant, fusion, retour = res
+    assert avant[:2] == [[0, 0.5, 48], [0.5, 1, 24]]
+    assert fusion == [[0, 0.5, 48], [0.5, 2, 24], [2, 3, None], [3, 4, None]]
+    assert retour[:3] == [[0, 0.5, 48], [0.5, 1, 24], [1, 2, 24]]
+
+
 def test_split_limite(page):
     assert js(page, 'const l = m.ligneVide(1, "note"); let n = 0; while (m.splitter(l, 0, 0)) n++; return n') == 7
 

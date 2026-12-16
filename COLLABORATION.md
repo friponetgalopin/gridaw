@@ -17,6 +17,23 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-16 — Retours d'Eliott sur le premier prototype (Claude)
+
+- Fait : nouveau paramètre « passe-haut » (0 = neutre, 100 ≈ 20 kHz, échelle exponentielle) ; la boucle
+  d'exemple a un charleston (bruit, passe-haut 75). Alt+↑/↓ : demi-ton sur la note, 10 sur les nombres (pan
+  compris) ; avec Maj, l'octave ou 1. Les cases vides de la sélection restent vides (onde et nombres). Volume par
+  défaut 40. Tab, à la fin de la ligne, revient à la première case (aussi en saisie) ; Maj+Tab fait l'inverse.
+  Données : aucune nouvelle structure ; `passehaut` est une ligne de plus dans `piste.lignes`, acceptée par la
+  validation des liens partagés (elle suit `ORDRE`).
+- Décision : fusionner garde la place et la durée de chaque valeur ; un vide prolonge la valeur d'avant (celle
+  d'après s'il ouvre la case). Avant, les parties s'étiraient sur toute la case fusionnée : un kick C3|C1
+  fusionné avec la case vide voisine voyait sa chute glisser au milieu. Ça remplace « retire les vides » de
+  l'entrée précédente. Écarté : garder les vides comme parties vides, parce que la note ne s'allongeait plus.
+- Décision : une touche maintenue (événements `repeat`) ne crée qu'une étape d'annulation, et le dessin est
+  regroupé une fois par image (requestAnimationFrame). Mesuré : moins de 1 ms par Alt+↑ au lieu de 8 à 12 ms.
+- Question ouverte : le passe-haut et le charleston n'ont pas été écoutés (tests sans sortie audio).
+- À suivre : → TODO.md
+
 ## 2026-12-16 — Premier prototype complet (Claude, pour Eliott)
 
 - Fait : la feuille entière tourne dans le navigateur. Pistes dépliables (note, onde, volume + filtre, résonance,

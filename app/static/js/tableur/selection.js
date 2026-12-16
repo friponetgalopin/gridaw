@@ -72,3 +72,10 @@ export const finLigne = (rs, r) => {
   const fs = fentes(rs[r].ligne);
   return { r, t: centre(fs[fs.length - 1]) };
 };
+
+/** Tab : partie suivante ; de la dernière, retour à la première (Maj+Tab : l'inverse). */
+export function tabuler(rs, pos, d) {
+  const suivant = bouger(rs, pos, d, 0, false);
+  if (fenteA(rs[pos.r].ligne, suivant.t).debut !== fenteA(rs[pos.r].ligne, pos.t).debut) return suivant;
+  return d > 0 ? debutLigne(rs, pos.r) : finLigne(rs, pos.r);
+}

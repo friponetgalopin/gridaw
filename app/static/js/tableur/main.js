@@ -59,12 +59,13 @@ export function mode(texte) {
 
 const photo = () => ({ projet: JSON.stringify(app.projet), curseur: { ...app.curseur }, ancre: { ...app.ancre } });
 
-/** Applique une modification : photo avant (pour annuler), redessin, sauvegarde, son. */
-export function muter(fn) {
+/** Applique une modification : photo avant (pour annuler), redessin, sauvegarde, son.
+ *  suite : prolonge la modification précédente (touche maintenue), sans nouvelle étape d'annulation. */
+export function muter(fn, suite = false) {
   const avant = photo();
   const message = fn(contexte());
   if (JSON.stringify(app.projet) !== avant.projet) {
-    app.passe.push(avant);
+    if (!suite || !app.passe.length) app.passe.push(avant);
     if (app.passe.length > 300) app.passe.shift();
     app.futur = [];
     changement();
@@ -86,6 +87,7 @@ export const annuler = () => restaurer(app.passe, app.futur, "Annulé");
 export const retablir = () => restaurer(app.futur, app.passe, "Rétabli");
 
 let minuteurSauvegarde = 0;
+let redessin = 0;
 export function changement() {
   app.rs = rangs(app.projet);
   const n = app.rs.length - 1;
@@ -94,7 +96,13 @@ export function changement() {
     const f = fenteA(app.rs[pos.r].ligne, pos.t); // recentré dans sa partie après une découpe
     pos.t = (f.debut + f.fin) / 2;
   }
-  dessiner();
+  // une touche maintenue envoie plus d'événements que d'images : un seul redessin par image
+  if (!redessin) {
+    redessin = requestAnimationFrame(() => {
+      redessin = 0;
+      dessiner();
+    });
+  }
   lecteur.regler();
   tuto.verifier(app.projet);
   clearTimeout(minuteurSauvegarde);
@@ -120,7 +128,16 @@ function dessiner() {
 }
 
 /** Met à jour curseur, sélection, barre de formule, panneau et statistiques. */
+/** Dessine tout de suite si un redessin attend (avant de poser la case de saisie sur la grille). */
+export function rafraichir() {
+  if (!redessin) return;
+  cancelAnimationFrame(redessin);
+  redessin = 0;
+  dessiner();
+}
+
 export function marquer(majPiste = false) {
+  if (redessin) return; // la feuille va être redessinée, et marquée, à l'image suivante
   const sel = selection(app.rs, app.ancre, app.curseur);
   let actif = null;
   app.parRang.forEach((elements, r) => {

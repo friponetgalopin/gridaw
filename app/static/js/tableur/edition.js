@@ -98,8 +98,9 @@ export function viderSel(x) {
   return n ? "Vidé." : FIGE;
 }
 
-/** Alt+↑/↓ : monte ou baisse les valeurs (demi-ton ou unité ; avec Maj, octave ou dizaine). */
-export function incrementer(x, sens, grand) {
+/** Alt+↑/↓ : monte ou baisse les valeurs posées (demi-ton ou dizaine ; avec Maj, octave ou unité).
+ *  Les parties vides restent vides. */
+export function incrementer(x, sens, maj) {
   let n = 0;
   let dernier = null;
   for (const r of lignesSel(x)) {
@@ -107,13 +108,12 @@ export function incrementer(x, sens, grand) {
     for (const f of fentesDans(r.ligne, x.sel)) {
       if (fige(r, centre(f))) continue;
       let v = f.v;
+      if (v === null) continue;
       if (def.genre === "onde") {
-        const i = ONDES.findIndex((o) => o.id === (v ?? def.defaut));
+        const i = ONDES.findIndex((o) => o.id === v);
         v = ONDES[(i + sens + ONDES.length) % ONDES.length].id;
-      } else if (v === null && def.genre === "note") {
-        continue;
       } else {
-        v = borner((v ?? def.defaut) + sens * (grand ? def.grand : def.pas), def.min, def.max);
+        v = borner(v + sens * (maj ? def.pasMaj : def.pas), def.min, def.max);
       }
       poser(r.ligne, f, v);
       dernier = texteValeur(r.param, v);

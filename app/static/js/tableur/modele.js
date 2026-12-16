@@ -23,16 +23,18 @@ export const ONDES = [
 ];
 
 // genre : note (entier MIDI), onde (identifiant), nombre (borné). defaut : valeur neutre d'une case vide.
+// pas : ce que fait Alt+↑/↓ ; pasMaj : avec Maj (l'octave pour une note, l'unité pour un nombre).
 export const PARAMS = {
-  note: { nom: "note", genre: "note", obligatoire: true, defaut: null, min: 12, max: 119, pas: 1, grand: 12 },
+  note: { nom: "note", genre: "note", obligatoire: true, defaut: null, min: 12, max: 119, pas: 1, pasMaj: 12 },
   onde: { nom: "onde", genre: "onde", obligatoire: true, defaut: "tri" },
-  volume: { nom: "volume", genre: "nombre", obligatoire: true, defaut: 80, min: 0, max: 100, pas: 1, grand: 10 },
-  filtre: { nom: "filtre", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 1, grand: 10 },
-  resonance: { nom: "résonance", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 1, grand: 10 },
-  pan: { nom: "panoramique", genre: "nombre", defaut: 0, min: -100, max: 100, pas: 5, grand: 25 },
-  distorsion: { nom: "distorsion", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 1, grand: 10 },
-  reverb: { nom: "réverb", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 1, grand: 10 },
-  echo: { nom: "écho", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 1, grand: 10 },
+  volume: { nom: "volume", genre: "nombre", obligatoire: true, defaut: 40, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  filtre: { nom: "filtre", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  passehaut: { nom: "passe-haut", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  resonance: { nom: "résonance", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  pan: { nom: "panoramique", genre: "nombre", defaut: 0, min: -100, max: 100, pas: 10, pasMaj: 1 },
+  distorsion: { nom: "distorsion", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  reverb: { nom: "réverb", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  echo: { nom: "écho", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
 };
 export const ORDRE = Object.keys(PARAMS);
 export const OBLIGATOIRES = ORDRE.filter((p) => PARAMS[p].obligatoire);
@@ -244,21 +246,20 @@ export function vider(ligne, c0, c1) {
   for (let i = i0; i < i1; i++) ligne.cases[i] = caseVide(ligne.cases[i].l);
 }
 
-/** Fusionne les cases entre c0 et c1 en une seule : les valeurs deviennent ses parties, les vides disparaissent. */
+/** Fusionne les cases entre c0 et c1 en une seule : chaque valeur garde sa place et sa durée, et un vide
+ *  prolonge la valeur d'avant (celle d'après s'il ouvre la case) ; la note s'allonge sans que rien ne glisse. */
 export function fusionner(ligne, c0, c1) {
   const [i0, i1] = plage(ligne, c0, c1);
+  const tout = ligne.cases.slice(i0, i1).flatMap((k) => k.p.map((x) => ({ v: x.v, w: (x.w / somme(k.p)) * k.l })));
+  let v = tout.find((x) => x.v !== null)?.v ?? null;
   const parts = [];
-  for (const k of ligne.cases.slice(i0, i1)) {
-    const s = somme(k.p);
-    for (const x of k.p) {
-      if (x.v === null) continue;
-      const w = (x.w / s) * k.l;
-      const prec = parts[parts.length - 1];
-      if (prec && prec.v === x.v) prec.w += w;
-      else parts.push({ v: x.v, w });
-    }
+  for (const x of tout) {
+    v = x.v ?? v;
+    const prec = parts[parts.length - 1];
+    if (prec && prec.v === v) prec.w += x.w;
+    else parts.push({ v, w: x.w });
   }
-  ligne.cases.splice(i0, i1 - i0, { l: c1 - c0, p: parts.length ? normaliser(parts) : [{ v: null, w: 1 }] });
+  ligne.cases.splice(i0, i1 - i0, { l: c1 - c0, p: normaliser(parts) });
 }
 
 /** Défait une fusion : une case par colonne, chaque partie garde sa place dans le temps. */

@@ -54,6 +54,7 @@ export function boucleExemple() {
     note: charleston,
     onde: motif(charleston, "bru"),
     volume: ". . 50|0 . . . 50|0 . . . 50|0 . . . 50|0 25|0",
+    passehaut: motif(charleston, "75"),
     pan: motif(charleston, "30"),
   });
   const basse = "A1:3 . A1:2 C2:2 G1:3 . E1:2 G1:2";

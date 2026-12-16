@@ -1,12 +1,12 @@
 // @ts-check
 // Saisie dans une case, comme dans Excel : taper remplace le contenu (mode « Entrer », les flèches valident et
 // bougent), F2 modifie le contenu (mode « Modifier », les flèches bougent dans le texte). Entrée valide et
-// descend, Tab valide et va à droite, Ctrl+Entrée écrit dans toute la sélection, Échap annule.
+// descend, Tab valide et va à droite (de la dernière case, revient à la première), Ctrl+Entrée écrit dans toute la sélection, Échap annule.
 
 import { ecrire, viderSel } from "./edition.js";
-import { app, dire, marquer, mode, muter } from "./main.js";
+import { app, dire, marquer, mode, muter, rafraichir } from "./main.js";
 import { fenteA, lireValeur, texteValeur } from "./modele.js";
-import { bouger } from "./selection.js";
+import { bouger, tabuler } from "./selection.js";
 
 export class Saisie {
   /** @param {HTMLElement} cadre @param {HTMLElement} feuille */
@@ -28,6 +28,7 @@ export class Saisie {
 
   /** texte : la première touche tapée (mode Entrer), ou null pour modifier le contenu (F2, double-clic). */
   commencer(texte) {
+    rafraichir();
     const p = this.feuille.querySelector(".partie.curseur");
     if (!p) return;
     const r = app.rs[app.curseur.r];
@@ -52,9 +53,9 @@ export class Saisie {
     mode();
   }
 
-  /** Écrit la valeur (vide = vider la partie), puis déplace le curseur de (dx, dy).
+  /** Écrit la valeur (vide = vider la partie), puis déplace le curseur avec vers(rangs, position).
    *  insister (touches) : une valeur illisible garde la case ouverte ; sinon (clic ailleurs) elle est abandonnée. */
-  valider(dx = 0, dy = 0, partout = false, insister = false) {
+  valider(vers = null, partout = false, insister = false) {
     if (!this.actif) return;
     const texte = this.input.value;
     const lu = texte.trim() ? lireValeur(app.rs[app.curseur.r].param, texte) : {};
@@ -66,8 +67,8 @@ export class Saisie {
     if ("erreur" in lu) return this.feuille.focus();
     if (texte.trim()) muter((x) => ecrire(x, texte, partout));
     else if (this.modifier) muter((x) => viderSel(x));
-    if (dx || dy) {
-      app.curseur = bouger(app.rs, app.curseur, dx, dy, false);
+    if (vers) {
+      app.curseur = vers(app.rs, app.curseur);
       app.ancre = { ...app.curseur };
     }
     marquer();
@@ -80,18 +81,19 @@ export class Saisie {
     const fleches = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
     if (e.key === "Enter") {
       e.preventDefault();
-      if (e.ctrlKey || e.metaKey) this.valider(0, 0, true, true);
-      else this.valider(0, e.shiftKey ? -1 : 1, false, true);
+      if (e.ctrlKey || e.metaKey) this.valider(null, true, true);
+      else this.valider((rs, p) => bouger(rs, p, 0, e.shiftKey ? -1 : 1, false), false, true);
     } else if (e.key === "Tab") {
       e.preventDefault();
-      this.valider(e.shiftKey ? -1 : 1, 0, false, true);
+      this.valider((rs, p) => tabuler(rs, p, e.shiftKey ? -1 : 1), false, true);
     } else if (e.key === "Escape") {
       e.preventDefault();
       this.fermer();
       this.feuille.focus();
     } else if (e.key in fleches && !this.modifier) {
       e.preventDefault();
-      this.valider(...fleches[e.key], false, true);
+      const [dx, dy] = fleches[e.key];
+      this.valider((rs, p) => bouger(rs, p, dx, dy, false), false, true);
     }
   }
 }

@@ -17,6 +17,13 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Faire passer le tutoriel à une personne qui n'a jamais fait de musique (critère « Fini quand »)
 - [x] [XS] Mettre en ligne sur https://gridaw.ebgn.fr (dépôt passé public pour recevoir les secrets du VPS)
 - [ ] [S] Vérifier les raccourcis Alt+… sur Mac (Option tape des caractères) et sur clavier AZERTY
+- [x] [S] Ajouter un passe-haut, pour faire un charleston (origine : retour Eliott 2026-12-16)
+- [x] [XS] Alt+↑/↓ par 10 sur les valeurs 0-100, Maj pour 1 ; touche maintenue sans ralentir (origine : idem)
+- [x] [XS] Volume par défaut 40 au lieu de 80 (origine : idem)
+- [x] [S] Fusion après split : les parties gardent leur place (origine : idem)
+- [x] [XS] Alt+↑/↓ sur une sélection : les cases vides restent vides (origine : idem)
+- [x] [XS] Tab sur la dernière case revient à la première (origine : idem)
+- [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut
 
 ## Améliorations
 

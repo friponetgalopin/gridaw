@@ -8,7 +8,7 @@ import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuPa
 import { annuler, app, contexte, marquer, muter, retablir, saisie } from "./main.js";
 import { ONDES, fenteA, sonA } from "./modele.js";
 import * as pistes from "./pistes.js";
-import { bouger, debutLigne, finLigne } from "./selection.js";
+import { bouger, debutLigne, finLigne, tabuler } from "./selection.js";
 
 const FLECHES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const EPS = 1e-6;
@@ -56,7 +56,10 @@ export function gererTouche(e) {
   const r = pisteCourante();
 
   if (e.altKey && !ctrl) {
-    if (k === "ArrowUp" || k === "ArrowDown") return stop(), muter((x) => ed.incrementer(x, k === "ArrowUp" ? 1 : -1, e.shiftKey));
+    if (k === "ArrowUp" || k === "ArrowDown") {
+      // touche maintenue : une seule étape dans l'historique
+      return stop(), muter((x) => ed.incrementer(x, k === "ArrowUp" ? 1 : -1, e.shiftKey), e.repeat);
+    }
     if (e.shiftKey && (k === "ArrowRight" || k === "ArrowLeft")) {
       stop();
       muter(() => pistes.deplier(r.piste, k === "ArrowRight"));
@@ -111,7 +114,7 @@ export function gererTouche(e) {
   }
 
   if (k in FLECHES) return stop(), aller(bouger(app.rs, app.curseur, ...FLECHES[k], false), e.shiftKey);
-  if (k === "Tab") return stop(), aller(bouger(app.rs, app.curseur, e.shiftKey ? -1 : 1, 0, false));
+  if (k === "Tab") return stop(), aller(tabuler(app.rs, app.curseur, e.shiftKey ? -1 : 1));
   if (k === "Enter") return stop(), aller(bouger(app.rs, app.curseur, 0, e.shiftKey ? -1 : 1, false));
   if (k === "Home") return stop(), aller(debutLigne(app.rs, app.curseur.r), e.shiftKey);
   if (k === "End") return stop(), aller(finLigne(app.rs, app.curseur.r), e.shiftKey);

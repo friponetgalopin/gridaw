@@ -1,7 +1,7 @@
 // @ts-check
-// Synthèse et lecture. Un son = des sources (une par plage d'onde) → volume → filtre → distorsion → panoramique
-// → bus de la piste → master, avec deux envois (réverb, écho). Chaque paramètre suit sa courbe, échantillonnée et
-// passée à setValueCurveAtTime. Le même graphe sert à la lecture et à l'export (OfflineAudioContext).
+// Synthèse et lecture. Un son = des sources (une par plage d'onde) → volume → filtre → passe-haut → distorsion
+// → panoramique → bus de la piste → master, avec deux envois (réverb, écho). Chaque paramètre suit sa courbe,
+// échantillonnée et passée à setValueCurveAtTime. Le même graphe sert à la lecture et à l'export (OfflineAudioContext).
 
 import { evaluateur, segmentsOnde } from "./courbes.js";
 import { frequence, sons } from "./modele.js";
@@ -121,6 +121,13 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     piloter(filtre.frequency, sur("filtre", (v) => 40 * 2 ** ((v / 100) * 9)), quand, duree);
     piloter(filtre.Q, sur("resonance", (v) => 0.7 + (v / 100) * 18), quand, duree);
     fin = fin.connect(filtre);
+  }
+  if (a("passehaut")) {
+    // passe-haut : 0 laisse tout passer (20 Hz), 100 ne garde que l'extrême aigu ; un charleston vers 70
+    const passeHaut = ctx.createBiquadFilter();
+    passeHaut.type = "highpass";
+    piloter(passeHaut.frequency, sur("passehaut", (v) => 20 * 2 ** ((v / 100) * 10)), quand, duree);
+    fin = fin.connect(passeHaut);
   }
   if (a("distorsion")) {
     const forme = ctx.createWaveShaper();
