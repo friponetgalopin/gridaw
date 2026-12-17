@@ -17,6 +17,21 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-17 — L'onde seule découpe les sons (Claude, demandé par Eliott)
+
+- Fait : une case d'onde non vide est un son, sur toutes les pistes. La note est un paramètre comme les autres
+  (C3 sans valeur, × pour la retirer). L'onde porte le nom de la piste, M, S et le volume. Taper ou coller une
+  note là où rien ne joue crée la case d'onde en dessous (onde et volume du son d'avant), comme avant. Allonger un
+  son = fusionner ses cases d'onde. Avec un sample, une seule ligne suffit pour placer ses drums.
+- Données : format v4. Les liens et sauvegardes d'avant sont convertis au chargement (`ondeDepuisNote`,
+  partage.js) : la ligne onde prend les cases de la ligne note, chacune avec l'onde qu'elle jouait, donc la feuille
+  sonne pareil. Les blocs figés ne contiennent plus l'onde. Un bloc qui n'avait qu'elle disparaît.
+- Tutoriel : 17 étapes. La snare n'a plus de note (on tape b sur son onde), la basse s'allonge en fusionnant l'onde.
+- Décision : retour sur l'entrée du 2026-12-16, où la note découpait les sons quand elle existait. Eliott veut
+  une seule ligne maîtresse, pour jouer des samples comme une boîte à rythmes.
+- Question ouverte (Eliott) : borner l'interpolation par ligne plutôt que par le son. Aujourd'hui une courbe
+  s'arrête au bord de chaque son, et glissé ou escalier se choisit par ligne.
+
 ## 2026-12-16 — Note facultative et samples (Claude, demandé par Eliott)
 
 - Fait : seule l'onde est obligatoire. La note et le volume se retirent (bouton « Retirer la ligne note » du

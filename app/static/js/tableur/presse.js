@@ -4,7 +4,7 @@
 // tabulé venu d'ailleurs se colle aussi dans la feuille.
 
 import { PARAMS, ajouterParam, extraire, fenteA, lireValeur, remplacer, texteValeur } from "./modele.js";
-import { lignesSel } from "./edition.js";
+import { lignesSel, sonsPourNotes } from "./edition.js";
 import { colonnes } from "./selection.js";
 
 const genre = (param) => PARAMS[param].genre;
@@ -58,7 +58,10 @@ export function coller(x, presse, unParam) {
       const debut = c + k * bloc.largeur;
       if (debut >= x.projet.pas) break;
       if (figeEntre(piste, param, debut, debut + bloc.largeur)) figees++;
-      else remplacer(piste.lignes[param], debut, cases, x.projet.pas);
+      else {
+        remplacer(piste.lignes[param], debut, cases, x.projet.pas);
+        if (param === "note") sonsPourNotes(piste, cases, debut, x.projet.pas);
+      }
     }
     n++;
   };
@@ -110,6 +113,7 @@ export function collerTexte(x, texte) {
       return { l: 1, p };
     });
     remplacer(r.ligne, c, cases, x.projet.pas);
+    if (r.param === "note") sonsPourNotes(r.piste, cases, c, x.projet.pas);
     n++;
   });
   if (!n) return "Rien collé : la zone est figée ou hors de la feuille.";

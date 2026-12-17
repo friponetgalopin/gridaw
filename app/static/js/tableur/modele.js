@@ -1,8 +1,8 @@
 // @ts-check
 // Modèle de la feuille, sans DOM. Une piste a une ligne par paramètre ; une ligne est une suite de cases qui
 // couvre toute la boucle (somme des longueurs = nombre de colonnes) ; une case se splitte en parties pondérées.
-// La première ligne d'une piste découpe ses sons : la note si la piste en a une, sinon l'onde. Une case non vide
-// de cette ligne est un son ; ses bords bornent toutes les courbes de la piste. Sans ligne note, un son joue en C3.
+// La ligne onde découpe les sons : une case d'onde non vide est un son, ses bords bornent toutes les courbes de la
+// piste. La note est un paramètre comme les autres ; sans valeur, un son joue en C3.
 
 /** @typedef {{ v: any, w: number }} Partie */
 /** @typedef {{ l: number, p: Partie[] }} Case */
@@ -32,8 +32,8 @@ export const ONDES = [
 // genre : note (entier MIDI), onde (identifiant), nombre (borné). defaut : valeur neutre d'une case vide.
 // pas : ce que fait Alt+↑/↓ ; pasMaj : avec Maj (l'octave pour une note, l'unité pour un nombre).
 export const PARAMS = {
-  note: { nom: "note", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
   onde: { nom: "onde", genre: "onde", obligatoire: true, defaut: "tri" },
+  note: { nom: "note", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
   volume: { nom: "volume", genre: "nombre", defaut: 40, min: 0, max: 100, pas: 10, pasMaj: 1 },
   filtre: { nom: "filtre", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 10, pasMaj: 1 },
   passehaut: { nom: "passe-haut", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
@@ -128,7 +128,7 @@ export function nouvellePiste(projet, nom) {
     muet: false,
     solo: false,
     ouverte: true,
-    params: ["note", "onde", "volume"], // de quoi jouer une mélodie ; la note et le volume se retirent
+    params: ["onde", "note", "volume"], // de quoi jouer une mélodie ; la note et le volume se retirent
     lignes: {},
     verrous: [],
   };
@@ -144,7 +144,7 @@ function idLibre(projet) {
 
 /** @returns {Projet} */
 export function nouveauProjet() {
-  const projet = { v: 3, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
+  const projet = { v: 4, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
   projet.pistes.push(nouvellePiste(projet, "Kick"));
   return projet;
 }
@@ -152,8 +152,6 @@ export function nouveauProjet() {
 export function ajouterParam(projet, piste, param) {
   if (piste.params.includes(param)) return;
   piste.lignes[param] = ligneVide(projet.pas, param);
-  // une ligne note ajoutée découpe désormais les sons : elle reprend ceux de l'onde, en C3, pour que rien ne change
-  if (param === "note") piste.lignes.note.cases = piste.lignes.onde.cases.map((k) => (estVide(k) ? caseVide(k.l) : { l: k.l, p: [{ v: 48, w: 1 }] }));
   piste.params = ORDRE.filter((p) => piste.params.includes(p) || p === param);
 }
 
@@ -307,11 +305,11 @@ export function splitter(ligne, ci, pi) {
 
 export const estGroupe = (piste) => piste.membres !== undefined;
 /** La ligne de tête : celle qui porte le nom de la piste et découpe ses sons (« resume » pour un groupe). */
-export const ligneTete = (piste) => (estGroupe(piste) ? "resume" : piste.params[0]);
+export const ligneTete = (piste) => (estGroupe(piste) ? "resume" : "onde");
 
 // ——— sons et verrous ———
 
-/** Les sons d'une piste : les cases non vides de sa première ligne (note, ou onde sans note). Un groupe : toute la boucle, un seul « son »
+/** Les sons d'une piste : les cases non vides de sa ligne onde. Un groupe : toute la boucle, un seul « son »
  *  qui borne les courbes de ses effets. */
 export function sons(piste) {
   if (estGroupe(piste)) {
@@ -320,7 +318,7 @@ export function sons(piste) {
   }
   const out = [];
   let debut = 0;
-  piste.lignes[piste.params[0]].cases.forEach((k, ci) => {
+  piste.lignes.onde.cases.forEach((k, ci) => {
     if (!estVide(k)) out.push({ debut, fin: debut + k.l, ci });
     debut += k.l;
   });

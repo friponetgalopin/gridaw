@@ -32,7 +32,7 @@ export function ecouterCurseur() {
   const r = app.rs[app.curseur.r];
   if (estGroupe(r.piste)) return dire(`Maj+Espace écoute une note : va sur une piste de ${r.piste.nom}.`, true);
   const son = sons(r.piste).find((s) => app.curseur.t >= s.debut && app.curseur.t < s.fin);
-  if (!son) return dire("Rien à écouter ici : pas de note dans cette colonne pour cette piste.", true);
+  if (!son) return dire("Rien à écouter ici : pas de son dans cette colonne pour cette piste.", true);
   lecteur.ecouter(r.piste, son);
   tuto.signaler("ecoute");
   dire(`${r.piste.nom}, colonne ${son.debut + 1}.`);

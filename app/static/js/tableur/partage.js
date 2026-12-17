@@ -2,6 +2,7 @@
 // Le projet vit dans l'adresse (#…, compressé) et dans le localStorage : pas de compte, pas de serveur. Une adresse
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
+import { segmentsOnde } from "./courbes.js";
 import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, MAX_SAMPLES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
@@ -83,14 +84,28 @@ function remonterGroupes(brut) {
   return out;
 }
 
+/** Avant la v4, la ligne note découpait les sons. L'onde prend ses cases, chacune avec l'onde qu'elle jouait :
+ *  la feuille sonne pareil. */
+function ondeDepuisNote(lignes) {
+  let debut = 0;
+  const cases = lignes.note.cases.map((k) => {
+    const son = { debut, fin: debut + k.l };
+    debut += k.l;
+    if (k.p.every((x) => x.v === null)) return { l: k.l, p: [{ v: null, w: 1 }] };
+    const segments = segmentsOnde({ lignes }, son).slice(0, MAX_PARTIES);
+    return { l: k.l, p: segments.map((x) => ({ v: x.onde, w: (x.fin - x.debut) / k.l })) };
+  });
+  lignes.onde = { mode: "escalier", cases };
+}
+
 /** Les samples, dans l'ordre : chacun ne peut jouer que ceux d'avant lui. Remplit noms au passage. */
-function samples(bruts, noms) {
+function samples(bruts, noms, version) {
   if (bruts.length > MAX_SAMPLES) echec("trop de samples");
   const cles = [];
   return bruts.map((s) => {
     const nom = typeof s?.nom === "string" && /^S\d{1,3}$/.test(s.nom) && !noms.includes(s.nom) ? s.nom : echec("nom de sample");
     const cle = typeof s.cle === "string" && /^[a-z0-9]{1,16}$/.test(s.cle) && !cles.includes(s.cle) ? s.cle : echec("clé de sample");
-    const { tempo, temps, pas, pistes } = valider(s.source, [...noms]);
+    const { tempo, temps, pas, pistes } = valider(s.source, [...noms], version);
     const fin = entier(s.source.fin, 1, pas);
     const debut = entier(s.source.debut, 0, fin - 1);
     noms.push(nom);
@@ -100,16 +115,16 @@ function samples(bruts, noms) {
 }
 
 /** Reconstruit un projet propre à partir d'un objet venu de l'extérieur ; lève une erreur s'il est incohérent.
- *  noms : pour la source d'un sample, les samples qu'elle peut jouer. */
-export function valider(brut, noms = null) {
+ *  noms : pour la source d'un sample, les samples qu'elle peut jouer ; version : celle du lien qui la contient. */
+export function valider(brut, noms = null, version = brut?.v ?? 1) {
   if (!brut || typeof brut !== "object" || !Array.isArray(brut.pistes)) echec("racine");
   const pas = entier(brut.pas, 1, MAX_COLONNES);
   const temps = brut.temps === 3 ? 3 : 4; // absent des liens d'avant le ternaire
   const tempo = entier(brut.tempo, 40, 240);
   if (brut.pistes.length > 32) echec("trop de pistes");
-  const source = brut.v >= 2 || noms ? brut.pistes : remonterGroupes(brut.pistes); // la source d'un sample est récente
+  const source = version >= 2 ? brut.pistes : remonterGroupes(brut.pistes);
   const permisSamples = noms ?? [];
-  const liste = noms ? [] : samples(Array.isArray(brut.samples) ? brut.samples : [], permisSamples);
+  const liste = noms ? [] : samples(Array.isArray(brut.samples) ? brut.samples : [], permisSamples, version);
   const fins = []; // fins des groupes ouverts : un groupe tient entièrement dans celui qui le contient
   const pistes = source.map((p, i) => {
     while (fins.length && fins[fins.length - 1] < i) fins.pop();
@@ -123,11 +138,13 @@ export function valider(brut, noms = null) {
     const params = permis.filter((x) => (!groupe && OBLIGATOIRES.includes(x)) || (Array.isArray(p.params) && p.params.includes(x)));
     const lignes = {};
     for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas, permisSamples);
-    const verrous = (Array.isArray(p.verrous) ? p.verrous : []).map((v) => {
+    if (version < 4 && lignes.note) ondeDepuisNote(lignes);
+    // l'onde, qui découpe les sons, n'est jamais figée (un bloc figé d'avant la v4 qui n'avait qu'elle disparaît)
+    const verrous = (Array.isArray(p.verrous) ? p.verrous : []).flatMap((v) => {
       const debut = entier(v?.debut, 0, pas - 1);
       const fin = entier(v.fin, debut + 1, pas);
-      const vp = (Array.isArray(v.params) ? v.params : []).filter((x) => x !== params[0] && params.includes(x));
-      return vp.length ? { params: vp, debut, fin } : echec("verrou");
+      const vp = (Array.isArray(v.params) ? v.params : []).filter((x) => x !== "onde" && params.includes(x));
+      return vp.length ? [{ params: vp, debut, fin }] : [];
     });
     const piste = {
       id: `p${i + 1}`,
@@ -145,5 +162,5 @@ export function valider(brut, noms = null) {
   });
   const n = pistes.filter((p) => !("membres" in p)).length;
   if (n < 1 || n > 16 || pistes.length - n > 16) echec("nombre de pistes ou de groupes");
-  return { v: 3, tempo, pas, temps, pistes, samples: liste };
+  return { v: 4, tempo, pas, temps, pistes, samples: liste };
 }

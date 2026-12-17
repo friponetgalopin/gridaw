@@ -29,13 +29,15 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [S] Groupe déplié : tête, pistes puis effets ; hiérarchie dessinée comme `tree -F` (origine : Eliott 2026-12-16)
 - [x] [M] Groupes de groupes : circuit du groupe vers celui de son parent, Alt+G dans un groupe, validation des liens
 - [x] [L] Note facultative (C3 par défaut, l'onde découpe les sons sans elle) et samples d'une zone (origine : Eliott 2026-12-16)
+- [x] [M] L'onde seule découpe les sons, la note est un paramètre ; liens d'avant convertis (origine : Eliott 2026-12-17)
+- [ ] [S] Bornes d'interpolation par ligne, sans passer par l'onde : à discuter (origine : Eliott 2026-12-17)
 - [x] [S] Bug : réverb et écho d'une piste ignoraient couper, isoler et son volume (envois branchés avant le bus)
 - [ ] [S] Revoir les raccourcis clavier : Excel groupe avec Alt+Maj+→ (pris ici pour déplier), Alt+G et Alt+Maj+G
   provisoires, S majuscule pour taper un sample dans la ligne onde
 - [ ] [S] Retirer un sample et voir la liste des samples (raccourci : 16 au plus par feuille, jamais retirés)
 - [ ] [M] Samples venus d'un fichier audio : ils ne tiendront pas dans le lien, il faudra un autre stockage
   (Eliott : le lien est un bonus, on s'en privera alors)
-- [ ] [XS] Forme d'un sample peu lisible dans une case d'une colonne (11 barres sur 22 px)
+- [ ] [S] Forme d'un sample : l'étaler sur toute sa case, à l'échelle du temps (aujourd'hui 11 barres sur 22 px au milieu)
 - [ ] [XS] Nom par défaut « Piste N » : N compte aussi les groupes (Piste 7 pour la 6ᵉ piste de l'exemple)
 - [ ] [XS] Maj+Espace sur une piste d'un groupe : l'écouter à travers les effets du groupe (aujourd'hui sans)
 - [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)

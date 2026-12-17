@@ -40,7 +40,7 @@ const motif = (notes, v) =>
     .join(" ");
 
 export function boucleExemple() {
-  const projet = { v: 3, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
+  const projet = { v: 4, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
   const kick = "G3|C1 . . . G3|C1 . . . G3|C1 . . . G3|C1 . . .";
   piste(projet, "Kick", { note: kick, onde: motif(kick, "sin"), volume: motif(kick, "100|0") }, { note: "glisse" }).ouverte = true;
   const snare = ". . . . E4 . . . . . . . E4 . . .";

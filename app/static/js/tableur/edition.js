@@ -19,6 +19,7 @@ import {
   lireValeur,
   remplacer,
   reunir,
+  sonA,
   splitter,
   texteValeur,
   verrouA,
@@ -39,16 +40,27 @@ function poser(ligne, f, v) {
   ligne.cases[f.ci].p[f.pi].v = v;
 }
 
-/** Un nouveau son (case vide de la ligne de tête) reprend l'onde et le volume du son précédent de la piste. */
-function completer(piste, debut, fin, pas) {
+/** Un nouveau son (une onde posée dans une case vide, ou une note là où rien ne joue) reprend l'onde et le volume
+ *  du son précédent de la piste. ecrit : la ligne où l'on vient d'écrire, qui ne bouge pas. */
+function completer(piste, debut, fin, pas, ecrit) {
   for (const param of ["onde", "volume"]) {
     const ligne = piste.lignes[param];
-    if (!ligne || param === piste.params[0]) continue;
+    if (!ligne || param === ecrit) continue;
     if (fentes(ligne).some((f) => f.v !== null && f.fin > debut && f.debut < fin)) continue;
     if (piste.verrous.some((v) => v.params.includes(param) && v.debut < fin && v.fin > debut)) continue;
     const avant = fentes(ligne).filter((f) => f.v !== null && f.fin <= debut);
     const v = avant.length ? avant[avant.length - 1].v : PARAMS[param].defaut;
     remplacer(ligne, debut, [{ l: fin - debut, p: [{ v, w: 1 }] }], pas);
+  }
+}
+
+/** Des notes collées là où rien ne joue créent leur son, comme une note tapée. */
+export function sonsPourNotes(piste, cases, debut, pas) {
+  let d = debut;
+  for (const k of cases) {
+    if (d >= pas) break;
+    if (!estVide(k) && !sonA(piste, d + k.l / 2)) completer(piste, d, Math.min(d + k.l, pas), pas, "note");
+    d += k.l;
   }
 }
 
@@ -69,9 +81,9 @@ export function ecrire(x, texte, partout) {
         figees++;
         continue;
       }
-      const nouveau = l.param === ligneTete(l.piste) && estVide(l.ligne.cases[f.ci]);
+      const nouveau = l.param === "onde" ? estVide(l.ligne.cases[f.ci]) : l.param === "note" && !sonA(l.piste, centre(f));
       poser(l.ligne, f, lu.v);
-      if (nouveau) completer(l.piste, f.caseDebut, f.caseFin, x.projet.pas);
+      if (nouveau) completer(l.piste, f.caseDebut, f.caseFin, x.projet.pas, l.param);
       n++;
     }
   }
@@ -132,7 +144,9 @@ export function choisirOnde(x, id) {
   for (const r of lignesSel(x).filter((l) => l.param === "onde")) {
     for (const f of fentesDans(r.ligne, x.sel)) {
       if (!fige(r, centre(f))) {
+        const nouveau = estVide(r.ligne.cases[f.ci]);
         poser(r.ligne, f, id);
+        if (nouveau) completer(r.piste, f.caseDebut, f.caseFin, x.projet.pas, "onde");
         n++;
       }
     }

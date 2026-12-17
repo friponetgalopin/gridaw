@@ -99,7 +99,7 @@ def test_courbe_bornee_au_son(page):
     res = js(
         page,
         """const p = m.nouveauProjet(); const k = p.pistes[0];
-        k.lignes.note.cases[0].p[0].v = 48;
+        k.lignes.onde.cases[0].p[0].v = "sin";
         k.lignes.volume.cases[0] = { l: 1, p: [{ v: 100, w: 0.5 }, { v: 0, w: 0.5 }] };
         const son = m.sons(k)[0];
         const f = c.evaluateur(k, "volume", son);
@@ -114,7 +114,7 @@ def test_valeur_neutre_sans_ligne(page):
     res = js(
         page,
         """const p = m.nouveauProjet(); const k = p.pistes[0];
-        k.lignes.note.cases[0].p[0].v = 48;
+        k.lignes.onde.cases[0].p[0].v = "sin";
         return c.evaluateur(k, "filtre", m.sons(k)[0])(0.5);""",
     )
     assert res == 100
@@ -201,7 +201,7 @@ def test_groupe_membres_isolation_et_lien(page):
         // un lien v1 : le groupe venait après ses pistes
         const v1 = JSON.parse(JSON.stringify(p)); v1.v = 1; v1.pistes.splice(3, 0, v1.pistes.shift());
         const ancien = s.valider(v1).pistes.map((x) => x.nom);
-        const tete = (x) => x.param === "note" || x.param === "resume";
+        const tete = (x) => x.param === m.ligneTete(x.piste);
         const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
         return [noms, dans, entendues, coupees, relu.pistes[0].membres, relu.pistes[0].params, refus,
           m.sons(g).map((x) => [x.debut, x.fin]), ancien, branches.slice(0, 7)];""",
@@ -218,7 +218,7 @@ def test_groupe_membres_isolation_et_lien(page):
     assert branches == [
         "Batterie",
         "├─ Kick",
-        "│  ├─ onde",
+        "│  ├─ note",
         "│  └─ volume",
         "├─ Snare",
         "├─ Charleston",
@@ -236,7 +236,7 @@ def test_groupes_de_groupes(page):
         // Batterie (tête) et Basse : groupés ensemble, au niveau de la feuille
         pi.grouper(p, lignes(0, 4));
         const tout = p.pistes[0];
-        const tete = (x) => x.param === "note" || x.param === "resume";
+        const tete = (x) => x.param === m.ligneTete(x.piste);
         const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
         // Kick et Snare, à l'intérieur de Batterie
         pi.grouper(p, lignes(2, 3));
@@ -258,7 +258,7 @@ def test_groupes_de_groupes(page):
         "Groupe 2",
         "├─ Batterie",
         "│  ├─ Kick",
-        "│  │  ├─ onde",
+        "│  │  ├─ note",
         "│  │  └─ volume",
         "│  ├─ Snare",
         "│  ├─ Charleston",
@@ -323,18 +323,22 @@ def test_note_facultative(page):
     res = js(
         page,
         """const pi = await import("/static/js/tableur/pistes.js");
+        const bornes = (x) => m.sons(x).map((son) => `${son.debut}-${son.fin}`).join(" ");
         const p = e.boucleExemple();
         const ch = p.pistes.find((x) => x.nom === "Charleston");
-        const bornes = () => m.sons(ch).map((x) => `${x.debut}-${x.fin}`).join(" ");
-        const avant = bornes();
-        ch.lignes.onde.cases.splice(0, 2, { l: 2, p: [{ v: "bru", w: 1 }] }); // une onde sans note dessous
-        const sansNote = [pi.supprimerParam(ch, "note"), gr.arbre(p).find((x) => x.piste === ch).param, bornes()];
-        m.ajouterParam(p, ch, "note");
-        const notes = [...new Set(c.points(ch.lignes.note, { debut: 0, fin: p.pas }).map((x) => x.v))];
-        const neutre = c.evaluateur({ ...ch, params: ["onde"] }, "note", m.sons(ch)[0])(0.5);
-        return [avant, ...sansNote, bornes(), notes, neutre, pi.supprimerParam(ch, "onde")];""",
+        const avant = bornes(ch);
+        const message = pi.supprimerParam(ch, "note");
+        const neutre = c.evaluateur(ch, "note", m.sons(ch)[0])(2.5);
+        // un lien d'avant la v4 : la note découpait les sons, l'onde n'était posée qu'en colonne 1
+        const v3 = JSON.parse(JSON.stringify(e.boucleExemple()));
+        v3.v = 3;
+        v3.pistes.find((x) => x.nom === "Basse").lignes.onde.cases = [
+          { l: 1, p: [{ v: "sci", w: 1 }] }, { l: 15, p: [{ v: null, w: 1 }] }];
+        const basse = s.valider(v3).pistes.find((x) => x.nom === "Basse");
+        const ondes = basse.lignes.onde.cases.filter((k) => !m.estVide(k)).map((k) => k.p[0].v);
+        return [avant === bornes(ch), message, neutre, gr.arbre(p).find((x) => x.piste === ch).param,
+          bornes(basse), ondes, pi.supprimerParam(ch, "onde")];""",
     )
-    assert res[2] == "onde"  # sans note, l'onde devient la ligne de tête
-    assert res[3].startswith("0-2 ") and res[3] != res[0]
-    assert res[4] == res[3] and res[5] == [48] and res[6] == 48
-    assert "obligatoire" in res[7] and "suivent maintenant ses cases d'onde" in res[1]
+    assert res[0] and "jouent en C3" in res[1] and res[2] == 48 and res[3] == "onde"
+    assert res[4] == "0-3 4-6 6-8 8-11 12-14 14-16"
+    assert res[5] == ["sci", "tri", "tri", "tri", "tri", "tri"] and "obligatoire" in res[6]

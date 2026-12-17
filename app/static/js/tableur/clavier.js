@@ -32,7 +32,7 @@ function sonEntier() {
   const sel = contexte().sel;
   const [debut, fin] = son ? [son.debut, son.fin] : [Math.floor(sel.lo + EPS), Math.ceil(sel.hi - EPS)];
   const lignes = app.rs.map((x, i) => [x, i]).filter(([x]) => x.piste === r.piste);
-  app.curseur = { r: lignes[0][1], t: debut + EPS }; // le curseur reste sur la note : Échap y revient
+  app.curseur = { r: lignes[0][1], t: debut + EPS }; // le curseur reste sur l'onde : Échap y revient
   app.ancre = { r: lignes[lignes.length - 1][1], t: fin - EPS };
   marquer();
 }

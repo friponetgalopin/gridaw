@@ -12,7 +12,7 @@ export function ajouterPiste(projet) {
   if (projet.pistes.filter((p) => !estGroupe(p)).length >= MAX_PISTES) return { message: `${MAX_PISTES} pistes au plus : supprime-en une d'abord.` };
   const piste = nouvellePiste(projet);
   projet.pistes.push(piste);
-  return { piste, message: `${piste.nom} créée. Écris une note dans sa première case.` };
+  return { piste, message: `${piste.nom} créée. Tape une onde dans sa première ligne (s, t, c, d, b), ou une note en dessous.` };
 }
 
 export function supprimerPiste(projet, piste) {
@@ -61,7 +61,7 @@ export function supprimerParam(piste, param) {
   delete piste.lignes[param];
   for (const v of piste.verrous) v.params = v.params.filter((p) => p !== param);
   piste.verrous = piste.verrous.filter((v) => v.params.length);
-  if (param === "note") return `Ligne note retirée de ${piste.nom} : ses sons suivent maintenant ses cases d'onde, en C3. Ctrl+Z pour la retrouver.`;
+  if (param === "note") return `Ligne note retirée de ${piste.nom} : ses sons jouent en C3. Ctrl+Z pour la retrouver.`;
   return `Ligne ${PARAMS[param].nom} retirée de ${piste.nom}. Ctrl+Z pour la retrouver.`;
 }
 
@@ -95,5 +95,5 @@ export function basculerSolo(projet, piste) {
 export function deplier(piste, ouverte) {
   piste.ouverte = ouverte;
   if (estGroupe(piste)) return ouverte ? `${piste.nom} déplié.` : `${piste.nom} replié : ses pistes et ses effets sont cachés.`;
-  return ouverte ? `${piste.nom} dépliée.` : `${piste.nom} repliée : seule la note reste visible.`;
+  return ouverte ? `${piste.nom} dépliée.` : `${piste.nom} repliée : seule l'onde reste visible.`;
 }

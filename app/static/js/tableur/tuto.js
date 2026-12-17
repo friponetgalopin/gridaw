@@ -22,7 +22,7 @@ const caseEn = (projet, ip, param, c) => {
 };
 
 const ETAPES = [
-  { son: "Un kick", texte: "Le curseur est sur la première case de la ligne note du Kick. Tape [C3] puis [Entrée].",
+  { son: "Un kick", texte: "La première ligne du Kick, l'onde, dit quand il y a du son. Descends sur sa ligne note ([↓]), tape [C3] puis [Entrée] : l'onde se remplit toute seule.",
     ok: (p) => sonEn(p, 0, 0) },
   { son: "Un kick", texte: "Remonte sur la note avec [↑] et splitte la case avec [/] : elle se coupe en deux parties.",
     ok: (p) => caseEn(p, 0, "note", 0)?.p.length >= 2 },
@@ -35,21 +35,20 @@ const ETAPES = [
   { son: "Un kick", texte: "Copie la case avec [Ctrl+C], puis colle-la avec [Ctrl+V] en colonnes 5, 9 et 13 : un kick par temps. Plus vite : sélectionne les colonnes 5 à 16 ([Maj+→]) avant de coller, le kick se répète.",
     ok: (p) => [4, 8, 12].every((c) => sonEn(p, 0, c)) },
   { son: "Une snare", texte: "Crée une deuxième piste avec [Alt+N].", ok: (p) => p.pistes.length >= 2, nom: [1, "Snare"] },
-  { son: "Une snare", texte: "Sur sa ligne note, écris [D4] en colonne 5.", ok: (p) => sonEn(p, 1, 4) },
-  { son: "Une snare", texte: "Descends sur la ligne onde ([↓]) et tape [b] : du bruit.",
+  { son: "Une snare", texte: "Le curseur est sur son onde. Va en colonne 5 et tape [b] : du bruit. Pas besoin de note pour une snare.",
     ok: (p) => valeurs(p, 1, "onde", 4).includes("bru") },
-  { son: "Une snare", texte: "Descends sur le volume, splitte-le avec [/] et écris [0] dans la seconde partie : le son s'éteint en glissant.",
+  { son: "Une snare", texte: "Descends sur le volume ([↓] deux fois), splitte-le avec [/] et écris [0] dans la seconde partie : le son s'éteint en glissant.",
     ok: (p) => {
       const v = valeurs(p, 1, "volume", 4);
       return v.length >= 2 && v[v.length - 1] < v[0];
     } },
-  { son: "Une snare", texte: "Sélectionne le son entier avec [Ctrl+Espace], copie-le, et colle-le en colonne 13 depuis la ligne note.",
+  { son: "Une snare", texte: "Sélectionne le son entier avec [Ctrl+Espace], copie-le, et colle-le en colonne 13 depuis la ligne onde.",
     ok: (p) => sonEn(p, 1, 12) },
-  { son: "Une basse statique", texte: "Une troisième piste avec [Alt+N], puis écris [A1] en colonne 1.",
+  { son: "Une basse statique", texte: "Une troisième piste avec [Alt+N], puis descends sur sa ligne note ([↓]) et écris [A1] en colonne 1.",
     ok: (p) => sonEn(p, 2, 0), nom: [2, "Basse"] },
-  { son: "Une basse statique", texte: "Allonge la note : sélectionne les colonnes 1 à 4 de la ligne note ([Maj+→] trois fois) et fusionne avec [*].",
+  { son: "Une basse statique", texte: "Allonge le son : remonte sur l'onde, sélectionne ses colonnes 1 à 4 ([Maj+→] trois fois) et fusionne avec [*].",
     ok: (p) => (sonEn(p, 2, 0)?.fin ?? 0) >= 2 },
-  { son: "Une basse statique", texte: "Sur la ligne onde, tape [d] : une dent de scie, plus riche.",
+  { son: "Une basse statique", texte: "Toujours sur l'onde, tape [d] : une dent de scie, plus riche.",
     ok: (p) => {
       const son = sonEn(p, 2, 0);
       return son && fentes(p.pistes[2].lignes.onde).some((f) => f.v === "sci" && f.debut < son.fin);
@@ -60,9 +59,9 @@ const ETAPES = [
       const son = sonEn(p, 2, 0);
       return ligne && son && new Set(fentes(ligne).filter((f) => f.v !== null && f.debut < son.fin).map((f) => f.v)).size >= 2;
     } },
-  { son: "Une basse statique", texte: "Recopie la basse : [Ctrl+Espace] sur la note, [Ctrl+C], puis [Ctrl+V] en colonne 9. Change sa note en [G1].",
+  { son: "Une basse statique", texte: "Recopie la basse : [Ctrl+Espace] sur l'onde, [Ctrl+C], puis [Ctrl+V] en colonne 9. Change sa note en [G1].",
     ok: (p) => sonEn(p, 2, 8) },
-  { son: "Un lead", texte: "Dernière piste, [Alt+N]. Écris une mélodie de quatre notes sur sa ligne note, par exemple [E5] [Tab] [Tab] [G5]… [Tab] passe à la colonne suivante.",
+  { son: "Un lead", texte: "Dernière piste, [Alt+N]. Descends sur sa ligne note et écris une mélodie de quatre notes, par exemple [E5] [Tab] [Tab] [G5]… [Tab] passe à la colonne suivante.",
     ok: (p) => (p.pistes[3] ? sons(p.pistes[3]).length >= 4 : false), nom: [3, "Lead"] },
   { son: "Un lead", texte: "Ajoute de l'écho : [Alt+P] puis « écho ». Écris [40] dans sa première case, sélectionne la ligne jusqu'au bout ([Ctrl+Maj+→]) et recopie vers la droite ([Ctrl+R]).",
     ok: (p) => {
