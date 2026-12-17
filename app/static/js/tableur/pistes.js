@@ -12,7 +12,7 @@ export function ajouterPiste(projet) {
   if (projet.pistes.filter((p) => !estGroupe(p)).length >= MAX_PISTES) return { message: `${MAX_PISTES} pistes au plus : supprime-en une d'abord.` };
   const piste = nouvellePiste(projet);
   projet.pistes.push(piste);
-  return { piste, message: `${piste.nom} créée. Tape une onde dans sa première ligne (s, t, c, d, b), ou une note en dessous.` };
+  return { piste, message: `${piste.nom} créée. Tape une onde dans sa ligne (s, t, c, d, b) ; Alt+P lui ajoute une note, un volume, un effet.` };
 }
 
 export function supprimerPiste(projet, piste) {

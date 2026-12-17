@@ -5,7 +5,7 @@
 import { exporter } from "./audio.js";
 import { boucleExemple } from "./exemple.js";
 import { app, changement, dire, lecteur, marquer, mode, muter, sauver, tuto } from "./main.js";
-import { MAX_COLONNES, PARAMS, changerLongueur, estGroupe, sons } from "./modele.js";
+import { MAX_COLONNES, PARAMS, changerLongueur, estGroupe, sons, texteValeur } from "./modele.js";
 import * as pistes from "./pistes.js";
 import { preparer, sampler } from "./samples.js";
 import { colonnes } from "./selection.js";
@@ -92,7 +92,7 @@ export function ouvrirMenuParam(ip) {
   for (const param of liste) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = `${PARAMS[param].nom} (neutre : ${PARAMS[param].defaut})`;
+    b.textContent = `${PARAMS[param].nom} (neutre : ${texteValeur(param, PARAMS[param].defaut)})`;
     b.addEventListener("click", () => {
       menu.hidePopover();
       muter(() => pistes.ajouter(app.projet, piste, param));

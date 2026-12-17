@@ -128,7 +128,7 @@ export function nouvellePiste(projet, nom) {
     muet: false,
     solo: false,
     ouverte: true,
-    params: ["onde", "note", "volume"], // de quoi jouer une mélodie ; la note et le volume se retirent
+    params: ["onde"], // le reste s'ajoute (Alt+P), note comprise
     lignes: {},
     verrous: [],
   };
@@ -145,7 +145,9 @@ function idLibre(projet) {
 /** @returns {Projet} */
 export function nouveauProjet() {
   const projet = { v: 4, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
-  projet.pistes.push(nouvellePiste(projet, "Kick"));
+  const kick = nouvellePiste(projet, "Kick");
+  for (const p of ["note", "volume"]) ajouterParam(projet, kick, p); // le tutoriel commence par une note
+  projet.pistes.push(kick);
   return projet;
 }
 

@@ -99,6 +99,7 @@ def test_courbe_bornee_au_son(page):
     res = js(
         page,
         """const p = m.nouveauProjet(); const k = p.pistes[0];
+        m.ajouterParam(p, k, "volume");
         k.lignes.onde.cases[0].p[0].v = "sin";
         k.lignes.volume.cases[0] = { l: 1, p: [{ v: 100, w: 0.5 }, { v: 0, w: 0.5 }] };
         const son = m.sons(k)[0];
@@ -288,6 +289,7 @@ def test_sample_se_joue_comme_un_enregistrement(page):
             const lecture = async (note, l) => {
               const q = structuredClone(p);
               const k = m.nouvellePiste(q, "Échantillon");
+              for (const x of ["note", "volume"]) m.ajouterParam(q, k, x);
               for (const [param, v] of [["note", note], ["onde", "S1"], ["volume", 100]]) {
                 k.lignes[param].cases.splice(0, l, { l, p: [{ v, w: 1 }] });
               }

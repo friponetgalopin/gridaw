@@ -17,6 +17,15 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-17 — Alt+N ne crée que l'onde (Claude, demandé par Eliott)
+
+- Fait : une nouvelle piste n'a que sa ligne onde ; note, volume et effets s'ajoutent avec Alt+P. Le Kick de la
+  feuille de départ garde une note et un volume (le tutoriel commence par elles). Sans ligne volume, un son joue à
+  40. Taper une onde dans une case vide ne crée plus de volume s'il n'y a pas de ligne volume.
+- Tutoriel : la snare reçoit son volume par Alt+P, la basse et le lead leur note par Alt+P puis Entrée.
+- Corrigé : le menu Alt+P affichait « note (neutre : 48) » au lieu de C3.
+- Question ouverte : refonte des raccourcis clavier, proposée à Eliott le 2026-12-17 (voir TODO).
+
 ## 2026-12-17 — L'onde seule découpe les sons (Claude, demandé par Eliott)
 
 - Fait : une case d'onde non vide est un son, sur toutes les pistes. La note est un paramètre comme les autres

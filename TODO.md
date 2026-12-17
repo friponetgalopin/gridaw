@@ -30,6 +30,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Groupes de groupes : circuit du groupe vers celui de son parent, Alt+G dans un groupe, validation des liens
 - [x] [L] Note facultative (C3 par défaut, l'onde découpe les sons sans elle) et samples d'une zone (origine : Eliott 2026-12-16)
 - [x] [M] L'onde seule découpe les sons, la note est un paramètre ; liens d'avant convertis (origine : Eliott 2026-12-17)
+- [x] [XS] Alt+N ne crée que la ligne onde (origine : Eliott 2026-12-17)
+- [ ] [L] Refonte des raccourcis : barre de menus au clavier (Alt seul), ajout d'une ligne en deux touches, onde
+  par Alt+↑/↓ (origine : Eliott 2026-12-17, proposition en attente)
 - [ ] [S] Bornes d'interpolation par ligne, sans passer par l'onde : à discuter (origine : Eliott 2026-12-17)
 - [x] [S] Bug : réverb et écho d'une piste ignoraient couper, isoler et son volume (envois branchés avant le bus)
 - [ ] [S] Revoir les raccourcis clavier : Excel groupe avec Alt+Maj+→ (pris ici pour déplier), Alt+G et Alt+Maj+G
