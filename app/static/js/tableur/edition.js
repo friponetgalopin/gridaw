@@ -15,24 +15,18 @@ import {
   fenteA,
   fentes,
   fusionner,
-  ligneTete,
   lireValeur,
   remplacer,
   reunir,
   sonA,
   splitter,
   texteValeur,
-  verrouA,
   vider,
 } from "./modele.js";
 import { centre, colonnes, fentesDans } from "./selection.js";
 
-const FIGE = "Cette zone est figée. Ctrl+Maj+F dessus pour la libérer.";
-
 /** Lignes sélectionnées. */
 export const lignesSel = (x) => x.rs.slice(x.sel.r0, x.sel.r1 + 1).filter((r) => r.param !== "resume");
-const fige = (r, t) => verrouA(r.piste, r.param, t) !== null;
-const figeEntre = (r, c0, c1) => r.piste.verrous.some((v) => v.params.includes(r.param) && v.debut < c1 && v.fin > c0);
 const genre = (param) => PARAMS[param].genre;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
@@ -47,7 +41,6 @@ function completer(piste, debut, fin, pas, ecrit) {
     const ligne = piste.lignes[param];
     if (!ligne || param === ecrit) continue;
     if (fentes(ligne).some((f) => f.v !== null && f.fin > debut && f.debut < fin)) continue;
-    if (piste.verrous.some((v) => v.params.includes(param) && v.debut < fin && v.fin > debut)) continue;
     const avant = fentes(ligne).filter((f) => f.v !== null && f.fin <= debut);
     const v = avant.length ? avant[avant.length - 1].v : PARAMS[param].defaut;
     remplacer(ligne, debut, [{ l: fin - debut, p: [{ v, w: 1 }] }], pas);
@@ -73,23 +66,16 @@ export function ecrire(x, texte, partout) {
     ? lignesSel(x).filter((l) => genre(l.param) === genre(r.param))
     : [r];
   let n = 0;
-  let figees = 0;
   for (const l of cibles) {
     const fs = partout ? fentesDans(l.ligne, x.sel) : [fenteA(l.ligne, x.curseur.t)];
     for (const f of fs.reverse()) {
-      if (fige(l, centre(f))) {
-        figees++;
-        continue;
-      }
       const nouveau = l.param === "onde" ? estVide(l.ligne.cases[f.ci]) : l.param === "note" && !sonA(l.piste, centre(f));
       poser(l.ligne, f, lu.v);
       if (nouveau) completer(l.piste, f.caseDebut, f.caseFin, x.projet.pas, l.param);
       n++;
     }
   }
-  if (!n) return FIGE;
-  const v = texteValeur(r.param, lu.v);
-  return `${v} écrit${n > 1 ? ` dans ${n} parties` : ""}${figees ? `, ${figees} figées laissées` : ""}.`;
+  return `${texteValeur(r.param, lu.v)} écrit${n > 1 ? ` dans ${n} parties` : ""}.`;
 }
 
 /** Suppr : vide les parties sélectionnées ; sur des colonnes entières, la case est coupée (une note raccourcit). */
@@ -98,35 +84,31 @@ export function viderSel(x) {
   const entieres = Math.abs(x.sel.lo - c0) < 1e-9 && Math.abs(x.sel.hi - c1) < 1e-9;
   let n = 0;
   for (const r of lignesSel(x)) {
-    if (entieres) {
-      if (figeEntre(r, c0, c1)) continue;
-      vider(r.ligne, c0, c1);
-      n++;
-    } else {
-      for (const f of fentesDans(r.ligne, x.sel)) {
-        if (!fige(r, centre(f))) poser(r.ligne, f, null);
-      }
-      n++;
-    }
+    if (entieres) vider(r.ligne, c0, c1);
+    else for (const f of fentesDans(r.ligne, x.sel)) poser(r.ligne, f, null);
+    n++;
   }
-  if (n) return "Vidé.";
-  return lignesSel(x).length ? FIGE : "Cette ligne montre ce que jouent les pistes du groupe : vide leurs cases.";
+  return n ? "Vidé." : "Cette ligne montre ce que jouent les pistes du groupe : vide leurs cases.";
 }
 
-/** Alt+↑/↓ : monte ou baisse les valeurs posées (demi-ton ou dizaine ; avec Maj, octave ou unité).
- *  Les parties vides restent vides. */
+/** Alt+↑/↓ : monte ou baisse les valeurs posées (demi-ton ou dizaine ; avec Maj, octave ou unité) ; sur l'onde,
+ *  passe à l'onde suivante (puis aux samples). Les parties vides restent vides, sauf une case d'onde seule sous le
+ *  curseur : elle reçoit l'onde du son d'avant, comme sur une boîte à rythmes. */
 export function incrementer(x, sens, maj) {
   let n = 0;
   let dernier = null;
+  const ondes = [...ONDES.map((o) => o.id), ...x.projet.samples.map((s) => s.nom)];
   for (const r of lignesSel(x)) {
     const def = PARAMS[r.param];
     for (const f of fentesDans(r.ligne, x.sel)) {
-      if (fige(r, centre(f))) continue;
       let v = f.v;
-      if (v === null) continue;
-      if (def.genre === "onde") {
-        const i = ONDES.findIndex((o) => o.id === v);
-        v = ONDES[(i + sens + ONDES.length) % ONDES.length].id;
+      if (v === null && r.param === "onde" && x.sel.seule) {
+        const avant = fentes(r.ligne).filter((g) => g.v !== null && g.fin <= f.debut);
+        v = avant.length ? avant[avant.length - 1].v : PARAMS.onde.defaut;
+        if (estVide(r.ligne.cases[f.ci])) completer(r.piste, f.caseDebut, f.caseFin, x.projet.pas, "onde");
+      } else if (v === null) continue;
+      else if (def.genre === "onde") {
+        v = ondes[(ondes.indexOf(v) + sens + ondes.length) % ondes.length];
       } else {
         v = borner(v + sens * (maj ? def.pasMaj : def.pas), def.min, def.max);
       }
@@ -138,46 +120,21 @@ export function incrementer(x, sens, maj) {
   return n ? (n === 1 ? `${dernier}.` : `${pluriel(n, "valeur")} modifiées.`) : "Rien à monter ou baisser ici.";
 }
 
-/** Onde choisie par sa touche (s, t, c, d, b) sur les parties sélectionnées de la ligne onde. */
-export function choisirOnde(x, id) {
-  let n = 0;
-  for (const r of lignesSel(x).filter((l) => l.param === "onde")) {
-    for (const f of fentesDans(r.ligne, x.sel)) {
-      if (!fige(r, centre(f))) {
-        const nouveau = estVide(r.ligne.cases[f.ci]);
-        poser(r.ligne, f, id);
-        if (nouveau) completer(r.piste, f.caseDebut, f.caseFin, x.projet.pas, "onde");
-        n++;
-      }
-    }
-  }
-  return n ? `Onde : ${texteValeur("onde", id)}.` : FIGE;
-}
-
-/** « / » : coupe chaque partie sélectionnée en deux. */
+/** Alt+S : coupe chaque partie sélectionnée en deux. */
 export function splitterSel(x) {
   let n = 0;
-  let figees = 0;
   for (const r of lignesSel(x)) {
-    const fs = fentesDans(r.ligne, x.sel).reverse();
-    for (const f of fs) {
-      if (fige(r, centre(f))) figees++;
-      else if (splitter(r.ligne, f.ci, f.pi)) n++;
-    }
+    for (const f of fentesDans(r.ligne, x.sel).reverse()) if (splitter(r.ligne, f.ci, f.pi)) n++;
   }
-  if (!n) return figees ? FIGE : `Impossible de couper plus fin : ${MAX_PARTIES} parties par case au plus.`;
+  if (!n) return `Impossible de couper plus fin : ${MAX_PARTIES} parties par case au plus.`;
   return `${pluriel(n, "partie")} coupée${n > 1 ? "s" : ""} en deux. Écris une autre valeur dans la nouvelle partie.`;
 }
 
-/** « * » : fusionne les cases sélectionnées ; sur une seule case, défait la fusion ou réunit ses parties. */
+/** Alt+F : fusionne les cases sélectionnées ; sur une seule case, défait la fusion ou réunit ses parties. */
 export function fusionnerSel(x) {
   const [c0, c1] = colonnes(x.sel);
   let message = "";
   for (const r of lignesSel(x)) {
-    if (figeEntre(r, c0, c1)) {
-      message = FIGE;
-      continue;
-    }
     const cases = new Set(fentes(r.ligne).filter((f) => f.fin > c0 && f.debut < c1).map((f) => f.ci));
     if (cases.size > 1) {
       fusionner(r.ligne, c0, c1);
@@ -192,19 +149,18 @@ export function fusionnerSel(x) {
         reunir(r.ligne, ci);
         message = "Parties réunies en une seule.";
       } else if (!message) {
-        message = "Sélectionne au moins deux cases à fusionner (Maj+→).";
+        message = "Sélectionne au moins deux cases à fusionner (Maj+→), puis Alt+F.";
       }
     }
   }
   return message;
 }
 
-/** Ctrl+R : recopie la première case de chaque ligne sur la droite de la sélection. */
+/** Alt+R : recopie la première case de chaque ligne sur la droite de la sélection. */
 export function recopierDroite(x) {
   const [c0, c1] = colonnes(x.sel);
   let n = 0;
   for (const r of lignesSel(x)) {
-    if (figeEntre(r, c0, c1)) continue;
     couper(r.ligne, c0);
     const source = fentes(r.ligne).find((f) => Math.abs(f.caseDebut - c0) < 1e-9);
     const modele = structuredClone(r.ligne.cases[source.ci]);
@@ -213,7 +169,7 @@ export function recopierDroite(x) {
       n++;
     }
   }
-  return n ? "Recopié vers la droite." : "Sélectionne aussi les cases à droite à remplir (Maj+→), puis Ctrl+R.";
+  return n ? "Recopié vers la droite." : "Sélectionne aussi les cases à droite à remplir (Maj+→), puis Alt+R.";
 }
 
 function decouper(k, l) {
@@ -222,14 +178,14 @@ function decouper(k, l) {
   return ligne.cases[0];
 }
 
-/** Ctrl+D : recopie la ligne du haut de la sélection dans les lignes en dessous du même genre. */
+/** Alt+D : recopie la ligne du haut de la sélection dans les lignes en dessous du même genre. */
 export function recopierBas(x) {
   const [c0, c1] = colonnes(x.sel);
   const [haut, ...autres] = lignesSel(x);
   const cases = extraire(haut.ligne, c0, c1);
   let n = 0;
   for (const r of autres) {
-    if (genre(r.param) !== genre(haut.param) || figeEntre(r, c0, c1)) continue;
+    if (genre(r.param) !== genre(haut.param)) continue;
     remplacer(r.ligne, c0, cases, x.projet.pas);
     n++;
   }
@@ -238,7 +194,7 @@ export function recopierBas(x) {
     : `Sélectionne des lignes du même genre (${PARAMS[haut.param].nom}) en dessous.`;
 }
 
-/** Ctrl+G : passe la courbe des lignes sélectionnées de glissée à escalier, et retour. */
+/** Alt+M : passe la courbe des lignes sélectionnées de glissée à escalier, et retour. */
 export function basculerMode(x) {
   const vues = new Set();
   let dernier = "";
@@ -251,28 +207,16 @@ export function basculerMode(x) {
   return dernier || "L'onde change toujours d'un coup.";
 }
 
-/** Ctrl+Maj+F : fige le rectangle sélectionné (hors ligne de tête), ou libère le bloc sous le curseur. */
-export function figer(x) {
-  const r = x.rs[x.curseur.r];
-  const v = verrouA(r.piste, r.param, x.curseur.t);
-  if (v) {
-    r.piste.verrous.splice(r.piste.verrous.indexOf(v), 1);
-    return "Bloc libéré : ses cases se modifient de nouveau.";
-  }
+/** Alt+←/→ : décale d'une colonne le contenu des colonnes sélectionnées ; il écrase la colonne où il arrive et
+ *  laisse vide celle qu'il quitte. Renvoie le message ; la sélection suit (clavier.js). */
+export function decaler(x, d) {
+  const [c0, c1] = colonnes(x.sel);
+  if (c0 + d < 0 || c1 + d > x.projet.pas) return d < 0 ? "Déjà contre la première colonne." : "Déjà contre la dernière colonne.";
   const lignes = lignesSel(x);
-  if (lignes.some((l) => l.piste !== r.piste)) return "Un bloc figé tient dans une seule piste.";
-  const tete = PARAMS[ligneTete(r.piste)].nom;
-  const params = lignes.map((l) => l.param).filter((p) => p !== ligneTete(r.piste));
-  if (!params.length) return `Sélectionne les lignes à figer (volume, filtre…) : la ligne ${tete} reste toujours libre.`;
-  const [debut, fin] = colonnes(x.sel);
-  if (r.piste.verrous.some((b) => b.debut < fin && b.fin > debut && b.params.some((p) => params.includes(p)))) {
-    return "Ce rectangle chevauche un bloc déjà figé.";
+  for (const r of lignes) {
+    const bloc = extraire(r.ligne, c0, c1);
+    vider(r.ligne, c0, c1);
+    remplacer(r.ligne, c0 + d, bloc, x.projet.pas);
   }
-  for (const p of params) {
-    couper(r.piste.lignes[p], debut);
-    couper(r.piste.lignes[p], fin);
-  }
-  r.piste.verrous.push({ params, debut, fin });
-  const noms = params.map((p) => PARAMS[p].nom).join(", ");
-  return `Figé : ${noms}, ${fin - debut > 1 ? `colonnes ${debut + 1} à ${fin}` : `colonne ${debut + 1}`}. La ligne ${tete} reste libre.`;
+  return lignes.length ? `Décalé d'une colonne vers la ${d < 0 ? "gauche" : "droite"}.` : "Cette ligne montre ce que jouent les pistes du groupe : décale leurs cases.";
 }

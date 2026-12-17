@@ -5,7 +5,7 @@
 
 import { evaluateur, points } from "./courbes.js";
 import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sons, texteValeur } from "./modele.js";
-import { arbre, audible, descendants, groupeDe } from "./groupes.js";
+import { arbre, descendants, groupeDe } from "./groupes.js";
 import { forme } from "./samples.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -38,7 +38,6 @@ function icone(d) {
   return svg;
 }
 const CHEVRON = "M2 4l4 4 4-4";
-const CADENAS = "M3 5V3.5a3 3 0 0 1 6 0V5h1v6H2V5zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z";
 
 /** @returns {HTMLElement} */
 function el(tag, cls = "", attrs = {}, texte = "") {
@@ -83,7 +82,7 @@ export function dessinerFeuille(feuille, projet) {
   }
   for (const { piste, ip, lignes } of blocs) {
     const groupe = groupeDe(projet, piste);
-    const section = el("section", `piste${estGroupe(piste) ? " groupe" : ""}${audible(projet, piste) ? "" : " eteinte"}`, {
+    const section = el("section", `piste${estGroupe(piste) ? " groupe" : ""}`, {
       role: "rowgroup",
       "aria-label": groupe ? `${piste.nom}, dans ${groupe.nom}` : piste.nom,
       "data-ip": ip,
@@ -99,7 +98,6 @@ export function dessinerFeuille(feuille, projet) {
       ligne.append(tete(piste, ip, x.param, x.branche), cases(projet, piste, x.param, cs, r, (parRang[r] = [])));
       section.append(ligne);
     }
-    for (const v of piste.verrous) section.append(...blocsFiges(v, visibles));
     feuille.append(section);
     calques.push({ canvas, piste, visibles });
   }
@@ -141,10 +139,6 @@ function tete(piste, ip, param, branche) {
     t.append(
       depli,
       el("span", "tete-nom", {}, estGroupe(piste) ? `${piste.nom}/` : piste.nom), // « / » : un dossier, comme tree -F
-      el("button", "mini", { type: "button", "data-action": "muet", "data-ip": ip, "aria-pressed": piste.muet,
-        "aria-label": `Couper ${piste.nom}`, title: "Couper (Alt+M)" }, "M"),
-      el("button", "mini", { type: "button", "data-action": "solo", "data-ip": ip, "aria-pressed": piste.solo,
-        "aria-label": `Isoler ${piste.nom}`, title: "Isoler (Alt+S)" }, "S"),
       volume,
     );
     return t;
@@ -153,7 +147,7 @@ function tete(piste, ip, param, branche) {
   t.append(el("span", "tete-nom", {}, def.nom));
   if (def.genre !== "onde") {
     const glisse = piste.lignes[param].mode === "glisse";
-    t.append(el("span", "mode-courbe", { title: "Ctrl+G pour changer" }, glisse ? "glissé" : "escalier"));
+    t.append(el("span", "mode-courbe", { title: "Alt+M pour changer" }, glisse ? "glissé" : "escalier"));
   }
   if (!def.obligatoire) {
     t.append(el("button", "mini", { type: "button", "data-action": "retirer", "data-ip": ip, "data-param": param,
@@ -220,27 +214,6 @@ function cases(projet, piste, param, ligne, r, elements) {
   return zone;
 }
 
-/** Un bloc figé couvre des lignes qui peuvent ne pas se suivre : un cadre par groupe de lignes voisines. */
-function blocsFiges(v, visibles) {
-  const out = [];
-  let debut = -1;
-  for (let i = 0; i <= visibles.length; i++) {
-    const dedans = i < visibles.length && v.params.includes(visibles[i]);
-    if (dedans && debut < 0) debut = i;
-    if (!dedans && debut >= 0) {
-      const b = el("div", "fige", { "aria-hidden": "true" });
-      b.style.setProperty("--x", String(v.debut));
-      b.style.setProperty("--l", String(v.fin - v.debut));
-      b.style.setProperty("--y", String(debut));
-      b.style.setProperty("--h", String(i - debut));
-      b.append(icone(CADENAS));
-      out.push(b);
-      debut = -1;
-    }
-  }
-  return out;
-}
-
 // ——— calque : teinte et courbes ———
 
 const assombrir = (hex, k) => {
@@ -248,10 +221,8 @@ const assombrir = (hex, k) => {
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((x) => Math.round(x * k));
   return `rgb(${c.join(" ")})`;
 };
-export const couleurPiste = (projet, piste) =>
-  getComputedStyle(document.documentElement)
-    .getPropertyValue(audible(projet, piste) ? `--piste-${piste.couleur}` : "--piste-eteinte")
-    .trim();
+export const couleurPiste = (piste) =>
+  getComputedStyle(document.documentElement).getPropertyValue(`--piste-${piste.couleur}`).trim();
 
 /** Bornes d'affichage d'une ligne : la plage du paramètre, ou les notes de la piste pour la ligne note. */
 export function plage(piste, param) {
@@ -271,7 +242,7 @@ function teinter(ctx, projet, piste, param, i, g) {
     const couleur = ctx.fillStyle;
     ctx.globalAlpha = 0.7;
     ms.forEach((m, k) => {
-      ctx.fillStyle = couleurPiste(projet, m);
+      ctx.fillStyle = couleurPiste(m);
       for (const s of sons(m)) ctx.fillRect(s.debut * g.col + 1, i * g.rang + 2 + k * h, (s.fin - s.debut) * g.col - 2, h - 1);
     });
     ctx.fillStyle = couleur;
@@ -307,7 +278,7 @@ function dessinerCalque(canvas, projet, piste, visibles, g) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.scale(dpr, dpr);
-  const couleur = couleurPiste(projet, piste);
+  const couleur = couleurPiste(piste);
   const trait = assombrir(couleur, 0.62);
   ctx.fillStyle = couleur;
   visibles.forEach((param, i) => teinter(ctx, projet, piste, param, i, g));
@@ -351,7 +322,7 @@ export function dessinerApercu(canvas, projet, piste, param, son) {
   ctx.scale(dpr, dpr);
   const [min, max] = plage(piste, param);
   const f = evaluateur(piste, param, son);
-  const couleur = couleurPiste(projet, piste);
+  const couleur = couleurPiste(piste);
   ctx.fillStyle = couleur;
   ctx.globalAlpha = 0.25;
   ctx.beginPath();

@@ -139,25 +139,15 @@ export function valider(brut, noms = null, version = brut?.v ?? 1) {
     const lignes = {};
     for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas, permisSamples);
     if (version < 4 && lignes.note) ondeDepuisNote(lignes);
-    // l'onde, qui découpe les sons, n'est jamais figée (un bloc figé d'avant la v4 qui n'avait qu'elle disparaît)
-    const verrous = (Array.isArray(p.verrous) ? p.verrous : []).flatMap((v) => {
-      const debut = entier(v?.debut, 0, pas - 1);
-      const fin = entier(v.fin, debut + 1, pas);
-      const vp = (Array.isArray(v.params) ? v.params : []).filter((x) => x !== "onde" && params.includes(x));
-      return vp.length ? [{ params: vp, debut, fin }] : [];
-    });
     const piste = {
       id: `p${i + 1}`,
       nom: typeof p.nom === "string" && p.nom.trim() ? p.nom.trim().slice(0, 24) : `Piste ${i + 1}`,
       couleur: entier(p.couleur, 0, PALETTE - 1),
       volume: entier(p.volume, 0, 100),
-      muet: p.muet === true,
-      solo: p.solo === true,
       ouverte: p.ouverte !== false,
       params,
       lignes,
-      verrous,
-    };
+    }; // les blocs figés, « couper » et « isoler » des liens d'avant sont ignorés
     return groupe ? { ...piste, membres: p.membres } : piste;
   });
   const n = pistes.filter((p) => !("membres" in p)).length;

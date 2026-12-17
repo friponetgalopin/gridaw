@@ -1,6 +1,6 @@
 # Gridaw
 
-Un tableur qui fait de la musique : une piste par son, une ligne par paramètre, les raccourcis d'Excel.
+Un tableur qui fait de la musique : une piste par son, une ligne par paramètre, tout au clavier.
 
 `https://gridaw.ebgn.fr` · FastAPI sert une page ; tout le reste est du JS natif (modules ES, Web Audio) dans
 `app/static/js/tableur/`, sans build. Le projet vit dans l'adresse (`#…`) et le localStorage : pas de base.
@@ -47,7 +47,7 @@ Le code de la feuille, `app/static/js/tableur/` :
 | `courbes.js` | les courbes entre les valeurs posées, bornées à chaque son |
 | `audio.js` | synthèse Web Audio, lecture en boucle, export WAV |
 | `samples.js` | sampler une zone : la figer, recalculer son audio au chargement, dessiner sa forme |
-| `groupes.js` | l'arbre des groupes : parent, ancêtres, descendants, audible, lignes affichées |
+| `groupes.js` | l'arbre des groupes : parent, ancêtres, descendants, lignes affichées |
 | `bus.js` | circuit d'un groupe : ses effets appliqués au mélange de ses pistes |
 | `selection.js` `edition.js` `presse.js` `pistes.js` | curseur, actions sur les cases, copier-coller, pistes |
 | `rendu.js` `panneau.js` | dessin de la feuille (DOM + canvas) et du panneau |

@@ -7,7 +7,7 @@
 import { CONV, arreterGroupes, automatiser, chaine, courbeDistorsion } from "./bus.js";
 import { evaluateur, segmentsOnde } from "./courbes.js";
 import { estGroupe, frequence, sons } from "./modele.js";
-import { audible, groupeDe } from "./groupes.js";
+import { groupeDe } from "./groupes.js";
 
 /** Branche un nœud sur le circuit du groupe de la piste, ou sur le master ; rebranche s'il a changé. */
 function brancher(g, projet, piste, noeud) {
@@ -77,40 +77,40 @@ export function construireGraphe(ctx, projet) {
   return { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), voix: new Set() };
 }
 
-const gainPiste = (piste, projet) => (audible(projet, piste) ? (piste.volume / 100) ** 2 : 0);
+const gainPiste = (piste) => (piste.volume / 100) ** 2;
 
 /** Le bus d'une piste, branché sur le circuit de son groupe ou sur le master (rebranché s'il change). */
 function bus(g, piste, projet) {
   let b = g.bus.get(piste.id);
   if (!b) {
     b = g.ctx.createGain();
-    b.gain.value = gainPiste(piste, projet);
+    b.gain.value = gainPiste(piste);
     g.bus.set(piste.id, b);
   }
   brancher(g, projet, piste, b);
   return b;
 }
 
-/** Les envois d'une piste vers la réverb et l'écho, au niveau de son bus : coupée, elle n'a plus d'écho non plus. */
+/** Les envois d'une piste vers la réverb et l'écho, au niveau de son bus : son volume les règle aussi. */
 function envoisPiste(g, piste, projet) {
   let e = g.envois.get(piste.id);
   if (!e) {
     e = { reverb: g.ctx.createGain(), echo: g.ctx.createGain() };
     e.reverb.connect(g.reverb);
     e.echo.connect(g.echo);
-    for (const n of [e.reverb, e.echo]) n.gain.value = gainPiste(piste, projet);
+    for (const n of [e.reverb, e.echo]) n.gain.value = gainPiste(piste);
     g.envois.set(piste.id, e);
   }
   return e;
 }
 
-/** Volume, couper, isoler, groupes : appliqué tout de suite, sans toucher aux cases. */
+/** Volumes et groupes : appliqué tout de suite, sans toucher aux cases. */
 export function reglerPistes(g, projet) {
   for (const piste of projet.pistes) {
     if (estGroupe(piste)) brancher(g, projet, piste, chaine(g, piste).sortie);
     const noeud = estGroupe(piste) ? chaine(g, piste).entree : bus(g, piste, projet);
-    noeud.gain.setTargetAtTime(gainPiste(piste, projet), 0, 0.02);
-    for (const n of Object.values(g.envois.get(piste.id) ?? {})) n.gain.setTargetAtTime(gainPiste(piste, projet), 0, 0.02);
+    noeud.gain.setTargetAtTime(gainPiste(piste), 0, 0.02);
+    for (const n of Object.values(g.envois.get(piste.id) ?? {})) n.gain.setTargetAtTime(gainPiste(piste), 0, 0.02);
   }
   g.echo.delayTime.setTargetAtTime(dureePas(projet) * 3, 0, 0.05);
 }
@@ -315,7 +315,7 @@ export class Lecteur {
     return r ? r.c + Math.min(1, (now - r.t) / r.pas) : null;
   }
 
-  /** Écoute un son seul, même si la piste est coupée. */
+  /** Écoute un son seul. */
   ecouter(piste, son) {
     const g = this.assurer();
     const projet = this.lireProjet();

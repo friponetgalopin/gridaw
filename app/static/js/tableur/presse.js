@@ -39,12 +39,8 @@ export function copier(x) {
   return { texte, bloc: { largeur: c1 - c0, lignes } };
 }
 
-const figeEntre = (piste, param, c0, c1) =>
-  piste.verrous.some((v) => v.params.includes(param) && v.debut < c1 && v.fin > c0);
-
-/** Colle le bloc au curseur. Une sélection plus large, multiple du bloc, est remplie en répétant le bloc.
- *  unParam (Ctrl+Maj+V) : seulement la ligne du bloc qui correspond à la ligne du curseur. */
-export function coller(x, presse, unParam) {
+/** Colle le bloc au curseur. Une sélection plus large, multiple du bloc, est remplie en répétant le bloc. */
+export function coller(x, presse) {
   const { bloc } = presse;
   const cible = x.rs[x.curseur.r];
   const [s0, s1] = colonnes(x.sel);
@@ -52,28 +48,19 @@ export function coller(x, presse, unParam) {
   const large = x.sel.seule ? bloc.largeur : s1 - s0;
   const fois = large > bloc.largeur && large % bloc.largeur === 0 ? large / bloc.largeur : 1;
   let n = 0;
-  let figees = 0;
   const placer = (piste, param, cases) => {
     for (let k = 0; k < fois; k++) {
       const debut = c + k * bloc.largeur;
       if (debut >= x.projet.pas) break;
-      if (figeEntre(piste, param, debut, debut + bloc.largeur)) figees++;
-      else {
-        remplacer(piste.lignes[param], debut, cases, x.projet.pas);
-        if (param === "note") sonsPourNotes(piste, cases, debut, x.projet.pas);
-      }
+      remplacer(piste.lignes[param], debut, cases, x.projet.pas);
+      if (param === "note") sonsPourNotes(piste, cases, debut, x.projet.pas);
     }
     n++;
   };
 
-  let lignes = bloc.lignes;
-  if (unParam) {
-    const l = lignes.find((y) => y.param === cible.param) ?? lignes.find((y) => genre(y.param) === genre(cible.param));
-    if (!l) return `Rien de copié pour la ligne ${PARAMS[cible.param].nom}.`;
-    lignes = [l];
-  }
+  const { lignes } = bloc;
   if (lignes.length === 1) {
-    const cibles = unParam || x.sel.seule ? [cible] : lignesSel(x);
+    const cibles = x.sel.seule ? [cible] : lignesSel(x);
     for (const r of cibles) if (genre(r.param) === genre(lignes[0].param)) placer(r.piste, r.param, lignes[0].cases);
     if (!n) return `Une ligne ${PARAMS[lignes[0].param].nom} ne se colle pas sur une ligne ${PARAMS[cible.param].nom}.`;
   } else {
@@ -89,7 +76,7 @@ export function coller(x, presse, unParam) {
     });
   }
   const taille = `${pluriel(lignes.length, "ligne")} × ${pluriel(bloc.largeur * fois, "colonne")}`;
-  return `Collé : ${taille}${figees ? `, ${figees} zone${figees > 1 ? "s" : ""} figée${figees > 1 ? "s" : ""} laissée${figees > 1 ? "s" : ""}` : ""}.`;
+  return `Collé : ${taille}.`;
 }
 
 /** Colle un texte tabulé (venu d'un tableur) à partir du curseur, une colonne par cellule. */
@@ -102,7 +89,6 @@ export function collerTexte(x, texte) {
     const r = x.rs[x.curseur.r + i];
     if (!r) return;
     const cellules = t.split("\t").slice(0, x.projet.pas - c);
-    if (figeEntre(r.piste, r.param, c, c + cellules.length)) return;
     const cases = cellules.map((cellule) => {
       const p = cellule.split("|").map((morceau) => {
         if (!morceau.trim()) return { v: null, w: 1 };
@@ -116,6 +102,6 @@ export function collerTexte(x, texte) {
     if (r.param === "note") sonsPourNotes(r.piste, cases, c, x.projet.pas);
     n++;
   });
-  if (!n) return "Rien collé : la zone est figée ou hors de la feuille.";
+  if (!n) return "Rien collé : le curseur est hors de la feuille.";
   return `Collé depuis le presse-papiers : ${pluriel(n, "ligne")}${illisibles ? `, ${pluriel(illisibles, "valeur")} illisible${illisibles > 1 ? "s" : ""} laissée${illisibles > 1 ? "s" : ""} vide${illisibles > 1 ? "s" : ""}` : ""}.`;
 }

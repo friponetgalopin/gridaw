@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Gridaw — un tableur qui fait de la musique{% endblock %}
-{% block description %}Des boucles de musique écrites comme un tableur : une piste par son, une ligne par paramètre, les raccourcis d'Excel.{% endblock %}
+{% block description %}Des boucles de musique écrites comme un tableur : une piste par son, une ligne par paramètre, tout au clavier.{% endblock %}
 {% block head %}
 <link rel="preload" href="{{ static('fonts/plex-mono-400.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ static('css/tableur.css') }}">
@@ -28,7 +28,7 @@
       <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>
       <button class="outil" id="exemple" type="button">Boucle d'exemple</button>
       <button class="outil" id="lien" type="button">Copier le lien</button>
-      <button class="outil" id="sampler" type="button" title="Sampler la sélection (Ctrl+Maj+S)">Sampler</button>
+      <button class="outil" id="sampler" type="button" title="Sampler la sélection (Alt+A)">Sampler</button>
       <button class="outil" id="exporter" type="button">Exporter en WAV</button>
       <button class="outil outil-rond" id="aide" type="button" aria-label="Raccourcis clavier">?</button>
     </div>
@@ -66,66 +66,54 @@
   </div>
   <div class="raccourcis">
     <section>
-      <h3>Se déplacer</h3>
+      <h3>Se déplacer, sélectionner</h3>
       <dl>
         {{ touches("Flèches", "case voisine, partie par partie") }}
-        {{ touches("Ctrl+flèche", "au bout du bloc rempli") }}
         {{ touches("Maj+flèche", "étendre la sélection") }}
-        {{ touches("Ctrl+Maj+flèche", "étendre jusqu'au bout") }}
-        {{ touches("Origine, Ctrl+Origine, Ctrl+Fin", "début de ligne, début, fin de la feuille") }}
+        {{ touches("Ctrl+flèche", "au bout du bloc rempli (Maj : en sélectionnant)") }}
+        {{ touches("Origine, Fin", "début, fin de la ligne (Ctrl : de la feuille)") }}
+        {{ touches("Alt+Pg.Préc, Alt+Pg.Suiv", "piste précédente, suivante") }}
         {{ touches("Ctrl+A", "tout sélectionner") }}
         {{ touches("Ctrl+Espace", "le son entier : toutes les lignes de la piste") }}
       </dl>
+      <h3>Écrire</h3>
+      <dl>
+        {{ touches("Taper", "écrire : A2, C#4, 80, sinus, S1") }}
+        {{ touches("F2", "modifier la case") }}
+        {{ touches("Entrée, Tab", "valider et descendre, aller à droite") }}
+        {{ touches("Ctrl+Entrée", "écrire dans toute la sélection") }}
+        {{ touches("Suppr", "vider") }}
+        {{ touches("Alt+↑, Alt+↓", "monter, baisser : onde suivante, demi-ton, ou 10 (Maj : octave, ou 1)") }}
+        {{ touches("Alt+←, Alt+→", "décaler la sélection d'une colonne") }}
+        {{ touches("Ctrl+C, Ctrl+X, Ctrl+V", "copier, couper, coller") }}
+        {{ touches("Ctrl+Z, Ctrl+Y", "annuler, rétablir") }}
+        {{ touches("Espace", "lancer ou arrêter la boucle") }}
+      </dl>
     </section>
     <section>
-      <h3>Écouter</h3>
+      <h3>Cases</h3>
       <dl>
-        {{ touches("Espace", "lancer ou arrêter la boucle") }}
-        {{ touches("Maj+Espace", "écouter le son sous le curseur") }}
+        {{ touches("Alt+S", "splitter") }}
+        {{ touches("Alt+F", "fusionner, ou défaire la fusion") }}
+        {{ touches("Alt+D, Alt+R", "recopier vers le bas, vers la droite") }}
+        {{ touches("Alt+M", "courbe glissée ou escalier") }}
+        {{ touches("Alt+E", "écouter le son sous le curseur") }}
+        {{ touches("Alt+A", "sampler la sélection : elle devient une onde, S1, S2…") }}
       </dl>
       <h3>Pistes</h3>
       <dl>
         {{ touches("Alt+N", "nouvelle piste") }}
-        {{ touches("Alt+G", "grouper ce qui est sélectionné, pistes et groupes") }}
-        {{ touches("Alt+Maj+G", "défaire le groupe sous le curseur") }}
-        {{ touches("Alt+Pg.Préc, Alt+Pg.Suiv", "piste précédente, suivante") }}
+        {{ touches("Alt+P", "ajouter une ligne : note, volume, effet") }}
+        {{ touches("Alt+X", "supprimer la ligne ; sur l'onde, la piste ; sur un groupe, le défaire") }}
+        {{ touches("Alt+G", "grouper ce qui est sélectionné") }}
+        {{ touches("Alt+O", "déplier ou replier") }}
         {{ touches("Alt+C", "couleur suivante") }}
-        {{ touches("Alt+M, Alt+S", "couper, isoler") }}
-        {{ touches("Alt+Maj+→, Alt+Maj+←", "déplier, replier") }}
-        {{ touches("Alt+Suppr", "supprimer la ligne ou la piste") }}
-      </dl>
-    </section>
-    <section>
-      <h3>Écrire</h3>
-      <dl>
-        {{ touches("Taper", "écrire : A2, C#4, sol3, 80") }}
-        {{ touches("F2", "modifier la case") }}
-        {{ touches("Entrée, Tab", "valider et descendre, aller à droite (puis au début)") }}
-        {{ touches("Ctrl+Entrée", "écrire dans toute la sélection") }}
-        {{ touches("Suppr", "vider") }}
-        {{ touches("Ctrl+C, Ctrl+X, Ctrl+V", "copier, couper, coller") }}
-        {{ touches("Ctrl+Maj+V", "coller seulement le paramètre de la ligne") }}
-        {{ touches("Ctrl+D, Ctrl+R", "recopier vers le bas, vers la droite") }}
-        {{ touches("Ctrl+Z, Ctrl+Y", "annuler, rétablir") }}
-      </dl>
-    </section>
-    <section>
-      <h3>Façonner le son</h3>
-      <dl>
-        {{ touches("/", "splitter la case") }}
-        {{ touches("*", "fusionner, ou défaire la fusion") }}
-        {{ touches("Alt+↑, Alt+↓", "monter, baisser : demi-ton, ou 10 (Maj : octave, ou 1)") }}
-        {{ touches("Ctrl+G", "courbe glissée ou escalier") }}
-        {{ touches("s t c d b", "onde : sinus, triangle, carré, dent de scie, bruit ; S1, S2… pour un sample") }}
-        {{ touches("Ctrl+Maj+F", "figer ou libérer un bloc") }}
       </dl>
       <h3>Projet</h3>
       <dl>
-        {{ touches("Alt+P", "ajouter un paramètre") }}
-        {{ touches("Ctrl+S", "copier le lien de partage") }}
-        {{ touches("Ctrl+Maj+E", "exporter en WAV") }}
-        {{ touches("Ctrl+Maj+S", "sampler la sélection : elle devient une onde, S1, S2…") }}
-        {{ touches("?", "cette liste") }}
+        {{ touches("Alt+L", "copier le lien de partage") }}
+        {{ touches("Alt+W", "exporter en WAV") }}
+        {{ touches("Alt+H", "cette liste") }}
       </dl>
     </section>
   </div>

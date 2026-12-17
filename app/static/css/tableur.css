@@ -33,13 +33,14 @@
     &[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper);
       & kbd { color: inherit; } }
   }
+  #lecture-texte { min-width: 3.6em; } /* « Lire » prend la place d'« Arrêter » : la barre ne bouge pas */
   .lecture-icone { width: 14px; height: 14px; fill: currentColor; }
   .lecture .si-lecture, .lecture[aria-pressed="true"] .si-arret { display: none; }
   .lecture[aria-pressed="true"] .si-lecture { display: inline; }
   .reglage {
     display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--step--1); color: var(--color-mute);
     & input, & select {
-      width: 4.5rem; min-height: 36px; padding-inline: var(--space-2); font: var(--step-0) var(--font-mono);
+      width: 4rem; min-height: 36px; padding-inline: var(--space-2); font: var(--step-0) var(--font-mono);
       border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-ink);
     }
     & select#temps { width: auto; font-family: var(--font-sans); }
@@ -98,20 +99,18 @@
     border: 1px solid transparent; background: none; color: var(--color-mute); cursor: pointer;
     font: 600 var(--step--2) / 1 var(--font-sans);
     &:hover { border-color: var(--color-line); color: var(--color-ink); }
-    &[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
     & svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
   }
   .depli svg { transition: rotate 0.15s var(--ease); }
   .depli[aria-expanded="false"] svg { rotate: -90deg; }
   .mode-courbe { font: var(--step--2) var(--font-mono); color: var(--color-mute); place-items: center; }
-  /* sur téléphone, la colonne des noms est étroite : couper, isoler et volume restent dans le panneau */
-  .volume-piste, .tete-note .mini:not(.depli), .mode-courbe { display: none; }
+  /* sur téléphone, la colonne des noms est étroite : le volume reste dans le panneau */
+  .volume-piste, .mode-courbe { display: none; }
   .volume-piste { width: 44px; accent-color: var(--teinte); }
   @media (min-width: 48rem) {
     .volume-piste { display: block; }
-    .tete-note .mini:not(.depli), .mode-courbe { display: grid; }
+    .mode-courbe { display: grid; }
   }
-  .eteinte .tete-note { box-shadow: inset 4px 0 0 var(--piste-eteinte); }
   /* la hiérarchie dans la colonne des noms, en branches de `tree` */
   .arbre { flex: none; align-self: stretch; display: flex; margin-block: -1px; }
   .arbre > span { position: relative; width: 14px; }
@@ -122,7 +121,6 @@
   .a-branche::after, .a-fin::after {
     content: ""; position: absolute; left: 5px; right: 1px; top: 50%; border-top: 1px solid var(--color-mute);
   }
-  .eteinte .tete-nom { text-decoration: line-through; color: var(--color-mute); }
 
   .case {
     position: relative; z-index: 1; display: flex; min-width: 0;
@@ -144,16 +142,6 @@
   .feuille:not(:focus-within) .partie.curseur { outline-color: var(--color-mute); }
   .case.fine .partie { font-size: var(--step--2); padding-inline: 2px; }
   .icone-onde { width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
-
-
-  .fige {
-    position: absolute; z-index: 2; pointer-events: none;
-    left: calc(var(--tete) + var(--x) * var(--col)); width: calc(var(--l) * var(--col));
-    top: calc(var(--y) * var(--rang)); height: calc(var(--h) * var(--rang));
-    border: 2px solid var(--color-ink);
-    background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(22 32 27 / 0.07) 6px 7px);
-    & svg { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; fill: var(--color-ink); }
-  }
 
   .tete-lecture {
     position: absolute; z-index: 5; top: 0; bottom: 0; width: 2px; pointer-events: none;
@@ -205,7 +193,6 @@
   .bouton {
     min-height: 36px; padding-inline: var(--space-3); border: 1px solid var(--color-ink); background: var(--color-paper);
     cursor: pointer; font-size: var(--step--1);
-    &[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
     &.danger { border-color: var(--color-danger); color: var(--color-danger); }
   }
 

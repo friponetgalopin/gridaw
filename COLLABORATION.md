@@ -17,6 +17,25 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-17 — Raccourcis : une opération = Alt+lettre ; figer, couper, isoler retirés (Claude, demandé par Eliott)
+
+- Fait : plus de blocs figés, plus de boutons M/S ni d'Alt+M/Alt+S « couper, isoler ». Toutes les opérations
+  sont Alt+lettre : N piste, P ajouter une ligne, X supprimer (ligne, piste, ou défaire un groupe sur sa tête),
+  G grouper, O déplier/replier, C couleur, S splitter, F fusionner, D/R recopier en bas/à droite, M glissé ou
+  escalier, E écouter, A sampler, L lien, W WAV, H aide. Alt+↑/↓ change la valeur (et passe d'une onde à l'autre,
+  ou pose un son dans une case d'onde vide), Alt+←/→ décale le contenu des colonnes sélectionnées d'une colonne
+  (la sélection suit, touche maintenue = une étape d'annulation). Sans Alt : déplacer, sélectionner, écrire.
+- Retiré : `/`, `*`, `?`, Maj+Espace, les lettres s t c d b sur l'onde (taper ouvre la saisie, « b » + Entrée
+  donne encore du bruit), Ctrl+D/R/G/S/Maj+S/Maj+E/Maj+F/Maj+V, Alt+Maj+G, Alt+Maj+→/←, Alt+Suppr.
+- Gardés hors règle : Espace (lecture), Ctrl+Z/Y/C/X/V/A, Ctrl+flèches, Ctrl+Espace, Ctrl+Entrée.
+- Données : les champs `muet`, `solo`, `verrous` disparaissent des pistes ; dans un lien ou un localStorage
+  d'avant ils sont ignorés à la lecture (partage.valider), sans changer de version (v4).
+- Décision : lettres choisies par mot (S splitter, F fusionner, D en bas comme Ctrl+D). Alt+←/→ remplace le
+  retour arrière du navigateur sur la feuille, retenu par preventDefault.
+- Corrigé au passage : la barre du haut passait sur deux lignes pendant la lecture à 1280 px (« Arrêter » plus
+  large que « Lire ») ; le bouton garde la même largeur.
+- À suivre : Alt seul comme barre de menus, vérification Mac/Windows → TODO.md
+
 ## 2026-12-17 — Alt+N ne crée que l'onde (Claude, demandé par Eliott)
 
 - Fait : une nouvelle piste n'a que sa ligne onde ; note, volume et effets s'ajoutent avec Alt+P. Le Kick de la

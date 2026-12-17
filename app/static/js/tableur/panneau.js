@@ -40,7 +40,7 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
     zoneSon.append(el("p", "vide-son", {}, "Aucun effet pour l'instant. Alt+P en ajoute un : il s'applique à tout ce que jouent ses pistes."));
   } else if (!son) {
     zoneSon.append(
-      el("p", "vide-son", {}, `Pas de son à cet endroit. Tape une onde dans la ligne onde de ${piste.nom}, ou une note : le son se crée.`),
+      el("p", "vide-son", {}, `Pas de son à cet endroit. Alt+↑ sur la ligne onde de ${piste.nom}, ou une note écrite : le son se crée.`),
     );
   } else {
     const ms = Math.round((son.fin - son.debut) * dureePas(projet) * 1000);
@@ -96,13 +96,11 @@ function reglages(projet, piste) {
 
   const boutons = el("div", "boutons");
   boutons.append(
-    el("button", "bouton", { type: "button", "data-action": "muet", "data-ip": ip, "aria-pressed": piste.muet }, "Couper"),
-    el("button", "bouton", { type: "button", "data-action": "solo", "data-ip": ip, "aria-pressed": piste.solo }, "Isoler"),
     el("button", "bouton", { type: "button", "data-action": "ajout-param", "data-ip": ip },
-      estGroupe(piste) ? "Ajouter un effet" : "Ajouter un paramètre"),
+      estGroupe(piste) ? "Ajouter un effet (Alt+P)" : "Ajouter un paramètre (Alt+P)"),
     estGroupe(piste)
-      ? el("button", "bouton", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Défaire le groupe")
-      : el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste"),
+      ? el("button", "bouton", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Défaire le groupe (Alt+X)")
+      : el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste (Alt+X)"),
   );
   zone.append(nom, nuancier, volume, boutons);
   return zone;

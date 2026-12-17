@@ -12,7 +12,7 @@ export function ajouterPiste(projet) {
   if (projet.pistes.filter((p) => !estGroupe(p)).length >= MAX_PISTES) return { message: `${MAX_PISTES} pistes au plus : supprime-en une d'abord.` };
   const piste = nouvellePiste(projet);
   projet.pistes.push(piste);
-  return { piste, message: `${piste.nom} créée. Tape une onde dans sa ligne (s, t, c, d, b) ; Alt+P lui ajoute une note, un volume, un effet.` };
+  return { piste, message: `${piste.nom} créée. Alt+↑ lui donne une onde ; Alt+P lui ajoute une note, un volume, un effet.` };
 }
 
 export function supprimerPiste(projet, piste) {
@@ -48,7 +48,7 @@ export function grouper(projet, lignes) {
   return `${groupe.nom} créé avec ${noms}${dans}. Alt+P lui ajoute un effet, appliqué à tout ce qu'il contient.`;
 }
 
-/** Alt+Maj+G : retire le groupe ; ce qu'il contient reste, à sa place. */
+/** Alt+X sur la tête du groupe : le retire ; ce qu'il contient reste, à sa place. */
 export function degrouper(projet, groupe) {
   for (const g of ancetres(projet, groupe)) g.membres--;
   projet.pistes.splice(projet.pistes.indexOf(groupe), 1);
@@ -59,8 +59,6 @@ export function supprimerParam(piste, param) {
   if (PARAMS[param].obligatoire) return `La ligne ${PARAMS[param].nom} est obligatoire.`;
   piste.params = piste.params.filter((p) => p !== param);
   delete piste.lignes[param];
-  for (const v of piste.verrous) v.params = v.params.filter((p) => p !== param);
-  piste.verrous = piste.verrous.filter((v) => v.params.length);
   if (param === "note") return `Ligne note retirée de ${piste.nom} : ses sons jouent en C3. Ctrl+Z pour la retrouver.`;
   return `Ligne ${PARAMS[param].nom} retirée de ${piste.nom}. Ctrl+Z pour la retrouver.`;
 }
@@ -76,20 +74,6 @@ export function ajouter(projet, piste, param) {
 export function couleurSuivante(piste) {
   piste.couleur = (piste.couleur + 1) % PALETTE;
   return `${piste.nom} : couleur ${piste.couleur + 1} sur ${PALETTE}.`;
-}
-
-export function basculerMuet(piste) {
-  piste.muet = !piste.muet;
-  if (estGroupe(piste)) return piste.muet ? `${piste.nom} coupé, avec ses pistes.` : `${piste.nom} rétabli.`;
-  return piste.muet ? `${piste.nom} coupée.` : `${piste.nom} rétablie.`;
-}
-
-export function basculerSolo(projet, piste) {
-  piste.solo = !piste.solo;
-  const isolees = projet.pistes.filter((p) => p.solo).length;
-  if (!isolees) return "Plus aucune piste isolée : tout s'entend.";
-  if (estGroupe(piste)) return piste.solo ? `${piste.nom} isolé : on n'entend que ses pistes.` : `${piste.nom} n'est plus isolé.`;
-  return piste.solo ? `${piste.nom} isolée : on n'entend qu'elle${isolees > 1 ? " et les autres isolées" : ""}.` : `${piste.nom} n'est plus isolée.`;
 }
 
 export function deplier(piste, ouverte) {

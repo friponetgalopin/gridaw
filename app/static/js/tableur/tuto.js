@@ -24,20 +24,20 @@ const caseEn = (projet, ip, param, c) => {
 const ETAPES = [
   { son: "Un kick", texte: "La première ligne du Kick, l'onde, dit quand il y a du son. Descends sur sa ligne note ([↓]), tape [C3] puis [Entrée] : l'onde se remplit toute seule.",
     ok: (p) => sonEn(p, 0, 0) },
-  { son: "Un kick", texte: "Remonte sur la note avec [↑] et splitte la case avec [/] : elle se coupe en deux parties.",
+  { son: "Un kick", texte: "Remonte sur la note avec [↑] et splitte la case avec [Alt+S] : elle se coupe en deux parties.",
     ok: (p) => caseEn(p, 0, "note", 0)?.p.length >= 2 },
   { son: "Un kick", texte: "Va sur la deuxième partie avec [→] et écris une note bien plus grave, [C1]. La hauteur chute d'un coup : c'est un kick.",
     ok: (p) => {
       const k = caseEn(p, 0, "note", 0);
       return k && k.p.length >= 2 && k.p[0].v !== null && k.p[1].v !== null && k.p[1].v <= k.p[0].v - 12;
     } },
-  { son: "Un kick", texte: "Écoute-le seul avec [Maj+Espace].", evenement: "ecoute" },
+  { son: "Un kick", texte: "Écoute-le seul avec [Alt+E].", evenement: "ecoute" },
   { son: "Un kick", texte: "Copie la case avec [Ctrl+C], puis colle-la avec [Ctrl+V] en colonnes 5, 9 et 13 : un kick par temps. Plus vite : sélectionne les colonnes 5 à 16 ([Maj+→]) avant de coller, le kick se répète.",
     ok: (p) => [4, 8, 12].every((c) => sonEn(p, 0, c)) },
   { son: "Une snare", texte: "Crée une deuxième piste avec [Alt+N].", ok: (p) => p.pistes.length >= 2, nom: [1, "Snare"] },
-  { son: "Une snare", texte: "Le curseur est sur son onde. Va en colonne 5 et tape [b] : du bruit. Pas besoin de note pour une snare.",
+  { son: "Une snare", texte: "Le curseur est sur son onde. Va en colonne 5 et appuie sur [Alt+↑] : un son apparaît. Change d'onde avec [Alt+↑] ou [Alt+↓] jusqu'à « bruit ». Pas besoin de note pour une snare.",
     ok: (p) => valeurs(p, 1, "onde", 4).includes("bru") },
-  { son: "Une snare", texte: "Ajoute-lui un volume : [Alt+P], [↓] jusqu'à « volume », [Entrée]. Écris [90] en colonne 5, splitte avec [/] et écris [0] dans la seconde partie : le son s'éteint en glissant.",
+  { son: "Une snare", texte: "Ajoute-lui un volume : [Alt+P], [↓] jusqu'à « volume », [Entrée]. Écris [90] en colonne 5, splitte avec [Alt+S] et écris [0] dans la seconde partie : le son s'éteint en glissant.",
     ok: (p) => {
       const v = valeurs(p, 1, "volume", 4);
       return v.length >= 2 && v[v.length - 1] < v[0];
@@ -46,9 +46,9 @@ const ETAPES = [
     ok: (p) => sonEn(p, 1, 12) },
   { son: "Une basse statique", texte: "Une troisième piste avec [Alt+N]. Ajoute-lui une note ([Alt+P] puis [Entrée]) et écris [A1] en colonne 1 : l'onde se remplit au-dessus.",
     ok: (p) => sonEn(p, 2, 0), nom: [2, "Basse"] },
-  { son: "Une basse statique", texte: "Allonge le son : remonte sur l'onde, sélectionne ses colonnes 1 à 4 ([Maj+→] trois fois) et fusionne avec [*].",
+  { son: "Une basse statique", texte: "Allonge le son : remonte sur l'onde, sélectionne ses colonnes 1 à 4 ([Maj+→] trois fois) et fusionne avec [Alt+F].",
     ok: (p) => (sonEn(p, 2, 0)?.fin ?? 0) >= 2 },
-  { son: "Une basse statique", texte: "Toujours sur l'onde, tape [d] : une dent de scie, plus riche.",
+  { son: "Une basse statique", texte: "Toujours sur l'onde, [Alt+↑] jusqu'à « dent de scie » : un son plus riche.",
     ok: (p) => {
       const son = sonEn(p, 2, 0);
       return son && fentes(p.pistes[2].lignes.onde).some((f) => f.v === "sci" && f.debut < son.fin);
@@ -63,7 +63,7 @@ const ETAPES = [
     ok: (p) => sonEn(p, 2, 8) },
   { son: "Un lead", texte: "Dernière piste, [Alt+N], avec une note ([Alt+P] puis [Entrée]). Écris une mélodie de quatre notes, par exemple [E5] [Tab] [Tab] [G5]… [Tab] passe à la colonne suivante.",
     ok: (p) => (p.pistes[3] ? sons(p.pistes[3]).length >= 4 : false), nom: [3, "Lead"] },
-  { son: "Un lead", texte: "Ajoute de l'écho : [Alt+P] puis « écho ». Écris [40] dans sa première case, sélectionne la ligne jusqu'au bout ([Ctrl+Maj+→]) et recopie vers la droite ([Ctrl+R]).",
+  { son: "Un lead", texte: "Ajoute de l'écho : [Alt+P] puis « écho ». Écris [40] dans sa première case, sélectionne la ligne jusqu'au bout ([Ctrl+Maj+→]) et recopie vers la droite ([Alt+R]).",
     ok: (p) => {
       const ligne = p.pistes[3]?.lignes.echo;
       return ligne && fentes(ligne).filter((f) => f.v > 0).length >= 2;
@@ -148,7 +148,7 @@ export class Tuto {
       bouton("Fermer le tutoriel", () => this.fermer());
     }
     const texte = fini
-      ? "Ctrl+S copie le lien de la feuille pour la partager ; « Exporter en WAV » la garde en fichier audio."
+      ? "Alt+L copie le lien de la feuille pour la partager ; « Exporter en WAV » la garde en fichier audio."
       : e.texte;
     this.zone.replaceChildren(etape, progres, titre, paragraphe(texte), boutons);
   }

@@ -179,18 +179,13 @@ def test_export_wav(page):
     assert taille == ["RIFF", 7]
 
 
-def test_groupe_membres_isolation_et_lien(page):
+def test_groupe_membres_et_lien(page):
     res = js(
         page,
         """const p = e.boucleExemple();
         const g = p.pistes[0];
         const noms = gr.membresDe(p, g).map((x) => x.nom);
         const dans = [1, 4].map((i) => gr.groupeDe(p, p.pistes[i])?.nom ?? null);
-        g.solo = true;
-        const entendues = p.pistes.filter((x) => gr.audible(p, x)).map((x) => x.nom);
-        g.solo = false; g.muet = true;
-        const coupees = p.pistes.filter((x) => !gr.audible(p, x)).map((x) => x.nom);
-        g.muet = false;
         const relu = s.valider(JSON.parse(JSON.stringify(p)));
         const refus = [
           (q) => (q.pistes[0].membres = 6),
@@ -204,14 +199,12 @@ def test_groupe_membres_isolation_et_lien(page):
         const ancien = s.valider(v1).pistes.map((x) => x.nom);
         const tete = (x) => x.param === m.ligneTete(x.piste);
         const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
-        return [noms, dans, entendues, coupees, relu.pistes[0].membres, relu.pistes[0].params, refus,
+        return [noms, dans, relu.pistes[0].membres, relu.pistes[0].params, refus,
           m.sons(g).map((x) => [x.debut, x.fin]), ancien, branches.slice(0, 7)];""",
     )
-    noms, dans, entendues, coupees, membres, params, refus, sons, ancien, branches = res
+    noms, dans, membres, params, refus, sons, ancien, branches = res
     assert noms == ["Kick", "Snare", "Charleston"]
     assert dans == ["Batterie", None]
-    assert entendues == ["Batterie", "Kick", "Snare", "Charleston"]
-    assert coupees == ["Batterie", "Kick", "Snare", "Charleston"]
     assert membres == 3 and params == ["filtre"]
     assert refus == [True, True]
     assert sons == [[0, 16]]
@@ -243,17 +236,14 @@ def test_groupes_de_groupes(page):
         pi.grouper(p, lignes(2, 3));
         const noms = p.pistes.map((x) => `${x.nom}${x.membres ? ":" + x.membres : ""}`);
         const kick = p.pistes.find((x) => x.nom === "Kick");
-        kick.solo = true;
-        const entendues = p.pistes.filter((x) => gr.audible(p, x)).map((x) => x.nom);
-        kick.solo = false;
         const relu = s.valider(JSON.parse(JSON.stringify(p))).pistes.map((x) => x.membres ?? "-");
         // supprimer Kick puis Snare vide le petit groupe, qui disparaît
         pi.supprimerPiste(p, kick);
         pi.supprimerPiste(p, p.pistes.find((x) => x.nom === "Snare"));
         const apres = p.pistes.map((x) => `${x.nom}${x.membres ? ":" + x.membres : ""}`);
-        return [tout.nom, branches.slice(0, 9), noms, entendues, relu, apres];""",
+        return [tout.nom, branches.slice(0, 9), noms, relu, apres];""",
     )
-    tout, branches, noms, entendues, relu, apres = res
+    tout, branches, noms, relu, apres = res
     assert tout == "Groupe 2"
     assert branches == [
         "Groupe 2",
@@ -267,7 +257,6 @@ def test_groupes_de_groupes(page):
         "└─ Basse",
     ]
     assert noms == ["Groupe 2:6", "Batterie:4", "Groupe 3:2", "Kick", "Snare", "Charleston", "Basse", "Lead"]
-    assert entendues == ["Groupe 2", "Batterie", "Groupe 3", "Kick"]
     assert relu == [6, 4, 2, "-", "-", "-", "-", "-"]
     assert apres == ["Groupe 2:3", "Batterie:1", "Charleston", "Basse", "Lead"]
 
@@ -293,8 +282,7 @@ def test_sample_se_joue_comme_un_enregistrement(page):
               for (const [param, v] of [["note", note], ["onde", "S1"], ["volume", 100]]) {
                 k.lignes[param].cases.splice(0, l, { l, p: [{ v, w: 1 }] });
               }
-              q.pistes.push(k);
-              for (const x of q.pistes) x.solo = x === k;
+              q.pistes = [k]; // seule
               const { blob } = await a.exporter(q, 1);
               const dv = new DataView(await blob.arrayBuffer());
               let max = 0, quand = 0;
@@ -344,3 +332,31 @@ def test_note_facultative(page):
     assert res[0] and "jouent en C3" in res[1] and res[2] == 48 and res[3] == "onde"
     assert res[4] == "0-3 4-6 6-8 8-11 12-14 14-16"
     assert res[5] == ["sci", "tri", "tri", "tri", "tri", "tri"] and "obligatoire" in res[6]
+
+
+def test_decaler_et_onde_au_clavier(page):
+    """Alt+→ décale les colonnes sélectionnées (contenu écrasé à l'arrivée, vide au départ) ; Alt+↑ sur une case
+    d'onde vide y pose un son ; Alt+↑ sur une onde passe à la suivante."""
+    res = js(
+        page,
+        """const ed = await import("/static/js/tableur/edition.js");
+        const sel = await import("/static/js/tableur/selection.js");
+        const p = m.nouveauProjet();
+        const rs = sel.rangs(p);
+        const pos = (r, t) => ({ r, t: t + 0.5 });
+        const x = (r, t0, t1 = t0) => ({ projet: p, rs, sel: sel.selection(rs, pos(r, t0), pos(r, t1)) });
+        const onde = () => m.fentes(p.pistes[0].lignes.onde).map((f) => f.v ?? "-").join(" ");
+        ed.incrementer(x(0, 0), 1, false);
+        const pose = onde();
+        const decale = ed.decaler(x(0, 0, 1), 1);
+        const apres = onde();
+        const bord = ed.decaler(x(0, 15), 1);
+        ed.incrementer(x(0, 1), 1, false);
+        return [pose, decale, apres, bord, onde()];""",
+    )
+    pose, decale, apres, bord, fin = res
+    assert pose.split()[:3] == ["tri", "-", "-"]
+    assert decale == "Décalé d'une colonne vers la droite."
+    assert apres.split()[:3] == ["-", "tri", "-"]
+    assert bord == "Déjà contre la dernière colonne."
+    assert fin.split()[:3] == ["-", "car", "-"]

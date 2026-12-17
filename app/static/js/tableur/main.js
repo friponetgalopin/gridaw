@@ -6,7 +6,7 @@ import { Lecteur } from "./audio.js";
 import { gererTouche } from "./clavier.js";
 import { lancerExport } from "./commandes.js";
 import { viderSel } from "./edition.js";
-import { PARAMS, fenteA, nouveauProjet, texteValeur, verrouA } from "./modele.js";
+import { PARAMS, fenteA, nouveauProjet, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
 import { dessinerPanneau } from "./panneau.js";
 import { decoder, encoder, lireLocal, sauverLocal } from "./partage.js";
@@ -30,7 +30,6 @@ export const app = {
   futur: [],
   rs: [],
   parRang: [],
-  collerUnParam: false,
 };
 
 export const lecteur = new Lecteur(() => app.projet);
@@ -72,7 +71,7 @@ export function muter(fn, suite = false) {
     app.futur = [];
     changement();
   }
-  if (message) dire(message, /impossible|n'est pas|refus|figée|ne se colle|au plus|Rien|Sélectionne/i.test(message));
+  if (message) dire(message, /impossible|n'est pas|refus|ne se colle|au plus|Rien|Sélectionne/i.test(message));
 }
 
 function restaurer(depuis, vers, mot) {
@@ -163,9 +162,8 @@ export function marquer(majPiste = false) {
   const r = app.rs[app.curseur.r];
   const f = fenteA(r.ligne, app.curseur.t);
   $("adresse").textContent = adresse(sel);
-  const fige = verrouA(r.piste, r.param, app.curseur.t) ? "   bloc figé" : "";
   $("contenu").textContent =
-    r.param === "resume" ? membresDe(app.projet, r.piste).map((p) => p.nom).join(", ") : texteValeur(r.param, f.v) + fige;
+    r.param === "resume" ? membresDe(app.projet, r.piste).map((p) => p.nom).join(", ") : texteValeur(r.param, f.v);
   $("stats").textContent = statistiques(sel);
   dessinerPanneau($("son"), $("piste"), app.projet, r, app.curseur.t, majPiste);
 }
@@ -277,9 +275,7 @@ document.addEventListener("paste", (e) => {
   if (!dansFeuille()) return;
   e.preventDefault();
   const texte = e.clipboardData?.getData("text/plain") ?? "";
-  const unParam = app.collerUnParam;
-  app.collerUnParam = false;
-  if (app.presse && texte.replace(/\r/g, "") === app.presse.texte) muter((x) => coller(x, app.presse, unParam));
+  if (app.presse && texte.replace(/\r/g, "") === app.presse.texte) muter((x) => coller(x, app.presse));
   else if (texte.trim()) muter((x) => collerTexte(x, texte));
   else dire("Rien à coller : copie d'abord des cases (Ctrl+C).", true);
 });
@@ -310,7 +306,7 @@ async function demarrer() {
   feuille.focus();
   tuto.reprendre(!local && location.hash.length <= 1);
   if (message) dire(message, message.startsWith("Ce lien"));
-  else if (!tuto.ouvert) dire("Prêt. ? pour la liste des raccourcis.");
+  else if (!tuto.ouvert) dire("Prêt. Alt+H pour la liste des raccourcis.");
 }
 
 demarrer();

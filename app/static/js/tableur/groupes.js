@@ -37,15 +37,6 @@ export function ancetres(projet, piste) {
   return out;
 }
 
-/** S'entend-elle ? Coupée, ou un de ses groupes coupé : non. Une isolation fait entendre ce qui est dedans et
- *  laisse passer les groupes qui le contiennent. */
-export function audible(projet, piste) {
-  const haut = ancetres(projet, piste);
-  if (piste.muet || haut.some((g) => g.muet)) return false;
-  if (!projet.pistes.some((p) => p.solo)) return true;
-  if (piste.solo || haut.some((g) => g.solo)) return true;
-  return estGroupe(piste) && descendants(projet, piste).some((p) => p.solo);
-}
 
 /** Les lignes affichées, dans l'ordre, avec leur branche d'arbre (comme `tree -F`) : un groupe, puis ses pistes,
  *  puis ses effets ; une piste, sa ligne de tête puis ses autres lignes si elle est dépliée. */

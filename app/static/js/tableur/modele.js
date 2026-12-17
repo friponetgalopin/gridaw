@@ -7,9 +7,8 @@
 /** @typedef {{ v: any, w: number }} Partie */
 /** @typedef {{ l: number, p: Partie[] }} Case */
 /** @typedef {{ mode: "glisse" | "escalier", cases: Case[] }} Ligne */
-/** @typedef {{ params: string[], debut: number, fin: number }} Verrou */
-/** @typedef {{ id: string, nom: string, couleur: number, volume: number, muet: boolean, solo: boolean,
- *   ouverte: boolean, params: string[], lignes: Record<string, Ligne>, verrous: Verrou[] }} Piste */
+/** @typedef {{ id: string, nom: string, couleur: number, volume: number, ouverte: boolean, params: string[],
+ *   lignes: Record<string, Ligne> }} Piste */
 /** Un sample : ce qu'on entendait dans une zone de la feuille, figé. source garde les pistes de la zone (telles
  *  qu'au moment de l'enregistrement) pour le recalculer au chargement, au lieu de stocker l'audio dans le lien.
  * @typedef {{ nom: string, cle: string, source: { tempo: number, temps: number, pas: number, debut: number,
@@ -125,12 +124,9 @@ export function nouvellePiste(projet, nom) {
     nom: nom || `Piste ${n}`,
     couleur: libre ?? projet.pistes.length % PALETTE,
     volume: 80,
-    muet: false,
-    solo: false,
     ouverte: true,
     params: ["onde"], // le reste s'ajoute (Alt+P), note comprise
     lignes: {},
-    verrous: [],
   };
   for (const p of piste.params) piste.lignes[p] = ligneVide(projet.pas, p);
   return piste;
@@ -309,7 +305,7 @@ export const estGroupe = (piste) => piste.membres !== undefined;
 /** La ligne de tête : celle qui porte le nom de la piste et découpe ses sons (« resume » pour un groupe). */
 export const ligneTete = (piste) => (estGroupe(piste) ? "resume" : "onde");
 
-// ——— sons et verrous ———
+// ——— sons ———
 
 /** Les sons d'une piste : les cases non vides de sa ligne onde. Un groupe : toute la boucle, un seul « son »
  *  qui borne les courbes de ses effets. */
@@ -329,9 +325,6 @@ export function sons(piste) {
 
 export const sonA = (piste, t) => sons(piste).find((s) => t >= s.debut && t < s.fin) ?? null;
 
-/** Le verrou qui couvre ce paramètre à l'instant t (colonnes), ou null. */
-export const verrouA = (piste, param, t) =>
-  piste.verrous.find((v) => v.params.includes(param) && t >= v.debut - 1e-9 && t < v.fin - 1e-9) ?? null;
 
 /** Change le nombre de colonnes : ajoute des cases vides ou tronque. */
 export function changerLongueur(projet, pas) {
@@ -345,9 +338,6 @@ export function changerLongueur(projet, pas) {
         ligne.cases.splice(i0);
       }
     }
-    piste.verrous = piste.verrous
-      .filter((v) => v.debut < pas)
-      .map((v) => ({ ...v, fin: Math.min(v.fin, pas) }));
   }
   projet.pas = pas;
 }

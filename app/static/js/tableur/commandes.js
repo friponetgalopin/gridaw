@@ -30,7 +30,7 @@ export function basculerLecture() {
 
 export function ecouterCurseur() {
   const r = app.rs[app.curseur.r];
-  if (estGroupe(r.piste)) return dire(`Maj+Espace écoute une note : va sur une piste de ${r.piste.nom}.`, true);
+  if (estGroupe(r.piste)) return dire(`Alt+E écoute un son : va sur une piste de ${r.piste.nom}.`, true);
   const son = sons(r.piste).find((s) => app.curseur.t >= s.debut && app.curseur.t < s.fin);
   if (!son) return dire("Rien à écouter ici : pas de son dans cette colonne pour cette piste.", true);
   lecteur.ecouter(r.piste, son);
@@ -49,7 +49,7 @@ export async function copierLien() {
   }
 }
 
-/** Ctrl+Maj+S : fige ce que joue la sélection en un sample, jouable ensuite comme une onde. */
+/** Alt+A : fige ce que joue la sélection en un sample, jouable ensuite comme une onde. */
 export function samplerSel() {
   muter((x) => sampler(x.projet, x.rs.slice(x.sel.r0, x.sel.r1 + 1), ...colonnes(x.sel)));
   feuille.focus();
@@ -122,8 +122,6 @@ function action(e) {
   const valeur = /** @type {HTMLInputElement} */ (cible).value;
   const faire = {
     deplier: () => muter(() => pistes.deplier(piste, !piste.ouverte)),
-    muet: () => muter(() => pistes.basculerMuet(piste)),
-    solo: () => muter(() => pistes.basculerSolo(app.projet, piste)),
     retirer: () => muter(() => pistes.supprimerParam(piste, cible.dataset.param)),
     "ajout-param": () => ouvrirMenuParam(Number(cible.dataset.ip)),
     "supprimer-piste": () => muter(() => pistes.supprimerPiste(app.projet, piste)),

@@ -4,7 +4,7 @@
 // sample se joue comme un enregistrement : à son tempo d'origine, coupé net au bord de la zone et au bout de sa case.
 
 import { construireGraphe, dureePas, jouerColonne, reglerPistes, tampons } from "./audio.js";
-import { ancetres, audible, descendants } from "./groupes.js";
+import { ancetres, descendants } from "./groupes.js";
 import { MAX_SAMPLES, changerLongueur, estGroupe, sons } from "./modele.js";
 
 const TAUX = 44100;
@@ -16,15 +16,15 @@ export function sampler(projet, lignes, debut, fin) {
   if (projet.samples.length >= MAX_SAMPLES) return `${MAX_SAMPLES} samples au plus dans une feuille.`;
   const touchees = new Set(lignes.map((l) => l.piste).flatMap((p) => (estGroupe(p) ? descendants(projet, p) : [p])));
   const jouees = [...touchees].filter(
-    (p) => !estGroupe(p) && audible(projet, p) && sons(p).some((s) => s.debut < fin && s.fin > debut),
+    (p) => !estGroupe(p) && sons(p).some((s) => s.debut < fin && s.fin > debut),
   );
-  if (!jouees.length) return "Rien ne joue dans cette zone : sélectionne des cases où il y a des sons, puis Ctrl+Maj+S.";
+  if (!jouees.length) return "Rien ne joue dans cette zone : sélectionne des cases où il y a des sons, puis Alt+A.";
   // les pistes entendues, et les groupes qui les contiennent : leurs effets font partie du son
   const gardees = new Set(jouees.flatMap((p) => [p, ...ancetres(projet, p)]));
   const pistes = projet.pistes
     .filter((p) => gardees.has(p))
     .map((p) => {
-      const copie = { ...structuredClone(p), muet: false, solo: false };
+      const copie = structuredClone(p);
       if (estGroupe(p)) copie.membres = descendants(projet, p).filter((d) => gardees.has(d)).length;
       return copie;
     });
