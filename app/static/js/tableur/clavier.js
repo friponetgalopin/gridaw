@@ -139,7 +139,12 @@ function lettreDe(e) {
 export function gererTouche(e) {
   if (saisie.actif || document.querySelector("dialog[open], :popover-open")) return;
   const actif = document.activeElement;
-  if (actif && actif !== document.body && actif.id !== "feuille") return; // champs et boutons du panneau
+  if (actif && actif !== document.body && actif.id !== "feuille") {
+    // après un clic sur un bouton, les Alt+… reviennent quand même à la feuille (sinon Chrome les prend) ;
+    // les champs gardent leurs touches, et un bouton garde Espace et Entrée
+    if (!e.altKey || actif.matches("input, select, textarea, [contenteditable]")) return;
+    document.getElementById("feuille")?.focus();
+  }
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key;
   const lettre = lettreDe(e);

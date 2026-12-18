@@ -44,6 +44,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [S] Volume 50 par défaut ; un sample à 50 sort au même volume que la sélection samplée (Eliott 2026-12-18)
 - [x] [M] Plusieurs valeurs par case qui glissent, split = saut, plus de glissé/escalier ; menu Alt+P groupé ;
   aire sous la courbe à la place du dégradé (Eliott 2026-12-18)
+- [x] [XS] Ctrl+flèches : la case atteinte s'affiche en entier ; Alt+… marchent après un clic sur un bouton (Eliott 2026-12-18)
 - [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal
 - [ ] [S] Pente plus rapide au début (exponentielle) si les kicks demandent encore trop de valeurs
 - [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande

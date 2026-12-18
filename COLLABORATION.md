@@ -17,6 +17,14 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Défilement au curseur, Alt+… après un clic sur un bouton (Claude, demandé par Eliott)
+
+- Fait : Ctrl+←/Origine amenaient la case sous la colonne des noms (collante) : `scroll-padding` sur `.cadre`
+  (largeur des noms à gauche, une ligne en haut), et `scrollIntoView` la montre en entier.
+- Fait : après un clic sur un bouton (barre, tutoriel, panneau), les Alt+… allaient à Chrome. Ils reviennent à la
+  feuille, qui reprend le focus ; un champ (tempo, nom) garde ses touches, un bouton garde Espace et Entrée.
+  Limite : si le focus est dans la barre d'adresse de Chrome, la page ne reçoit rien.
+
 ## 2026-12-18 — Plusieurs valeurs par case, plus de glissé/escalier, courbe remplie (Claude, demandé par Eliott)
 
 - Décision (Eliott) : une partie tient une valeur (statique) ou plusieurs, tapées séparées d'un espace

@@ -8,7 +8,10 @@
     background: var(--color-cadre);
   }
   .plan { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; overflow: auto; }
-  .cadre { position: relative; overflow: auto; background: var(--color-paper); max-height: 62svh; }
+  .cadre {
+    position: relative; overflow: auto; background: var(--color-paper); max-height: 62svh;
+    scroll-padding: var(--rang) 0 0 var(--tete); /* une case amenée à l'écran ne finit pas sous les noms ou l'entête */
+  }
   @media (min-width: 64rem) {
     .plan { grid-template-columns: minmax(0, 1fr) var(--panneau); overflow: hidden; }
     .cadre { max-height: none; }
