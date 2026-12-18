@@ -4,6 +4,7 @@
   .appli {
     display: grid;
     grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr); /* un long message ou une feuille large n'élargissent pas la page */
     height: 100svh;
     background: var(--color-cadre);
   }
@@ -54,7 +55,7 @@
       width: 4rem; min-height: 36px; padding-inline: var(--space-2); font: var(--step-0) var(--font-mono);
       border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-ink);
     }
-    & :is(select#temps, select#clavier) { width: auto; font-family: var(--font-sans); }
+    & :is(select#temps, select#clavier) { width: auto; }
   }
   .outils { display: flex; flex-wrap: wrap; align-items: center; } /* le padding des boutons fait l'espace */
   .outil {
@@ -100,7 +101,7 @@
   .tete {
     position: sticky; left: 0; z-index: 3; display: flex; align-items: center; gap: var(--space-1);
     padding-inline: var(--space-2) var(--space-1); background: inherit; border-right: 1px solid var(--color-line);
-    font: var(--step--1) / 1 var(--font-sans); color: var(--color-mute); min-width: 0;
+    font: var(--step--1) / 1 var(--font-mono); color: var(--color-mute); min-width: 0;
   }
   .piste > .ligne { background: inherit; }
   .tete-note { color: var(--color-ink); font-weight: 600; box-shadow: inset 4px 0 0 var(--teinte); }
@@ -108,7 +109,7 @@
   .mini {
     flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
     border: 1px solid transparent; background: none; color: var(--color-mute); cursor: pointer;
-    font: 600 var(--step--2) / 1 var(--font-sans);
+    font: 600 var(--step--2) / 1 var(--font-mono);
     &:hover { border-color: var(--color-line); color: var(--color-ink); }
     & svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
   }
@@ -129,7 +130,6 @@
     position: relative; z-index: 1; display: flex; min-width: 0;
     border-left: 1px solid var(--color-line);
     &.temps { border-left-color: var(--color-mute); }
-    &.son { box-shadow: inset 3px 0 0 var(--teinte); }
     &.frappe { animation: frappe 0.18s var(--ease); }
   }
   .partie {
@@ -205,6 +205,8 @@
   .tuto-etape { color: var(--color-accent); font: 600 var(--step--2) / 1.2 var(--font-mono); }
   .tuto h2 { font-size: var(--step-0); }
   .tuto p { line-height: 1.45; }
+  /* les phrases à lire (tutoriel, aide, états vides) restent dans la police de texte ; tout le reste en mono */
+  :is(.tuto p, .touche dd, .vide-son) { font-family: var(--font-sans); }
   .tuto-progres { height: 3px; background: var(--color-line); }
   .tuto-progres > div { height: 100%; width: calc(var(--fait) * 100%); background: var(--color-accent); transition: width 0.3s var(--ease); }
   .tuto.valide { animation: valide 0.5s var(--ease); }
@@ -215,7 +217,8 @@
     border-top: 1px solid var(--color-line); font-size: var(--step--1);
   }
   .etat-mode { font-weight: 600; min-width: 5.5em; }
-  .etat-message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .etat-message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 48rem) { .etat-message { white-space: nowrap; } } /* sur téléphone, le message passe à la ligne */
   .etat-message.erreur { color: var(--color-danger); }
   .etat-stats { font-family: var(--font-mono); color: var(--color-mute); display: none; white-space: nowrap; }
   @media (min-width: 48rem) { .etat-stats { display: block; } }

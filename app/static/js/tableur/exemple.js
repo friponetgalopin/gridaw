@@ -1,80 +1,27 @@
 // @ts-check
-// La boucle d'exemple, écrite comme on la taperait : une chaîne par ligne, une cellule par mot.
-// « . » vide, « sin|bru » deux parties, « C3_C1 » une partie qui glisse de C3 à C1, « A1:3 » une case fusionnée
-// sur trois colonnes.
+// La boucle d'exemple, faite dans gridaw par Eliott : c'est un lien de partage (ce qui suit « # » dans l'adresse),
+// relu et validé comme n'importe quel lien. Pour la changer : coller ici le texte d'après « # » d'un autre lien.
 
-import { ajouterParam, lireValeur, nouvellePiste } from "./modele.js";
-import { nouveauGroupe } from "./groupes.js";
+import { decoder } from "./partage.js";
 
-function ligne(param, texte) {
-  return texte
-    .trim()
-    .split(/\s+/)
-    .map((mot) => {
-      const [valeurs, l = "1"] = mot.split(":");
-      const p = valeurs.split("|").map((v) => {
-        const lu = v === "." ? { v: null } : lireValeur(param, v.replaceAll("_", " "));
-        return { v: "v" in lu ? lu.v : null, w: 1 };
-      });
-      return { l: Number(l), p: p.map((x) => ({ ...x, w: 1 / p.length })) };
-    });
-}
+const LIEN = [
+  "7Vxbb5swFP4rlZ-phMHk9rZ10ibtZVoeozwQ6rW0gBmXdlqV_z6bEGKT4OIkDYRZrVTgHPvYx_Z3Lrb7Bl7AzDFAhsOYgBmEpgFiNwUz",
+  "29p8pI-IfvLTDNPHxRvw78EMxBAYICIhffyS5GFK3zySBzhPwIzW8EKCPMS0OpO-kPwFJxl9y5Ics9oTN2RVgXtaKUlSn0S0eIIp14o-",
+  "YO-RgKUBAv8hYiLfeD765rlp2ZJg08q4eKHdsKmwVyp0vaQ_VY3SIiOhRCFayu9w_LRAiMNVwljR2thqBlWa-e57z7xi7J1iJjK9kOge",
+  "ixoovtQbxrcLzNmAlE0zCjLkyFEeBDXyaaW7JPe45XpIetRyukJ3q9KpVuU8chPML0t03mXZl2ECc-uKZpDut-533_stAMqoApSffsjD",
+  "iTNMOPngMbRBV6U1WY939_6JVcHJNzfj4QSqwEnFq4YrYI6AVN-arMmafCVklsnYQoZk0TumpELLkRDto0tKZcKjZUItU8u8bpmCM2BX",
+  "zsBnNxVyq5aaNxCRjP355QdZkfOIXZZqbZt3Peg3IB52Us8fjuc93J7pMdn3vcvFIZvetj1IPdojPbn6NSDwjLO67WYZUt8sq-2vlVZF",
+  "5mMuqIUbmwZ0lpIuXJjpeqeR1qYmD2EeMPBgnqjM9lrmIKH-dkD90uTLZovbnE-B5uGIclxFlJ-SmA8oR0cFlGURIbJMU_zo5lkRUqYk",
+  "ciPvTBGn0EExCGh043k1jpAssh9LiCPz6JIDkukcLdPRMjuR6UyPlml9tMwm4z_hPY5bikX0l_6p-xwXZmsbGhUHHZWQeqweTNGphEyp",
+  "p6Y5NIfm0BztdwEXtmlY8oo1h-bQHJpDMcE8MWs-3zZAVEtLb0PJ9qXWa9rg1A3joOQuz32zY-legFkMOSXh82qa0A8pyZNN7dUNGPHi",
+  "C7sLQ7_c4xVrusk8tWhz4L1-JcZuvPhhtb0RU4XTnJLbXoVpveu8l1Zo4XuOFSrk78VYuxTE7sbQHUniphtD6kkIxYsyqR8p5g8WNLSx",
+  "R4YNlypKbbC9lpBYpZNBWF0HDwTeBb53-olAfgUqng5cJTk4Q9cFndIVK_S9Vcq4CUH4YhNH5fzlstB4CRBWBRD-avJn_PD01BYgnAog",
+  "UAkQjhQgviYkj_ENPA0kysBUGM2GYLUvKU2oHPV22VohRn8X1vYuFpkXXqidnugWQKL9cu2yzTVfowVsdbrrRwM8xzTg-wbjBwOeG_sE",
+  "m6FqYXszC9Wte6dDiibMs7DQ8tomYm0SCmbUrswoMv3Hv8RytRn9r80o0mZUm9H-YG4t8tBGVBvRDlptyY0oqowomf728GuYtzWicC9Z",
+  "BaX_v2Uz0dF5Ebc5g6WYblAI_M2TkxDvpDfhXu7GODSIy_U_",
+].join("");
 
-function piste(projet, nom, lignes) {
-  const p = nouvellePiste(projet, nom);
-  projet.pistes.push(p);
-  for (const [param, texte] of Object.entries(lignes)) {
-    ajouterParam(projet, p, param);
-    p.lignes[param].cases = ligne(param, texte);
-  }
-  p.ouverte = false;
-  return p;
-}
+const BOUCLE = await decoder(LIEN);
 
-/** Même rythme que la ligne note, avec une seule valeur : « . E5 A5:2 » → « . v v:2 ». */
-const motif = (notes, v) =>
-  notes
-    .trim()
-    .split(/\s+/)
-    .map((mot) => (mot.startsWith(".") ? mot : mot.replace(/^[^:]+/, v)))
-    .join(" ");
-
-export function boucleExemple() {
-  const projet = { v: 5, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
-  const kick = "G3_C1 . . . G3_C1 . . . G3_C1 . . . G3_C1 . . .";
-  piste(projet, "Kick", { note: kick, onde: motif(kick, "sin"), volume: motif(kick, "100_0") }).ouverte = true;
-  const snare = ". . . . E4 . . . . . . . E4 . . .";
-  piste(projet, "Snare", {
-    note: snare,
-    onde: motif(snare, "sin|bru"),
-    volume: motif(snare, "90_0"),
-    reverb: motif(snare, "30"),
-  });
-  const hihat = ". . C7 . . . C7 . . . C7 . . . C7 C7";
-  piste(projet, "Hi-hat", {
-    note: hihat,
-    onde: motif(hihat, "bru"),
-    volume: ". . 50_0 . . . 50_0 . . . 50_0 . . . 50_0 25_0",
-    passehaut: motif(hihat, "75"),
-    pan: motif(hihat, "30"),
-  });
-
-  const basse = "A1:3 . A1:2 C2:2 G1:3 . E1:2 G1:2";
-  piste(projet, "Basse", {
-    note: basse,
-    onde: motif(basse, "sci"),
-    volume: motif(basse, "75"),
-    filtre: "15_65:3 . 15_50:2 25_70:2 15_65:3 . 15_50:2 25_70:2",
-    resonance: motif(basse, "45"),
-  });
-  const lead = ". . E5 . G5 . A5:2 . . . . C6_B5:2 G5:2";
-  const lignesLead = { note: lead, onde: motif(lead, "car"), volume: motif(lead, "45"), filtre: motif(lead, "55") };
-  for (const [param, v] of [["echo", "45"], ["reverb", "20"], ["pan", "-25"]]) lignesLead[param] = motif(lead, v);
-  piste(projet, "Lead", lignesLead);
-  // les drums passent ensemble dans un filtre qui s'ouvre sur toute la boucle (créé en dernier : sa couleur)
-  const drums = nouveauGroupe(projet, 3, "Drums");
-  projet.pistes.unshift(drums);
-  ajouterParam(projet, drums, "filtre");
-  drums.lignes.filtre.cases = ligne("filtre", "45_100:16");
-  return projet;
-}
+/** Une copie neuve de la boucle d'exemple. */
+export const boucleExemple = () => structuredClone(BOUCLE);

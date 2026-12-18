@@ -1,6 +1,6 @@
 // @ts-check
 // Dessin de la feuille. Le DOM porte les cases (texte, icônes, sélection) ; sous chaque piste, un canvas remplit
-// chaque partie posée sous sa courbe (nombres et notes) ou en entier (ondes).
+// chaque partie posée sous sa courbe (nombres et notes) ou en entier (ondes), et l'entoure d'un trait fin.
 
 import { evaluateur } from "./courbes.js";
 import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sons, texteValeur, valeurA } from "./modele.js";
@@ -182,8 +182,7 @@ function cases(projet, piste, param, ligne, r, elements) {
         if (genre === "onde" && f.v in ONDES_DESSIN) p.append(iconeOnde(f.v));
         else if (genre === "onde") {
           const cretes = forme(projet, f.v);
-          if (cretes) p.append(iconeSample(cretes));
-          p.append(f.v);
+          p.append(cretes ? iconeSample(cretes) : f.v); // son nom seulement tant que sa forme n'est pas calculée
         }
         else p.append(el("span", "valeur", {}, texteValeur(param, f.v))); // coupée en « … » si la case est étroite
       }
@@ -213,8 +212,8 @@ export function plage(piste, param) {
   return notes.length ? [Math.min(...notes) - 2, Math.max(...notes) + 2] : [0, 1];
 }
 
-/** Une ligne : une bande par piste sous la tête d'un groupe, la partie entière sous une onde, et pour un nombre
- *  ou une note, l'aire sous la courbe de chaque partie posée, bordée d'un trait fin. */
+/** Une ligne : une bande par piste sous la tête d'un groupe ; sinon chaque partie posée est entourée d'un trait
+ *  fin et remplie, en entier sous une onde, sous sa courbe pour un nombre ou une note. */
 function remplir(ctx, projet, piste, param, i, g, trait) {
   const haut = i * g.rang;
   if (param === "resume") {
@@ -229,6 +228,10 @@ function remplir(ctx, projet, piste, param, i, g, trait) {
     return;
   }
   const posees = fentes(piste.lignes[param]).filter((f) => f.v !== null);
+  ctx.strokeStyle = trait;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.6;
+  for (const f of posees) ctx.strokeRect(f.debut * g.col + 0.5, haut + 0.5, (f.fin - f.debut) * g.col - 1, g.rang - 1);
   ctx.fillStyle = couleurPiste(piste);
   if (PARAMS[param].genre === "onde") {
     ctx.globalAlpha = 0.3;
@@ -237,8 +240,7 @@ function remplir(ctx, projet, piste, param, i, g, trait) {
   }
   const [min, max] = plage(piste, param);
   const y = (v) => haut + g.rang - ((v - min) / (max - min || 1)) * (g.rang - 3);
-  ctx.strokeStyle = trait;
-  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.32;
   for (const f of posees) {
     const x0 = f.debut * g.col;
     const x1 = f.fin * g.col;
@@ -249,12 +251,7 @@ function remplir(ctx, projet, piste, param, i, g, trait) {
     ctx.moveTo(x0, haut + g.rang);
     for (const [x, yy] of pts) ctx.lineTo(x, yy);
     ctx.lineTo(x1, haut + g.rang);
-    ctx.globalAlpha = 0.32;
     ctx.fill();
-    ctx.beginPath();
-    pts.forEach(([x, yy], k) => (k ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy)));
-    ctx.globalAlpha = 0.7;
-    ctx.stroke();
   }
 }
 

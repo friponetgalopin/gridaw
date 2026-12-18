@@ -28,37 +28,30 @@ const aLigne = (projet, ip, param) => projet.pistes[ip]?.params.includes(param) 
 const ecoute = (son, texte) => ({ son, texte, evenement: "lecture" });
 
 const BASE = [
-  { son: "Un premier son", texte: "La feuille se joue de gauche à droite, colonne après colonne. La ligne onde de la piste dit quand il y a du son. Le curseur est en colonne 1 : pose un son avec [Alt+↑].",
+  { son: "Un premier son", texte: "La feuille se joue de gauche à droite, colonne après colonne. La ligne onde de la piste dit quand il y a du son. Le curseur est en colonne 1 : pose un son avec [Alt+↑], puis lance la boucle avec [Espace] et laisse-la tourner pendant que tu avances.",
     ok: (p) => sonEn(p, 0, 0) },
-  ecoute("Un premier son", "Écoute-le : [Espace] lance la boucle, [Espace] l'arrête."),
   { son: "Un premier son", texte: "Ce son est un triangle. Appuie sur [Alt+↓] : il devient un sine, plus doux.",
     ok: (p) => valeurs(p, 0, "onde", 0).includes("sin") },
-  ecoute("Un premier son", "Écoute la différence avec [Espace]."),
   { son: "Une note", texte: "Le son joue en C3 : la notation anglaise du do de la 3ᵉ octave (do3). Pour changer de note, ajoute une ligne note : [Alt+P], puis [N].",
     ok: (p) => aLigne(p, 0, "note") },
   { son: "Une note", texte: "Le curseur est sur la ligne note. Écris [C1] puis [Entrée] : deux octaves plus bas, un do très grave.",
     ok: (p) => valeurs(p, 0, "note", 0).includes(24) },
-  ecoute("Une note", "Écoute avec [Espace] : le même son, bien plus grave."),
   { son: "Un kick", texte: "Un kick, c'est un son qui tombe d'un coup. Sur la case de note, écris [C3 C1] puis [Entrée] : avec deux valeurs, la note glisse de la première, au début de la case, à la seconde, à la fin.",
     ok: (p) => (descente(p, 0, "note", 0)?.[0] ?? 0) >= 48, nom: [0, "Kick"] },
-  ecoute("Un kick", "Écoute avec [Espace] : c'est un kick."),
   { son: "Quatre kicks", texte: "Sélectionne tout le son, onde et note, avec [Ctrl+Espace], puis copie-le avec [Ctrl+C].", evenement: "copie" },
   { son: "Quatre kicks", texte: "Va en colonne 5 ([→] quatre fois) et colle avec [Ctrl+V].",
     ok: (p) => sonEn(p, 0, 4) },
   { son: "Quatre kicks", texte: "Colle encore en colonnes 9 et 13 : un kick par temps.",
     ok: (p) => [8, 12].every((c) => sonEn(p, 0, c)) },
-  ecoute("Quatre kicks", "Écoute le rythme avec [Espace]."),
   { son: "Une snare", texte: "Crée une deuxième piste avec [Alt+N].", ok: (p) => p.pistes.length >= 2, nom: [1, "Snare"] },
   { son: "Une snare", texte: "Le curseur est sur son onde. Va en colonne 5 et pose un son avec [Alt+↑].",
     ok: (p) => sonEn(p, 1, 4) },
   { son: "Une snare", texte: "Une snare, c'est du noise : appuie sur [Alt+↓] jusqu'à « noise ».",
     ok: (p) => valeurs(p, 1, "onde", 4).includes("bru") },
-  ecoute("Une snare", "Écoute avec [Espace] : un souffle qui s'arrête net."),
   { son: "Une snare", texte: "Ajoute une ligne volume : [Alt+P], puis [V].",
     ok: (p) => aLigne(p, 1, "volume") },
   { son: "Une snare", texte: "Le curseur est sur la ligne volume, en colonne 5. Écris [50 0] puis [Entrée] : le volume descend en glissant de 50 à 0.",
     ok: (p) => descente(p, 1, "volume", 4) !== null },
-  ecoute("Une snare", "Écoute avec [Espace] : la snare claque puis s'éteint."),
   { son: "Une snare", texte: "Recopie-la en colonne 13 : [Ctrl+Espace] sur son onde, [Ctrl+C], puis [Ctrl+V] en colonne 13.",
     ok: (p) => sonEn(p, 1, 12) },
   { son: "Une basse", texte: "Une troisième piste : [Alt+N].", ok: (p) => p.pistes.length >= 3, nom: [2, "Basse"] },
@@ -72,7 +65,6 @@ const BASE = [
     } },
   { son: "Une basse", texte: "Ajoute une ligne note ([Alt+P], [N]) et écris [A1] en colonne 1 : un la très grave.",
     ok: (p) => valeurs(p, 2, "note", 0).includes(33) },
-  ecoute("Une basse", "Écoute avec [Espace]."),
   { son: "Une basse", texte: "Ajoute un lowpass, un filtre qui coupe l'aigu : [Alt+P], puis [L].",
     ok: (p) => aLigne(p, 2, "filtre") },
   { son: "Une basse", texte: "Sur la ligne lowpass, fusionne les colonnes 1 à 4 ([Maj+→] trois fois, puis [Alt+F]) et écris [15 70] : le filtre s'ouvre en glissant tout le long du son.",
@@ -80,21 +72,18 @@ const BASE = [
       const k = caseEn(p, 2, "filtre", 0);
       return k && k.l >= 2 && Array.isArray(k.p[0].v) && k.p[0].v[0] < k.p[0].v[k.p[0].v.length - 1];
     } },
-  ecoute("Une basse", "Écoute avec [Espace] : le son s'ouvre."),
   { son: "Une basse", texte: "Recopie la basse en colonne 9 ([Ctrl+Espace] sur l'onde, [Ctrl+C], [Ctrl+V]), puis change sa note en [G1].",
     ok: (p) => sonEn(p, 2, 8) && valeurs(p, 2, "note", 8).includes(31) },
   { son: "Une mélodie", texte: "Dernière piste : [Alt+N], puis une ligne note avec [Alt+P] et [N].",
     ok: (p) => aLigne(p, 3, "note"), nom: [3, "Lead"] },
   { son: "Une mélodie", texte: "Écris quatre notes sur la ligne note, par exemple [E5] [Tab] [Tab] [G5]… [Tab] passe à la colonne suivante ; chaque note crée son son.",
     ok: (p) => (p.pistes[3] ? sons(p.pistes[3]).length >= 4 : false) },
-  ecoute("Une mélodie", "Écoute ta mélodie avec [Espace]."),
   { son: "Une mélodie", texte: "Ajoute du delay : [Alt+P], puis [E].", ok: (p) => aLigne(p, 3, "echo") },
   { son: "Une mélodie", texte: "Écris [40] dans la première case de delay, puis duplique-la vers la droite avec [Alt+D], plusieurs fois.",
     ok: (p) => {
       const ligne = p.pistes[3]?.lignes.echo;
       return ligne && fentes(ligne).filter((f) => f.v > 0).length >= 2;
     } },
-  ecoute("La boucle", "Lance toute la boucle avec [Espace]."),
 ];
 
 const pisteNommee = (projet, nom) => projet.pistes.find((x) => x.nom === nom);

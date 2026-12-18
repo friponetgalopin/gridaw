@@ -17,6 +17,24 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Boucle d'exemple d'Eliott, DM Mono partout, contours de cases, tutoriel sans écoutes (Claude, demandé par Eliott)
+
+- Fait : la boucle d'exemple est celle d'Eliott (32 colonnes, 110 bpm : kick, snare, rim et hat samplés dans
+  Drums, Bass, Arp). `exemple.js` garde son lien de partage (le texte après « # »), décodé et validé au chargement
+  comme un lien reçu (`await decoder(LIEN)` au niveau du module). Seul changement : « Piste 7 » renommée « Arp ».
+  Les tests qui s'appuyaient sur l'ancienne boucle utilisent la nouvelle.
+- Fait : le tutoriel rapide perd ses 11 étapes « écoute » (26 étapes) ; la première dit de laisser tourner la boucle.
+- Décision : police mono DM Mono (OFL, @fontsource/dm-mono 5.3.1, graisses 400 et 500) à la place d'IBM Plex Mono,
+  et pour toute l'interface. Inter reste pour les phrases à lire (tutoriel, aide, états vides). Maison Mono et
+  GT Pressura Mono, demandées, sont payantes (licence web) : écartées. Comparées dans la feuille : DM Mono (la plus
+  proche de Maison Mono), Space Mono (rétro, gras lourd), Martian Mono (trop large, la barre passe sur deux
+  lignes), Fragment Mono (une seule graisse).
+- Fait : un sample ne montre plus que sa forme dans la case d'onde (son nom reste dans la barre du haut et pour
+  les lecteurs d'écran). L'aire sous la courbe n'a plus de trait ; chaque partie posée est entourée d'un
+  rectangle fin. Le liseré gauche des cases d'onde est retiré (la bande de couleur du nom de piste reste).
+- Bug : sur téléphone, un message long dans la barre d'état élargissait toute la page ; la grille est bornée et
+  le message passe à la ligne.
+
 ## 2026-12-18 — Défilement au curseur, Alt+… après un clic sur un bouton (Claude, demandé par Eliott)
 
 - Fait : Ctrl+←/Origine amenaient la case sous la colonne des noms (collante) : `scroll-padding` sur `.cadre`

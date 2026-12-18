@@ -11,15 +11,15 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Plex Mono";
-  src: url("../fonts/plex-mono-400.woff2") format("woff2");
+  font-family: "DM Mono";
+  src: url("../fonts/dm-mono-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Plex Mono";
-  src: url("../fonts/plex-mono-600.woff2") format("woff2");
-  font-weight: 600;
+  font-family: "DM Mono";
+  src: url("../fonts/dm-mono-500.woff2") format("woff2");
+  font-weight: 500 700; /* le 600 des titres prend la graisse 500 plutôt qu'un gras imité */
   font-display: swap;
 }
 
@@ -52,7 +52,7 @@
     --piste-7: #00b4d8;
 
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --step--2: 0.6875rem;   /* 11px : parties d'une case splittée */
     --step--1: 0.8125rem;   /* 13px */
     --step-0: 1rem;          /* 16px : jamais moins sur un champ (zoom iOS) */
@@ -96,7 +96,7 @@
     min-height: 100svh;
     background: var(--color-paper);
     color: var(--color-ink);
-    font: var(--step-0) / 1.55 var(--font-sans);
+    font: var(--step-0) / 1.55 var(--font-mono);
     -webkit-font-smoothing: antialiased;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }

@@ -192,8 +192,8 @@ def test_lien_refuse_les_donnees_incoherentes(page):
         const essais = [
           (p) => (p.pas = 17),
           (p) => (p.pas = 513),
-          (p) => (p.pistes[1].lignes.note.cases[0].l = 5),
-          (p) => (p.pistes[1].lignes.note.cases[0].p[0].v = 500),
+          (p) => (p.pistes[5].lignes.note.cases[0].l = 5),
+          (p) => (p.pistes[5].lignes.note.cases[0].p[0].v = 500),
           (p) => (p.pistes[1].lignes.onde.cases[0].p[0].v = "<img>"),
           (p) => (p.pistes = "x"),
         ];
@@ -213,17 +213,20 @@ def test_groupe_membres_et_lien(page):
         """const p = e.boucleExemple();
         const g = p.pistes[0];
         const noms = gr.membresDe(p, g).map((x) => x.nom);
-        const dans = [1, 4].map((i) => gr.groupeDe(p, p.pistes[i])?.nom ?? null);
+        const dans = [1, 5].map((i) => gr.groupeDe(p, p.pistes[i])?.nom ?? null);
         const relu = s.valider(JSON.parse(JSON.stringify(p)));
         const refus = [
-          (q) => (q.pistes[0].membres = 6),
+          (q) => (q.pistes[0].membres = 7),
           (q) => q.pistes.splice(2, 0, { ...q.pistes[0], membres: 4 }),
         ].map((f) => {
           const q = JSON.parse(JSON.stringify(p)); f(q);
           try { s.valider(q); return false; } catch { return true; }
         });
         // un lien v1 : le groupe venait après ses pistes
-        const v1 = JSON.parse(JSON.stringify(p)); v1.v = 1; v1.pistes.splice(3, 0, v1.pistes.shift());
+        // (il n'avait pas de samples : ses ondes sont des sine)
+        const v1 = JSON.parse(JSON.stringify(p)); v1.v = 1; v1.samples = [];
+        for (const k of v1.pistes.flatMap((x) => x.lignes.onde?.cases ?? [])) for (const y of k.p) if (y.v) y.v = "sin";
+        v1.pistes.splice(4, 0, v1.pistes.shift());
         const ancien = s.valider(v1).pistes.map((x) => x.nom);
         const tete = (x) => x.param === m.ligneTete(x.piste);
         const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
@@ -231,20 +234,20 @@ def test_groupe_membres_et_lien(page):
           m.sons(g).map((x) => [x.debut, x.fin]), ancien, branches.slice(0, 7)];""",
     )
     noms, dans, membres, params, refus, sons, ancien, branches = res
-    assert noms == ["Kick", "Snare", "Hi-hat"]
+    assert noms == ["Kick", "Snare", "Rim", "Hat"]
     assert dans == ["Drums", None]
-    assert membres == 3 and params == ["filtre"]
+    assert membres == 4 and params == ["distorsion", "reverb", "echo"]
     assert refus == [True, True]
-    assert sons == [[0, 16]]
-    assert ancien == ["Drums", "Kick", "Snare", "Hi-hat", "Basse", "Lead"]
+    assert sons == [[0, 32]]
+    assert ancien == ["Drums", "Kick", "Snare", "Rim", "Hat", "Bass", "Arp"]
     assert branches == [
         "Drums",
         "├─ Kick",
-        "│  ├─ note",
-        "│  └─ volume",
         "├─ Snare",
-        "├─ Hi-hat",
-        "└─ filtre",
+        "├─ Rim",
+        "├─ Hat",
+        "│  └─ volume",
+        "├─ distorsion",
     ]
 
 
@@ -255,8 +258,8 @@ def test_groupes_de_groupes(page):
         const sel = await import("/static/js/tableur/selection.js");
         const p = e.boucleExemple();
         const lignes = (...ips) => sel.rangs(p).filter((x) => ips.includes(x.ip));
-        // Drums (tête) et Basse : groupés ensemble, au niveau de la feuille
-        pi.grouper(p, lignes(0, 4));
+        // Drums (tête) et Bass : groupés ensemble, au niveau de la feuille
+        pi.grouper(p, lignes(0, 5));
         const tout = p.pistes[0];
         const tete = (x) => x.param === m.ligneTete(x.piste);
         const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
@@ -277,16 +280,16 @@ def test_groupes_de_groupes(page):
         "Groupe 2",
         "├─ Drums",
         "│  ├─ Kick",
-        "│  │  ├─ note",
-        "│  │  └─ volume",
         "│  ├─ Snare",
-        "│  ├─ Hi-hat",
-        "│  └─ filtre",
-        "└─ Basse",
+        "│  ├─ Rim",
+        "│  ├─ Hat",
+        "│  │  └─ volume",
+        "│  ├─ distorsion",
+        "│  ├─ reverb",
     ]
-    assert noms == ["Groupe 2:6", "Drums:4", "Groupe 3:2", "Kick", "Snare", "Hi-hat", "Basse", "Lead"]
-    assert relu == [6, 4, 2, "-", "-", "-", "-", "-"]
-    assert apres == ["Groupe 2:3", "Drums:1", "Hi-hat", "Basse", "Lead"]
+    assert noms == ["Groupe 2:7", "Drums:5", "Groupe 3:2", "Kick", "Snare", "Rim", "Hat", "Bass", "Arp"]
+    assert relu == [7, 5, 2, "-", "-", "-", "-", "-", "-"]
+    assert apres == ["Groupe 2:4", "Drums:2", "Rim", "Hat", "Bass", "Arp"]
 
 
 def test_sample_se_joue_comme_un_enregistrement(page):
@@ -316,7 +319,7 @@ def test_sample_se_joue_comme_un_enregistrement(page):
               const q = structuredClone(p);
               const k = m.nouvellePiste(q, "Échantillon");
               for (const x of ["note", "volume"]) m.ajouterParam(q, k, x);
-              for (const [param, v] of [["note", note], ["onde", "S1"], ["volume", 100]]) {
+              for (const [param, v] of [["note", note], ["onde", posee.nom], ["volume", 100]]) {
                 k.lignes[param].cases.splice(0, l, { l, p: [{ v, w: 1 }] });
               }
               q.pistes = [k]; // seule
@@ -329,7 +332,7 @@ def test_sample_se_joue_comme_un_enregistrement(page):
             const c4 = await lecture(60, 8);
             const court = await lecture(48, 2);
             const q = JSON.parse(JSON.stringify(p));
-            q.samples[0].source.pistes[1].lignes.onde.cases[4].p[0].v = "S1"; // un sample qui se jouerait lui-même
+            q.samples[0].source.pistes[1].lignes.onde.cases[0].p[0].v = "S1"; // un sample qui se jouerait lui-même
             let refus = "";
             try { s.valider(q); } catch (err) { refus = err.message; }
             return { message, posee: [posee.nom, posee.lignes.onde.cases[0]],
@@ -337,12 +340,12 @@ def test_sample_se_joue_comme_un_enregistrement(page):
               relu: s.valider(JSON.parse(JSON.stringify(p))).samples.map((x) => x.nom), refus };
         }"""
     )
-    assert res["message"].startswith("S1 enregistré : 1,07 s, posé sur une nouvelle piste")
-    assert res["posee"] == ["S1", {"l": 8, "p": [{"v": "S1", "w": 1}]}]
+    assert res["message"].startswith("S5 enregistré : 1,09 s, posé sur une nouvelle piste")
+    assert res["posee"] == ["S5", {"l": 8, "p": [{"v": "S5", "w": 1}]}]
     # crête ramenée à celle d'une onde : à volume 100, aussi fort qu'un sinus (0,38 × gain de piste 0,64)
     assert abs(res["c3"] - 0.54) <= 0.06 and abs(res["c4"] - 0.27) <= 0.04 and res["fort"] > 0.2
     assert res["court"] < 0.001
-    assert res["relu"] == ["S1"] and "onde S1" in res["refus"]
+    assert res["relu"] == ["S1", "S2", "S3", "S4", "S5"] and "onde S1" in res["refus"]
 
 
 def test_note_facultative(page):
@@ -351,23 +354,23 @@ def test_note_facultative(page):
         """const pi = await import("/static/js/tableur/pistes.js");
         const bornes = (x) => m.sons(x).map((son) => `${son.debut}-${son.fin}`).join(" ");
         const p = e.boucleExemple();
-        const ch = p.pistes.find((x) => x.nom === "Hi-hat");
+        const ch = p.pistes.find((x) => x.nom === "Bass");
         const avant = bornes(ch);
         const message = pi.supprimerParam(ch, "note");
         const neutre = c.evaluateur(ch, "note", m.sons(ch)[0])(2.5);
         // un lien d'avant la v4 : la note découpait les sons, l'onde n'était posée qu'en colonne 1
         const v3 = JSON.parse(JSON.stringify(e.boucleExemple()));
         v3.v = 3;
-        v3.pistes.find((x) => x.nom === "Basse").lignes.onde.cases = [
-          { l: 1, p: [{ v: "sci", w: 1 }] }, { l: 15, p: [{ v: null, w: 1 }] }];
-        const basse = s.valider(v3).pistes.find((x) => x.nom === "Basse");
+        v3.pistes.find((x) => x.nom === "Bass").lignes.onde.cases = [
+          { l: 1, p: [{ v: "sci", w: 1 }] }, { l: 31, p: [{ v: null, w: 1 }] }];
+        const basse = s.valider(v3).pistes.find((x) => x.nom === "Bass");
         const ondes = basse.lignes.onde.cases.filter((k) => !m.estVide(k)).map((k) => k.p[0].v);
         return [avant === bornes(ch), message, neutre, gr.arbre(p).find((x) => x.piste === ch).param,
           bornes(basse), ondes, pi.supprimerParam(ch, "onde")];""",
     )
     assert res[0] and "jouent en C3" in res[1] and res[2] == 48 and res[3] == "onde"
-    assert res[4] == "0-3 4-6 6-8 8-11 12-14 14-16"
-    assert res[5] == ["sci", "tri", "tri", "tri", "tri", "tri"] and "obligatoire" in res[6]
+    assert res[4] == "0-4 10-14 26-30"
+    assert res[5] == ["sci", "tri", "tri"] and "obligatoire" in res[6]
 
 
 def test_decaler_dupliquer_et_onde_au_clavier(page):
