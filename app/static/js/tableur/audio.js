@@ -6,7 +6,7 @@
 
 import { CONV, arreterGroupes, automatiser, chaine, courbeDistorsion } from "./bus.js";
 import { evaluateur, segmentsOnde } from "./courbes.js";
-import { estGroupe, frequence, sons } from "./modele.js";
+import { PARAMS, estGroupe, frequence, sons } from "./modele.js";
 import { groupeDe } from "./groupes.js";
 
 /** Branche un nœud sur le circuit du groupe de la piste, ou sur le master ; rebranche s'il a changé. */
@@ -78,6 +78,10 @@ export function construireGraphe(ctx, projet) {
 }
 
 const gainPiste = (piste) => (piste.volume / 100) ** 2;
+const NIVEAU = 0.38; // un son à volume 100 : sa crête avant le bus de piste
+// Un sample est enregistré à l'entrée du master. Ce gain le rend tel quel quand il joue à volume neutre (50) sur
+// une piste à son volume de départ (80) : la sélection samplée et le sample sonnent pareil.
+const UNITE_SAMPLE = 1 / ((PARAMS.volume.defaut / 100) ** 2 * NIVEAU * gainPiste({ volume: 80 }));
 
 /** Le bus d'une piste, branché sur le circuit de son groupe ou sur le master (rebranché s'il change). */
 function bus(g, piste, projet) {
@@ -155,7 +159,7 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
   const vca = ctx.createGain();
   piloter(
     vca.gain,
-    sur("volume", (v, t) => (v / 100) ** 2 * 0.38 * Math.min(1, t / 0.003, (duree - t) / 0.006)),
+    sur("volume", (v, t) => (v / 100) ** 2 * NIVEAU * Math.min(1, t / 0.003, (duree - t) / 0.006)),
     quand,
     duree,
   );
@@ -228,7 +232,9 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
       src = ctx.createBufferSource();
       src.buffer = tampons.get(projet.samples?.find((s) => s.nom === seg.onde)?.cle) ?? null;
       piloter(src.playbackRate, courbe(note, seg.debut, seg.fin, d, (m) => 2 ** ((m - 48) / 12)), t0, d);
-      src.connect(porte);
+      const unite = ctx.createGain();
+      unite.gain.value = UNITE_SAMPLE;
+      src.connect(unite).connect(porte);
     } else {
       src = ctx.createOscillator();
       src.type = TYPES[seg.onde];

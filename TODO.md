@@ -41,6 +41,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [XS] Sampler une zone : les pistes d'origine jouent toujours, le son est doublé jusqu'à ce qu'on les vide
 - [x] [L] Tutoriel avancé (kick en couches, groupe, effet de groupe, sample), jeu de touches zqsd, menu Alt+P par
   lettre, Alt+D duplique comme Ctrl+B, noms anglais des ondes et effets (Eliott 2026-12-18)
+- [x] [S] Volume 50 par défaut ; un sample à 50 sort au même volume que la sélection samplée (Eliott 2026-12-18)
 - [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande
 - [ ] [XS] Jeu zqsd : un tutoriel écrit pour lui (aujourd'hui le texte classique, touches traduites, « Entrée puis écris »)
 - [ ] [S] Alt seul affiche la liste des opérations, comme une barre de menus (idée d'Eliott 2026-12-17 ; Alt+H en

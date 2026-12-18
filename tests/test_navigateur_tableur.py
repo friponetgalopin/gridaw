@@ -364,3 +364,33 @@ def test_decaler_dupliquer_et_onde_au_clavier(page):
         "Déjà contre la dernière colonne : rien à droite où dupliquer.",
     ]
     assert duplique.split()[4:8] == ["-", "car", "-", "-"]
+
+
+def test_sample_au_meme_volume_que_la_selection(page):
+    """Un sine samplé, rejoué à volume neutre (50) sur sa nouvelle piste, sort au même niveau que l'original."""
+    res = page.evaluate(
+        """async () => {
+            const m = await import("/static/js/tableur/modele.js");
+            const a = await import("/static/js/tableur/audio.js");
+            const sp = await import("/static/js/tableur/samples.js");
+            const p = m.nouveauProjet();
+            const k = p.pistes[0];
+            k.lignes.onde.cases.splice(0, 2, { l: 2, p: [{ v: "sin", w: 1 }] });
+            sp.sampler(p, [{ piste: k }], 0, 4);
+            await sp.preparer(p);
+            const niveau = async (pistes) => {
+              const q = { ...structuredClone(p), pistes };
+              const pas = a.dureePas(q);
+              const ctx = new OfflineAudioContext(2, Math.ceil(4 * pas * 44100), 44100);
+              const g = a.construireGraphe(ctx, q);
+              a.reglerPistes(g, q);
+              for (let c = 0; c < 4; c++) a.jouerColonne(g, q, c, c * pas);
+              const d = (await ctx.startRendering()).getChannelData(0);
+              return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length);
+            };
+            return [await niveau([p.pistes[0]]), await niveau([p.pistes[1]]), p.pistes[1].nom];
+        }"""
+    )
+    original, sample, nom = res
+    assert nom == "S1" and original > 0.01
+    assert abs(sample / original - 1) < 0.03

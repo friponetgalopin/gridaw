@@ -34,7 +34,7 @@ export const ONDES = [
 export const PARAMS = {
   onde: { nom: "onde", genre: "onde", obligatoire: true, defaut: "tri" },
   note: { nom: "note", menu: "n", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
-  volume: { nom: "volume", menu: "v", genre: "nombre", defaut: 40, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  volume: { nom: "volume", menu: "v", genre: "nombre", defaut: 50, min: 0, max: 100, pas: 10, pasMaj: 1 },
   filtre: { nom: "lowpass", menu: "l", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 10, pasMaj: 1 },
   passehaut: { nom: "highpass", menu: "h", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   resonance: { nom: "resonance", menu: "q", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },

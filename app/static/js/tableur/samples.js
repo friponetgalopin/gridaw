@@ -2,7 +2,8 @@
 // Les samples. Sampler une zone fige ce qu'on y entend. Le projet garde les pistes de la zone telles qu'elles
 // étaient (l'audio serait trop lourd pour le lien) et le son est recalculé une fois au chargement. Ensuite, un
 // sample se joue comme un enregistrement : à son tempo d'origine, coupé net au bord de la zone et au bout de sa case.
-// Sa crête est ramenée à celle d'une onde : à volume égal, il sonne aussi fort qu'un sinus.
+// Il est enregistré à l'entrée du master (sans son gain ni son compresseur, qu'il retraverse en jouant) : à volume
+// 50, il sonne comme la sélection samplée (audio.js, UNITE_SAMPLE).
 
 import { construireGraphe, dureePas, jouerColonne, reglerPistes, tampons } from "./audio.js";
 import { ancetres, descendants } from "./groupes.js";
@@ -68,15 +69,15 @@ async function calculer(sample, samples) {
   // on joue depuis la colonne 1 pour entendre ce qui sonne encore au début de la zone, puis on coupe
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(source.fin * pas * TAUX)), TAUX);
   const g = construireGraphe(ctx, projet);
+  g.master.disconnect();
+  g.master.gain.value = 1;
+  g.master.connect(ctx.destination);
   reglerPistes(g, projet);
   for (let c = 0; c < source.fin; c++) jouerColonne(g, projet, c, c * pas);
   const tout = await ctx.startRendering();
   const d0 = Math.min(tout.length - 1, Math.floor(source.debut * pas * TAUX));
   const buf = new AudioBuffer({ numberOfChannels: 2, length: tout.length - d0, sampleRate: TAUX });
-  const voies = [0, 1].map((ch) => tout.getChannelData(ch).subarray(d0));
-  let crete = 0;
-  for (const v of voies) for (let i = 0; i < v.length; i++) crete = Math.max(crete, Math.abs(v[i]));
-  voies.forEach((v, ch) => buf.copyToChannel(crete > 0 ? v.map((x) => x / crete) : v, ch));
+  for (let ch = 0; ch < 2; ch++) buf.copyToChannel(tout.getChannelData(ch).subarray(d0), ch);
   tampons.set(sample.cle, buf);
   return buf;
 }

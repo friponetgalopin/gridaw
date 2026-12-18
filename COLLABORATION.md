@@ -17,6 +17,16 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Volume 50 par défaut, sample au même volume que la sélection (Claude, demandé par Eliott)
+
+- Fait : le volume par défaut d'un son passe de 40 à 50. Un sample joué à volume 50 sort au même niveau que la
+  sélection d'où il vient (mesuré : sine seule identique, groupe Drums de l'exemple +5 %).
+- Comment : le rendu du sample s'enregistre à l'entrée du master (gain 1, sans compresseur, plus de normalisation
+  au pic). À la lecture, le sample passe par un gain qui annule volume 50, niveau des voix et bus de piste à 80
+  (`UNITE_SAMPLE` dans audio.js) : sample + volume 50 + piste 80 = la sélection telle qu'elle sortait.
+- Limites : le sample garde les effets de groupe ; posé dans le même groupe, il les reçoit deux fois. Les sons sans
+  ligne volume jouent 2 dB plus fort qu'avant (anciens liens compris).
+
 ## 2026-12-18 — Tutoriel avancé, jeu zqsd, Alt+D duplique, noms anglais (Claude, demandé par Eliott)
 
 - Noms : les ondes s'appellent sine, triangle, square, saw, noise ; les effets lowpass, highpass, resonance, pan,
