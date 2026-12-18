@@ -21,7 +21,5 @@ const LIEN = [
   "BaX_v2Uz0dF5Ebc5g6WYblAI_M2TkxDvpDfhXu7GODSIy_U_",
 ].join("");
 
-const BOUCLE = await decoder(LIEN);
-
-/** Une copie neuve de la boucle d'exemple. */
-export const boucleExemple = () => structuredClone(BOUCLE);
+/** La boucle d'exemple, décodée à la demande : un échec ne touche que le bouton, pas le chargement de la page. */
+export const boucleExemple = () => decoder(LIEN);

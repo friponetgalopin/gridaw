@@ -20,8 +20,8 @@ Format d'une entrée :
 ## 2026-12-18 — Boucle d'exemple d'Eliott, DM Mono partout, contours de cases, tutoriel sans écoutes (Claude, demandé par Eliott)
 
 - Fait : la boucle d'exemple est celle d'Eliott (32 colonnes, 110 bpm : kick, snare, rim et hat samplés dans
-  Drums, Bass, Arp). `exemple.js` garde son lien de partage (le texte après « # »), décodé et validé au chargement
-  comme un lien reçu (`await decoder(LIEN)` au niveau du module). Seul changement : « Piste 7 » renommée « Arp ».
+  Drums, Bass, Arp). `exemple.js` garde son lien de partage (le texte après « # »), décodé et validé au clic sur
+  « Boucle d'exemple » comme un lien reçu ; s'il échoue, la feuille ne bouge pas et un message le dit. Seul changement : « Piste 7 » renommée « Arp ».
   Les tests qui s'appuyaient sur l'ancienne boucle utilisent la nouvelle.
 - Fait : le tutoriel rapide perd ses 11 étapes « écoute » (26 étapes) ; la première dit de laisser tourner la boucle.
 - Décision : police mono DM Mono (OFL, @fontsource/dm-mono 5.3.1, graisses 400 et 500) à la place d'IBM Plex Mono,

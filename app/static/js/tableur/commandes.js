@@ -143,10 +143,16 @@ $("clavier").addEventListener("change", (e) => {
     ? "Clavier zqsd : une lettre par opération, Z Q S D pour bouger, Entrée pour écrire. Le bouton ? les liste."
     : "Clavier classique : Alt+lettre pour les opérations, les flèches pour bouger. Le bouton ? les liste.");
 });
-$("exemple").addEventListener("click", () => {
+$("exemple").addEventListener("click", async () => {
+  let projet;
+  try {
+    projet = await boucleExemple();
+  } catch {
+    return dire("La boucle d'exemple n'a pas pu s'ouvrir dans ce navigateur. Ta feuille n'a pas bougé.", true);
+  }
   if (tuto.ouvert) tuto.fermer();
   muter(() => {
-    app.projet = boucleExemple();
+    app.projet = projet;
     return "Boucle d'exemple ouverte. Espace pour l'écouter ; Ctrl+Z pour retrouver ta feuille.";
   });
   feuille.focus();

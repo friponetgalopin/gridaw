@@ -165,7 +165,7 @@ def test_valeur_neutre_sans_ligne(page):
 def test_lien_de_partage_aller_retour(page):
     res = js(
         page,
-        """const p = e.boucleExemple();
+        """const p = await e.boucleExemple();
         const lien = await s.encoder(p);
         const relu = await s.decoder(lien);
         return [JSON.stringify(relu) === JSON.stringify(s.valider(p)), lien.length < 3000];""",
@@ -188,7 +188,7 @@ def test_ternaire_et_colonnes_libres(page):
 def test_lien_refuse_les_donnees_incoherentes(page):
     erreurs = js(
         page,
-        """const bon = s.valider(e.boucleExemple());
+        """const bon = s.valider(await e.boucleExemple());
         const essais = [
           (p) => (p.pas = 17),
           (p) => (p.pas = 513),
@@ -203,14 +203,14 @@ def test_lien_refuse_les_donnees_incoherentes(page):
         });""",
     )
     assert erreurs == [True] * 6
-    nom = 'const p = e.boucleExemple(); p.pistes[0].nom = "x".repeat(99); return s.valider(p).pistes[0].nom.length'
-    assert js(page, nom) == 24
+    nom = 'const p = await e.boucleExemple(); p.pistes[0].nom = "x".repeat(99); return s.valider(p).pistes[0].nom'
+    assert len(js(page, nom)) == 24
 
 
 def test_groupe_membres_et_lien(page):
     res = js(
         page,
-        """const p = e.boucleExemple();
+        """const p = await e.boucleExemple();
         const g = p.pistes[0];
         const noms = gr.membresDe(p, g).map((x) => x.nom);
         const dans = [1, 5].map((i) => gr.groupeDe(p, p.pistes[i])?.nom ?? null);
@@ -256,7 +256,7 @@ def test_groupes_de_groupes(page):
         page,
         """const pi = await import("/static/js/tableur/pistes.js");
         const sel = await import("/static/js/tableur/selection.js");
-        const p = e.boucleExemple();
+        const p = await e.boucleExemple();
         const lignes = (...ips) => sel.rangs(p).filter((x) => ips.includes(x.ip));
         // Drums (tête) et Bass : groupés ensemble, au niveau de la feuille
         pi.grouper(p, lignes(0, 5));
@@ -302,7 +302,7 @@ def test_sample_se_joue_comme_un_enregistrement(page):
             const e = await import("/static/js/tableur/exemple.js");
             const sp = await import("/static/js/tableur/samples.js");
             const s = await import("/static/js/tableur/partage.js");
-            const p = e.boucleExemple();
+            const p = await e.boucleExemple();
             const snare = p.pistes.find((x) => x.nom === "Snare");
             const message = sp.sampler(p, [{ piste: snare }], 0, 8);
             const posee = p.pistes.at(-1);
@@ -353,13 +353,13 @@ def test_note_facultative(page):
         page,
         """const pi = await import("/static/js/tableur/pistes.js");
         const bornes = (x) => m.sons(x).map((son) => `${son.debut}-${son.fin}`).join(" ");
-        const p = e.boucleExemple();
+        const p = await e.boucleExemple();
         const ch = p.pistes.find((x) => x.nom === "Bass");
         const avant = bornes(ch);
         const message = pi.supprimerParam(ch, "note");
         const neutre = c.evaluateur(ch, "note", m.sons(ch)[0])(2.5);
         // un lien d'avant la v4 : la note découpait les sons, l'onde n'était posée qu'en colonne 1
-        const v3 = JSON.parse(JSON.stringify(e.boucleExemple()));
+        const v3 = JSON.parse(JSON.stringify(await e.boucleExemple()));
         v3.v = 3;
         v3.pistes.find((x) => x.nom === "Bass").lignes.onde.cases = [
           { l: 1, p: [{ v: "sci", w: 1 }] }, { l: 31, p: [{ v: null, w: 1 }] }];
