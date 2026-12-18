@@ -9,7 +9,7 @@ import { arbre } from "./groupes.js";
 /** Lignes visibles, de haut en bas (voir arbre). La ligne de tête d'un groupe n'a pas de cases à elle : une
  *  ligne vide, recréée à chaque fois. */
 export function rangs(projet) {
-  return arbre(projet).map((x) => ({ ...x, ligne: x.param === "resume" ? ligneVide(projet.pas, x.param) : x.piste.lignes[x.param] }));
+  return arbre(projet).map((x) => ({ ...x, ligne: x.param === "resume" ? ligneVide(projet.pas) : x.piste.lignes[x.param] }));
 }
 
 export const centre = (f) => (f.debut + f.fin) / 2;

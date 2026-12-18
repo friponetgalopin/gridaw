@@ -42,6 +42,10 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [L] Tutoriel avancé (kick en couches, groupe, effet de groupe, sample), jeu de touches zqsd, menu Alt+P par
   lettre, Alt+D duplique comme Ctrl+B, noms anglais des ondes et effets (Eliott 2026-12-18)
 - [x] [S] Volume 50 par défaut ; un sample à 50 sort au même volume que la sélection samplée (Eliott 2026-12-18)
+- [x] [M] Plusieurs valeurs par case qui glissent, split = saut, plus de glissé/escalier ; menu Alt+P groupé ;
+  aire sous la courbe à la place du dégradé (Eliott 2026-12-18)
+- [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal
+- [ ] [S] Pente plus rapide au début (exponentielle) si les kicks demandent encore trop de valeurs
 - [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande
 - [ ] [XS] Jeu zqsd : un tutoriel écrit pour lui (aujourd'hui le texte classique, touches traduites, « Entrée puis écris »)
 - [ ] [S] Alt seul affiche la liste des opérations, comme une barre de menus (idée d'Eliott 2026-12-17 ; Alt+H en

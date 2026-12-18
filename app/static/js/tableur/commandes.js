@@ -43,6 +43,12 @@ export function samplerSel() {
   feuille.focus();
 }
 
+const FAMILLES = [
+  ["Base", ["volume", "note"]],
+  ["Filtre", ["filtre", "passehaut", "resonance"]],
+  ["Effets", ["pan", "distorsion", "reverb", "echo"]],
+];
+
 export function ouvrirMenuParam(ip) {
   const piste = app.projet.pistes[ip];
   const menu = $("menu-param");
@@ -51,24 +57,34 @@ export function ouvrirMenuParam(ip) {
   const titre = document.createElement("h2");
   titre.textContent = liste.length ? `Ajouter à ${piste.nom}` : `${piste.nom} a déjà tous les paramètres.`;
   menu.append(titre);
-  for (const param of liste) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.touche = PARAMS[param].menu;
-    b.append(`${PARAMS[param].nom} `, touches(PARAMS[param].menu.toUpperCase()));
-    b.addEventListener("click", () => {
-      menu.hidePopover();
-      muter(() => pistes.ajouter(app.projet, piste, param));
-      const r = app.rs.findIndex((x) => x.piste === piste && x.param === param);
-      if (r >= 0) app.curseur = app.ancre = { r, t: app.curseur.t };
-      marquer();
-      feuille.focus();
-    });
-    menu.append(b);
+  for (const [famille, params] of FAMILLES) {
+    const dedans = params.filter((x) => liste.includes(x));
+    if (!dedans.length) continue;
+    const t = document.createElement("h3");
+    t.textContent = famille;
+    menu.append(t);
+    for (const param of dedans) menu.append(boutonParam(menu, piste, param));
   }
   menu.showPopover();
   /** @type {HTMLElement | null} */ (menu.querySelector("button"))?.focus();
 }
+
+function boutonParam(menu, piste, param) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.touche = PARAMS[param].menu;
+  b.append(`${PARAMS[param].nom} `, touches(PARAMS[param].menu.toUpperCase()));
+  b.addEventListener("click", () => {
+    menu.hidePopover();
+    muter(() => pistes.ajouter(app.projet, piste, param));
+    const r = app.rs.findIndex((x) => x.piste === piste && x.param === param);
+    if (r >= 0) app.curseur = app.ancre = { r, t: app.curseur.t };
+    marquer();
+    feuille.focus();
+  });
+  return b;
+}
+
 $("menu-param").addEventListener("keydown", (e) => {
   const boutons = [...$("menu-param").querySelectorAll("button")];
   // une lettre ajoute la ligne qu'elle désigne

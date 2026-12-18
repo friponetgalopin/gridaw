@@ -1,7 +1,7 @@
 // @ts-check
 // Panneau latéral : tous les paramètres du son sous le curseur d'un coup d'œil, puis les réglages de sa piste.
 
-import { points } from "./courbes.js";
+import { parties } from "./courbes.js";
 import { PALETTE, PARAMS, estGroupe, sonA, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
 import { dessinerApercu } from "./rendu.js";
@@ -18,7 +18,7 @@ function el(tag, cls = "", attrs = {}, texte = "") {
 
 function resume(piste, param, son) {
   const def = PARAMS[param];
-  const vals = points(piste.lignes[param], son).map((p) => p.v);
+  const vals = parties(piste.lignes[param], son).flatMap((p) => [p.v].flat());
   if (!vals.length) return `${texteValeur(param, def.defaut)}, neutre`;
   const uniques = vals.filter((v, i) => i === 0 || v !== vals[i - 1]);
   const textes = uniques.map((v) => texteValeur(param, v));
@@ -53,9 +53,6 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
       const def = PARAMS[p];
       const ligne = el("div", `param${p === param ? " actif" : ""}`);
       const nom = el("span", "param-nom", {}, def.nom);
-      if (def.genre !== "onde") {
-        nom.append(el("span", "param-mode", {}, piste.lignes[p].mode === "glisse" ? " glissé" : " escalier"));
-      }
       ligne.append(nom, el("span", "param-valeur", {}, resume(piste, p, son)));
       if (def.genre !== "onde") {
         const c = el("canvas", "param-courbe", { "aria-hidden": "true" });

@@ -111,10 +111,6 @@
   }
   .depli svg { transition: rotate 0.15s var(--ease); }
   .depli[aria-expanded="false"] svg { rotate: -90deg; }
-  .mode-courbe { font: var(--step--2) var(--font-mono); color: var(--color-mute); place-items: center; }
-  /* sur téléphone, la colonne des noms est étroite */
-  .mode-courbe { display: none; }
-  @media (min-width: 48rem) { .mode-courbe { display: grid; } }
   /* la hiérarchie dans la colonne des noms, en branches de `tree` */
   .arbre { flex: none; align-self: stretch; display: flex; margin-block: -1px; }
   .arbre > span { position: relative; width: 14px; }
@@ -139,6 +135,7 @@
     text-shadow: 0 0 2px var(--color-paper), 0 0 2px var(--color-paper);  /* la courbe passe sous le chiffre */
     & + .partie { border-left: 1px dashed var(--color-line); }
     &.nombre { justify-content: flex-end; }  /* comme un tableur : les nombres à droite */
+    & > .valeur { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     &.onde { justify-content: center; }
     &.sel { background: var(--color-accent-voile); }
     &.curseur { outline: 2px solid var(--color-accent); outline-offset: -2px; background: var(--color-accent-voile); }
@@ -177,7 +174,6 @@
   .param-nom { color: var(--color-mute); }
   .param-valeur { font-family: var(--font-mono); text-align: right; }
   .param-courbe { grid-column: 1 / -1; width: 100%; height: 28px; margin-top: var(--space-1); }
-  .param-mode { font-size: var(--step--2); color: var(--color-mute); }
   .vide-son { color: var(--color-mute); }
 
   .reglages { display: grid; gap: var(--space-3); }
@@ -227,6 +223,7 @@
     display: none; min-width: 14rem;
     &:popover-open { display: grid; gap: var(--space-1); }
     & h2 { font-size: var(--step--1); color: var(--color-mute); font-weight: 400; padding: var(--space-1) var(--space-2); }
+    & h3 { font-size: var(--step--2); color: var(--color-mute); font-weight: 400; padding: var(--space-2) var(--space-2) 0; }
     & button { text-align: left; min-height: 36px; padding-inline: var(--space-2); border: 0; background: none; cursor: pointer; }
     & button:hover, & button:focus-visible { background: var(--color-accent-voile); }
   }

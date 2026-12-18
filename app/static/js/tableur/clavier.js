@@ -103,7 +103,6 @@ function operation(nom, r) {
     s: splitter,
     f: () => muter(ed.fusionnerSel),
     d: () => deplacer(ed.dupliquer, c1 - c0),
-    m: () => muter(ed.basculerMode),
     a: samplerSel,
   };
   return ops[nom];
@@ -123,7 +122,7 @@ function faire(nom, e, r) {
 // Entrée l'ouvre (un chiffre aussi). Les Alt+lettre du jeu classique marchent toujours.
 const ZQSD_BOUGER = { z: "ArrowUp", q: "ArrowLeft", s: "ArrowDown", d: "ArrowRight" };
 const ZQSD = { e: "monter", a: "baisser", w: "gauche", x: "droite", t: "s", b: "d", r: "a", k: "x" };
-for (const l of "npgocfm") ZQSD[l] = l;
+for (const l of "npgocf") ZQSD[l] = l;
 const ALT_FLECHES = { ArrowUp: "monter", ArrowDown: "baisser", ArrowLeft: "gauche", ArrowRight: "droite" };
 
 // La lettre d'une touche, quelle que soit la disposition (AZERTY : la touche A a le code KeyQ). Sur Mac, Option+A

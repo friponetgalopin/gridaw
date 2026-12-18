@@ -17,6 +17,22 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Plusieurs valeurs par case, plus de glissé/escalier, courbe remplie (Claude, demandé par Eliott)
+
+- Décision (Eliott) : une partie tient une valeur (statique) ou plusieurs, tapées séparées d'un espace
+  (`100 30 0`, `B3 G1`). Elles glissent toujours, en ligne droite : la première au début de la partie, la dernière
+  à la fin, les autres réparties entre les deux. Pour un saut, on splitte : d'une partie à l'autre, la valeur
+  saute. Le mode glissé/escalier et Alt+M (M en zqsd) disparaissent. Une onde reste une seule valeur.
+- Fait : splitter ou couper une pente garde le son (chaque moitié reçoit son bout de pente). Fusionner : un vide
+  prolonge la dernière valeur de la pente d'avant. Alt+↑/↓ monte toutes les valeurs d'une pente.
+- Données : `Partie.v` peut être une liste de 2 à 8 nombres ; `Ligne.mode` supprimé ; projet en v5. Un lien
+  d'avant (v4 et moins) : dans une ligne qui glissait, les valeurs d'une même case deviennent une seule pente ; les
+  glissés d'une case à l'autre (le filtre des Drums d'avant, par exemple) deviennent des paliers.
+- Dessin : le dégradé de fond est remplacé par l'aire sous la courbe de chaque partie posée (nombres et notes),
+  bordée d'un trait fin ; l'onde garde son aplat. Une valeur trop longue pour sa case finit en « … ».
+- Menu Alt+P : petits titres Base (volume, note), Filtre (lowpass, highpass, resonance), Effets (le reste).
+- Tutoriels réécrits : 37 et 27 étapes, kick avec `C3 C1`, snare `50 0`, corps `B3 C2 G1`, clic `80 0` splitté.
+
 ## 2026-12-18 — Volume 50 par défaut, sample au même volume que la sélection (Claude, demandé par Eliott)
 
 - Fait : le volume par défaut d'un son passe de 40 à 50. Un sample joué à volume 50 sort au même niveau que la

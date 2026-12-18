@@ -53,7 +53,7 @@ def test_valeurs_bornees_et_messages(page):
 def test_couper_garde_chaque_partie_a_sa_place(page):
     cases = js(
         page,
-        """const l = { mode: "glisse", cases: [{ l: 2, p: [{ v: 100, w: 1 }, { v: 0, w: 1 }] }, m.caseVide(2)] };
+        """const l = { cases: [{ l: 2, p: [{ v: 100, w: 1 }, { v: 0, w: 1 }] }, m.caseVide(2)] };
         m.couper(l, 1);
         return l.cases.map((k) => [k.l, k.p.map((x) => x.v)]);""",
     )
@@ -95,20 +95,61 @@ def test_split_limite(page):
     assert js(page, 'const l = m.ligneVide(1, "note"); let n = 0; while (m.splitter(l, 0, 0)) n++; return n') == 7
 
 
-def test_courbe_bornee_au_son(page):
+def test_une_partie_glisse_deux_parties_sautent(page):
     res = js(
         page,
         """const p = m.nouveauProjet(); const k = p.pistes[0];
         m.ajouterParam(p, k, "volume");
-        k.lignes.onde.cases[0].p[0].v = "sin";
-        k.lignes.volume.cases[0] = { l: 1, p: [{ v: 100, w: 0.5 }, { v: 0, w: 0.5 }] };
+        k.lignes.onde.cases[0] = { l: 2, p: [{ v: "sin", w: 1 }] };
+        k.lignes.onde.cases.splice(1, 1);
+        k.lignes.volume.cases[0] = { l: 1, p: [{ v: [100, 30, 0], w: 1 }] };
         const son = m.sons(k)[0];
         const f = c.evaluateur(k, "volume", son);
-        k.lignes.volume.mode = "escalier";
+        k.lignes.volume.cases[0] = { l: 1, p: [{ v: 100, w: 0.5 }, { v: 0, w: 0.5 }] };
         const g = c.evaluateur(k, "volume", son);
-        return [m.sons(k).length, f(0), Math.round(f(0.5)), f(0.99), g(0.4), g(0.6)];""",
+        return [f(0), f(0.5), f(0.75), f(1), f(1.5), g(0.4), g(0.6)];""",
     )
-    assert res == [1, 100, 50, 0, 100, 0]
+    # la pente va du début à la fin de sa partie, puis la valeur tient ; deux parties sautent
+    assert res == [100, 30, 15, 0, 0, 100, 0]
+
+
+def test_plusieurs_valeurs_dans_une_case(page):
+    res = js(
+        page,
+        """return [m.lireValeur("volume", "100 30  0").v, m.lireValeur("note", "B3 G1").v,
+        "erreur" in m.lireValeur("onde", "sine saw"), "erreur" in m.lireValeur("volume", "100 fort"),
+        m.texteValeur("note", [59, 31])];""",
+    )
+    assert res == [[100, 30, 0], [59, 31], True, True, "B3 G1"]
+
+
+def test_couper_une_pente_ne_change_pas_le_son(page):
+    res = js(
+        page,
+        """const l = { cases: [{ l: 2, p: [{ v: [100, 0], w: 1 }] }, m.caseVide(2)] };
+        m.couper(l, 1);
+        const coupe = l.cases.slice(0, 2).map((k) => k.p[0].v);
+        const sp = { cases: [{ l: 1, p: [{ v: [100, 30, 0], w: 1 }] }] };
+        m.splitter(sp, 0, 0);
+        const f = { cases: [{ l: 1, p: [{ v: [100, 0], w: 1 }] }, m.caseVide(1)] };
+        m.fusionner(f, 0, 2);
+        return [coupe, sp.cases[0].p.map((x) => x.v), f.cases[0].p.map((x) => x.v)];""",
+    )
+    assert res == [[[100, 50], [50, 0]], [[100, 30], [30, 0]], [[100, 0], 0]]
+
+
+def test_ancien_lien_glisse_devient_une_pente(page):
+    res = js(
+        page,
+        """const p = m.nouveauProjet(); const k = p.pistes[0];
+        m.ajouterParam(p, k, "volume"); m.ajouterParam(p, k, "note");
+        const deux = (a, b) => ({ l: 1, p: [{ v: a, w: 0.5 }, { v: b, w: 0.5 }] });
+        k.lignes.volume = { mode: "glisse", cases: [deux(100, 0), ...k.lignes.volume.cases.slice(1)] };
+        k.lignes.note = { mode: "escalier", cases: [deux(48, 24), ...k.lignes.note.cases.slice(1)] };
+        const v = s.valider({ ...p, v: 4 }).pistes[0].lignes;
+        return [v.volume.cases[0].p.map((x) => x.v), v.note.cases[0].p.map((x) => x.v), "mode" in v.volume];""",
+    )
+    assert res == [[[100, 0]], [48, 24], False]
 
 
 def test_valeur_neutre_sans_ligne(page):

@@ -3,7 +3,7 @@
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
 import { segmentsOnde } from "./courbes.js";
-import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, MAX_SAMPLES, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
+import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, MAX_SAMPLES, MAX_VALEURS, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
 
@@ -52,12 +52,22 @@ const entier = (x, a, b) => (Number.isInteger(x) && x >= a && x <= b ? x : echec
 function valeur(param, v, noms) {
   if (v === null) return null;
   const def = PARAMS[param];
+  if (Array.isArray(v) && def.genre !== "onde") {
+    return v.length >= 2 && v.length <= MAX_VALEURS ? v.map((x) => valeur(param, x, noms)) : echec("liste de valeurs");
+  }
   if (def.genre === "note") return entier(v, def.min, def.max);
   if (def.genre === "onde") return ONDES.some((o) => o.id === v) || noms.includes(v) ? v : echec(`onde ${v}`);
   return typeof v === "number" && Number.isFinite(v) ? borner(Math.round(v), def.min, def.max) : echec(`nombre ${v}`);
 }
 
-function ligne(param, brut, pas, noms) {
+/** Avant la v5, une ligne glissait d'une partie à l'autre (sauf en « escalier ») : les parties posées d'une case
+ *  deviennent une seule partie qui glisse par toutes leurs valeurs. Les glissés d'une case à l'autre sont perdus. */
+function fondre(k) {
+  const vs = k.p.map((x) => x.v).filter((v) => v !== null);
+  return vs.length >= 2 ? { l: k.l, p: [{ v: vs.slice(0, MAX_VALEURS), w: 1 }] } : k;
+}
+
+function ligne(param, brut, pas, noms, version) {
   if (!brut || !Array.isArray(brut.cases)) echec("ligne");
   const cases = brut.cases.map((k) => {
     const l = entier(k?.l, 1, pas);
@@ -69,7 +79,8 @@ function ligne(param, brut, pas, noms) {
     return { l, p };
   });
   if (cases.reduce((s, k) => s + k.l, 0) !== pas) echec("longueur de ligne");
-  return { mode: brut.mode === "escalier" ? "escalier" : "glisse", cases };
+  const glissait = version < 5 && brut.mode !== "escalier" && PARAMS[param].genre !== "onde";
+  return { cases: glissait ? cases.map(fondre) : cases };
 }
 
 /** v1 (le premier jour des groupes) : un groupe suivait ses pistes ; depuis la v2, il les précède. */
@@ -95,7 +106,7 @@ function ondeDepuisNote(lignes) {
     const segments = segmentsOnde({ lignes }, son).slice(0, MAX_PARTIES);
     return { l: k.l, p: segments.map((x) => ({ v: x.onde, w: (x.fin - x.debut) / k.l })) };
   });
-  lignes.onde = { mode: "escalier", cases };
+  lignes.onde = { cases };
 }
 
 /** Les samples, dans l'ordre : chacun ne peut jouer que ceux d'avant lui. Remplit noms au passage. */
@@ -137,7 +148,7 @@ export function valider(brut, noms = null, version = brut?.v ?? 1) {
     const permis = groupe ? EFFETS_GROUPE : ORDRE;
     const params = permis.filter((x) => (!groupe && OBLIGATOIRES.includes(x)) || (Array.isArray(p.params) && p.params.includes(x)));
     const lignes = {};
-    for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas, permisSamples);
+    for (const x of params) lignes[x] = ligne(x, p.lignes?.[x], pas, permisSamples, version);
     if (version < 4 && lignes.note) ondeDepuisNote(lignes);
     const piste = {
       id: `p${i + 1}`,
@@ -152,5 +163,5 @@ export function valider(brut, noms = null, version = brut?.v ?? 1) {
   });
   const n = pistes.filter((p) => !("membres" in p)).length;
   if (n < 1 || n > 16 || pistes.length - n > 16) echec("nombre de pistes ou de groupes");
-  return { v: 4, tempo, pas, temps, pistes, samples: liste };
+  return { v: 5, tempo, pas, temps, pistes, samples: liste };
 }

@@ -1,64 +1,31 @@
 // @ts-check
-// Courbes automatiques. Chaque partie posée donne un point au milieu de sa partie ; la courbe relie les points
-// d'un même son et ne franchit jamais ses bords. En « glissé », raccord en cosinus entre deux points (départ et
-// arrivée en douceur) ; en « escalier », chaque valeur tient sur toute sa partie. Un son sans valeur posée prend
-// la valeur neutre du paramètre.
+// Courbes automatiques. Une partie tient sa valeur, ou glisse en ligne droite de sa première valeur (à son début)
+// à sa dernière (à sa fin), les autres réparties entre les deux ; d'une partie à l'autre, la valeur saute. Une
+// partie vide prolonge la valeur d'avant (celle d'après au début d'un son). Un son sans valeur posée prend la
+// valeur neutre du paramètre.
 
-import { PARAMS, fentes } from "./modele.js";
+import { PARAMS, fentes, valeurA } from "./modele.js";
 
-/** Points d'une ligne pendant un son : { t (milieu), a (début de partie), v }, bornés au son. */
-export function points(ligne, son) {
-  const out = [];
-  for (const f of fentes(ligne)) {
-    if (f.v === null || f.fin <= son.debut || f.debut >= son.fin) continue;
-    const a = Math.max(f.debut, son.debut);
-    const b = Math.min(f.fin, son.fin);
-    out.push({ t: (a + b) / 2, a, v: f.v });
-  }
-  return out;
-}
+/** Parties posées d'une ligne qui touchent le son, avec leurs vrais bords (une pente ne dépend pas du son). */
+export const parties = (ligne, son) => fentes(ligne).filter((f) => f.v !== null && f.fin > son.debut && f.debut < son.fin);
 
 /** Fonction t (colonnes) → valeur du paramètre pendant le son. */
 export function evaluateur(piste, param, son) {
   const ligne = piste.lignes[param];
-  const def = PARAMS[param];
-  const pts = ligne ? points(ligne, son) : [];
-  if (!pts.length) {
-    return () => def.defaut;
-  }
-  const escalier = !ligne || ligne.mode === "escalier" || def.genre === "onde";
+  const ps = ligne ? parties(ligne, son) : [];
+  if (!ps.length) return () => PARAMS[param].defaut;
   return (t) => {
-    if (escalier) {
-      let v = pts[0].v;
-      for (const p of pts) if (p.a <= t + 1e-9) v = p.v;
-      return v;
-    }
-    if (t <= pts[0].t) return pts[0].v;
-    for (let i = 1; i < pts.length; i++) {
-      const p0 = pts[i - 1];
-      const p1 = pts[i];
-      if (t <= p1.t) {
-        const x = (t - p0.t) / (p1.t - p0.t);
-        return p0.v + (p1.v - p0.v) * (1 - Math.cos(Math.PI * x)) / 2;
-      }
-    }
-    return pts[pts.length - 1].v;
+    let f = ps[0];
+    for (const p of ps) if (p.debut <= t + 1e-9) f = p;
+    return valeurA(f.v, (t - f.debut) / (f.fin - f.debut));
   };
-}
-
-/** n valeurs régulièrement réparties sur la durée du son (bords compris). */
-export function echantillonner(piste, param, son, n) {
-  const f = evaluateur(piste, param, son);
-  const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) out[i] = f(son.debut + ((son.fin - son.debut) * i) / (n - 1));
-  return out;
 }
 
 /** Plages d'onde constante pendant le son : [{ debut, fin, onde }]. */
 export function segmentsOnde(piste, son) {
   const f = evaluateur(piste, "onde", son);
   const bords = new Set([son.debut, son.fin]);
-  for (const p of points(piste.lignes.onde, son)) bords.add(p.a);
+  for (const p of parties(piste.lignes.onde, son)) bords.add(Math.max(p.debut, son.debut));
   const liste = [...bords].sort((a, b) => a - b);
   const out = [];
   for (let i = 0; i < liste.length - 1; i++) {

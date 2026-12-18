@@ -1,12 +1,13 @@
 // @ts-check
 // Modèle de la feuille, sans DOM. Une piste a une ligne par paramètre ; une ligne est une suite de cases qui
 // couvre toute la boucle (somme des longueurs = nombre de colonnes) ; une case se splitte en parties pondérées.
+// Une partie tient une valeur, ou plusieurs qui glissent de son début à sa fin ; d'une partie à l'autre, ça saute.
 // La ligne onde découpe les sons : une case d'onde non vide est un son, ses bords bornent toutes les courbes de la
 // piste. La note est un paramètre comme les autres ; sans valeur, un son joue en C3.
 
-/** @typedef {{ v: any, w: number }} Partie */
+/** v : une valeur, une liste (de 2 à MAX_VALEURS) qui glisse, ou null. @typedef {{ v: any, w: number }} Partie */
 /** @typedef {{ l: number, p: Partie[] }} Case */
-/** @typedef {{ mode: "glisse" | "escalier", cases: Case[] }} Ligne */
+/** @typedef {{ cases: Case[] }} Ligne */
 /** @typedef {{ id: string, nom: string, couleur: number, volume: number, ouverte: boolean, params: string[],
  *   lignes: Record<string, Ligne> }} Piste */
 /** Un sample : ce qu'on entendait dans une zone de la feuille, figé. source garde les pistes de la zone (telles
@@ -16,6 +17,7 @@
 /** @typedef {{ v: number, tempo: number, pas: number, temps: number, pistes: Piste[], samples: Sample[] }} Projet */
 
 export const MAX_PARTIES = 8;
+export const MAX_VALEURS = 8;
 export const MAX_COLONNES = 512;
 export const MAX_SAMPLES = 16;
 export const PALETTE = 8; // nombre de couleurs de piste (définies dans les tokens CSS)
@@ -75,6 +77,13 @@ export function lireValeur(param, texte, samples = []) {
   const def = PARAMS[param];
   const t = texte.trim();
   if (def.genre === "resume") return { erreur: "Cette ligne montre ce que jouent les pistes du groupe : écris dans leurs cases." };
+  const mots = t.split(/\s+/);
+  if (mots.length > 1) {
+    if (def.genre === "onde") return { erreur: "Une seule onde par partie : splitte la case (Alt+S) pour en changer en cours de son." };
+    if (mots.length > MAX_VALEURS) return { erreur: `${MAX_VALEURS} valeurs au plus dans une partie : splitte la case (Alt+S).` };
+    const lus = mots.map((m) => lireValeur(param, m));
+    return lus.find((x) => "erreur" in x) ?? { v: lus.map((x) => x.v) };
+  }
   if (def.genre === "note") {
     const v = lireNote(t);
     return v === null
@@ -101,6 +110,7 @@ export const borner = (x, a, b) => Math.min(b, Math.max(a, x));
 /** Texte affiché dans une case. */
 export function texteValeur(param, v) {
   if (v === null || v === undefined) return "";
+  if (Array.isArray(v)) return v.map((x) => texteValeur(param, x)).join(" ");
   const genre = PARAMS[param].genre;
   if (genre === "note") return nomNote(v);
   if (genre === "onde") return ONDES.find((o) => o.id === v)?.nom ?? v; // sinon, le nom d'un sample
@@ -110,10 +120,7 @@ export function texteValeur(param, v) {
 // ——— création ———
 
 export const caseVide = (l = 1) => ({ l, p: [{ v: null, w: 1 }] });
-export const ligneVide = (pas, param) => ({
-  mode: /** @type {"glisse"|"escalier"} */ (param === "note" || param === "onde" ? "escalier" : "glisse"),
-  cases: Array.from({ length: pas }, () => caseVide()),
-});
+export const ligneVide = (pas) => ({ cases: Array.from({ length: pas }, () => caseVide()) });
 
 /** @param {Projet} projet */
 export function nouvellePiste(projet, nom) {
@@ -130,7 +137,7 @@ export function nouvellePiste(projet, nom) {
     params: ["onde"], // le reste s'ajoute (Alt+P), note comprise
     lignes: {},
   };
-  for (const p of piste.params) piste.lignes[p] = ligneVide(projet.pas, p);
+  for (const p of piste.params) piste.lignes[p] = ligneVide(projet.pas);
   return piste;
 }
 
@@ -142,14 +149,14 @@ function idLibre(projet) {
 
 /** @returns {Projet} */
 export function nouveauProjet() {
-  const projet = { v: 4, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
+  const projet = { v: 5, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
   projet.pistes.push(nouvellePiste(projet)); // une piste vide : le tutoriel part de rien
   return projet;
 }
 
 export function ajouterParam(projet, piste, param) {
   if (piste.params.includes(param)) return;
-  piste.lignes[param] = ligneVide(projet.pas, param);
+  piste.lignes[param] = ligneVide(projet.pas);
   piste.params = ORDRE.filter((p) => piste.params.includes(p) || p === param);
 }
 
@@ -161,6 +168,24 @@ const normaliser = (parts) => {
   return parts.map((x) => ({ v: x.v, w: x.w / s }));
 };
 export const estVide = (k) => k.p.every((x) => x.v === null);
+export const premiere = (v) => (Array.isArray(v) ? v[0] : v);
+export const derniere = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
+
+/** Valeur d'une partie à la position x (0 à son début, 1 à sa fin) : en ligne droite d'un point au suivant. */
+export function valeurA(v, x) {
+  if (!Array.isArray(v)) return v;
+  const y = borner(x, 0, 1) * (v.length - 1);
+  const i = Math.min(v.length - 2, Math.floor(y));
+  return v[i] + (v[i + 1] - v[i]) * (y - i);
+}
+
+/** Le morceau [x0, x1] d'une valeur qui glisse, en autant de points qu'il en couvre (deux au moins) : couper
+ *  une partie ne change pas ce qu'on entend. */
+export function troncon(v, x0, x1) {
+  if (!Array.isArray(v)) return v;
+  const n = Math.max(2, Math.round((v.length - 1) * (x1 - x0)) + 1);
+  return Array.from({ length: n }, (_, i) => Math.round(valeurA(v, x0 + ((x1 - x0) * i) / (n - 1))));
+}
 
 /** Les fentes d'une ligne : une par partie, avec ses bords en colonnes (fractionnaires). */
 export function fentes(ligne) {
@@ -213,7 +238,8 @@ function morceau(k, debut, a, b) {
     const pa = x;
     x += (part.w / s) * k.l;
     const recouvre = Math.min(b, x) - Math.max(a, pa);
-    if (recouvre > 1e-9) p.push({ v: part.v, w: recouvre });
+    const pos = (t) => (t - pa) / (x - pa);
+    if (recouvre > 1e-9) p.push({ v: troncon(part.v, pos(Math.max(a, pa)), pos(Math.min(b, x))), w: recouvre });
   }
   return { l: b - a, p: normaliser(p) };
 }
@@ -259,15 +285,15 @@ export function vider(ligne, c0, c1) {
   for (let i = i0; i < i1; i++) ligne.cases[i] = caseVide(ligne.cases[i].l);
 }
 
-/** Fusionne les cases entre c0 et c1 en une seule : chaque valeur garde sa place et sa durée, et un vide
- *  prolonge la valeur d'avant (celle d'après s'il ouvre la case) ; la note s'allonge sans que rien ne glisse. */
+/** Fusionne les cases entre c0 et c1 en une seule : chaque partie garde sa place et sa durée, et un vide
+ *  prolonge la valeur où l'on était (la première posée s'il ouvre la case) ; la feuille sonne pareil. */
 export function fusionner(ligne, c0, c1) {
   const [i0, i1] = plage(ligne, c0, c1);
   const tout = ligne.cases.slice(i0, i1).flatMap((k) => k.p.map((x) => ({ v: x.v, w: (x.w / somme(k.p)) * k.l })));
-  let v = tout.find((x) => x.v !== null)?.v ?? null;
+  let v = premiere(tout.find((x) => x.v !== null)?.v ?? null);
   const parts = [];
   for (const x of tout) {
-    v = x.v ?? v;
+    v = x.v ?? derniere(v);
     const prec = parts[parts.length - 1];
     if (prec && prec.v === v) prec.w += x.w;
     else parts.push({ v, w: x.w });
@@ -288,13 +314,14 @@ export function reunir(ligne, ci) {
   k.p = [{ v: k.p.find((x) => x.v !== null)?.v ?? null, w: 1 }];
 }
 
-/** Coupe la partie pi en deux moitiés de même valeur. Renvoie false au-delà de MAX_PARTIES. */
+/** Coupe la partie pi en deux moitiés ; une valeur qui glisse est coupée au milieu de sa pente. Renvoie false
+ *  au-delà de MAX_PARTIES. */
 export function splitter(ligne, ci, pi) {
   const k = ligne.cases[ci];
   if (k.p.length >= MAX_PARTIES) return false;
   const s = somme(k.p);
   const x = k.p[pi];
-  k.p.splice(pi, 1, { v: x.v, w: x.w / s / 2 }, { v: x.v, w: x.w / s / 2 });
+  k.p.splice(pi, 1, { v: troncon(x.v, 0, 0.5), w: x.w / s / 2 }, { v: troncon(x.v, 0.5, 1), w: x.w / s / 2 });
   k.p = normaliser(k.p);
   return true;
 }

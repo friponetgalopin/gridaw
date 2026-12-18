@@ -31,7 +31,7 @@ const genre = (param) => PARAMS[param].genre;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
 function poser(ligne, f, v) {
-  ligne.cases[f.ci].p[f.pi].v = v;
+  ligne.cases[f.ci].p[f.pi].v = structuredClone(v); // une liste n'est jamais partagée entre deux parties
 }
 
 /** Un nouveau son (une onde posée dans une case vide, ou une note là où rien ne joue) reprend l'onde et le volume
@@ -110,7 +110,8 @@ export function incrementer(x, sens, maj) {
       else if (def.genre === "onde") {
         v = ondes[(ondes.indexOf(v) + sens + ondes.length) % ondes.length];
       } else {
-        v = borner(v + sens * (maj ? def.pasMaj : def.pas), def.min, def.max);
+        const monter = (y) => borner(y + sens * (maj ? def.pasMaj : def.pas), def.min, def.max);
+        v = Array.isArray(v) ? v.map(monter) : monter(v);
       }
       poser(r.ligne, f, v);
       dernier = texteValeur(r.param, v);
@@ -127,7 +128,7 @@ export function splitterSel(x) {
     for (const f of fentesDans(r.ligne, x.sel).reverse()) if (splitter(r.ligne, f.ci, f.pi)) n++;
   }
   if (!n) return `Impossible de couper plus fin : ${MAX_PARTIES} parties par case au plus.`;
-  return `${pluriel(n, "partie")} coupée${n > 1 ? "s" : ""} en deux. Écris une autre valeur dans la nouvelle partie.`;
+  return `${pluriel(n, "partie")} coupée${n > 1 ? "s" : ""} en deux. Écris une autre valeur dans l'une : le son y sautera.`;
 }
 
 /** Alt+F : fusionne les cases sélectionnées ; sur une seule case, défait la fusion ou réunit ses parties. */
@@ -169,19 +170,6 @@ export function dupliquer(x) {
   }
   if (!lignes.length) return "Cette ligne montre ce que jouent les pistes du groupe : duplique leurs cases.";
   return `Dupliqué vers la droite${2 * c1 - c0 > x.projet.pas ? ", coupé au bord de la feuille" : ""}.`;
-}
-
-/** Alt+M : passe la courbe des lignes sélectionnées de glissée à escalier, et retour. */
-export function basculerMode(x) {
-  const vues = new Set();
-  let dernier = "";
-  for (const r of lignesSel(x)) {
-    if (genre(r.param) === "onde" || vues.has(r.ligne)) continue;
-    vues.add(r.ligne);
-    r.ligne.mode = r.ligne.mode === "glisse" ? "escalier" : "glisse";
-    dernier = `${PARAMS[r.param].nom} : ${r.ligne.mode === "glisse" ? "courbe glissée" : "escalier"}.`;
-  }
-  return dernier || "L'onde change toujours d'un coup.";
 }
 
 /** Alt+←/→ : décale d'une colonne le contenu des colonnes sélectionnées ; il écrase la colonne où il arrive et

@@ -1,10 +1,9 @@
 // @ts-check
-// Dessin de la feuille. Le DOM porte les cases (texte, icônes, sélection) ; sous chaque piste, un canvas teinte
-// chaque ligne là où elle a une valeur (d'autant plus fort que la valeur est haute pour les nombres) et trace la
-// courbe de chaque paramètre à travers ses valeurs.
+// Dessin de la feuille. Le DOM porte les cases (texte, icônes, sélection) ; sous chaque piste, un canvas remplit
+// chaque partie posée sous sa courbe (nombres et notes) ou en entier (ondes).
 
-import { evaluateur, points } from "./courbes.js";
-import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sons, texteValeur } from "./modele.js";
+import { evaluateur } from "./courbes.js";
+import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sons, texteValeur, valeurA } from "./modele.js";
 import { arbre, descendants, groupeDe } from "./groupes.js";
 import { forme } from "./samples.js";
 
@@ -94,7 +93,7 @@ export function dessinerFeuille(feuille, projet) {
     for (const x of lignes) {
       const r = parRang.length;
       const ligne = el("div", "ligne", { role: "row", "data-r": r });
-      const cs = x.param === "resume" ? ligneVide(projet.pas, x.param) : piste.lignes[x.param];
+      const cs = x.param === "resume" ? ligneVide(projet.pas) : piste.lignes[x.param];
       ligne.append(tete(piste, ip, x.param, x.branche), cases(projet, piste, x.param, cs, r, (parRang[r] = [])));
       section.append(ligne);
     }
@@ -132,10 +131,6 @@ function tete(piste, ip, param, branche) {
   }
   const def = PARAMS[param];
   t.append(el("span", "tete-nom", {}, def.nom));
-  if (def.genre !== "onde") {
-    const glisse = piste.lignes[param].mode === "glisse";
-    t.append(el("span", "mode-courbe", { title: "Alt+M pour changer" }, glisse ? "glissé" : "escalier"));
-  }
   if (!def.obligatoire) {
     t.append(el("button", "mini", { type: "button", "data-action": "retirer", "data-ip": ip, "data-param": param,
       "aria-label": `Retirer la ligne ${def.nom}` }, "×"));
@@ -190,7 +185,7 @@ function cases(projet, piste, param, ligne, r, elements) {
           if (cretes) p.append(iconeSample(cretes));
           p.append(f.v);
         }
-        else p.textContent = texteValeur(param, f.v);
+        else p.append(el("span", "valeur", {}, texteValeur(param, f.v))); // coupée en « … » si la case est étroite
       }
       p.setAttribute("aria-label", `${piste.nom}, ${PARAMS[param].nom}, colonne ${Math.floor(f.debut) + 1} : ${f.v === null ? "vide" : texteValeur(param, f.v)}`);
       div.append(p);
@@ -201,7 +196,7 @@ function cases(projet, piste, param, ligne, r, elements) {
   return zone;
 }
 
-// ——— calque : teinte et courbes ———
+// ——— calque : parties remplies sous leur courbe ———
 
 const assombrir = (hex, k) => {
   const n = parseInt(hex.slice(1), 16);
@@ -214,43 +209,52 @@ export const couleurPiste = (piste) =>
 /** Bornes d'affichage d'une ligne : la plage du paramètre, ou les notes de la piste pour la ligne note. */
 export function plage(piste, param) {
   if (param !== "note") return [PARAMS[param].min, PARAMS[param].max];
-  const notes = fentes(piste.lignes.note).filter((f) => f.v !== null).map((f) => f.v);
+  const notes = fentes(piste.lignes.note).flatMap((f) => (f.v === null ? [] : [f.v].flat()));
   return notes.length ? [Math.min(...notes) - 2, Math.max(...notes) + 2] : [0, 1];
 }
 
-/** Teinte d'une ligne : unie sous une note ou une onde posée ; pour un nombre, d'autant plus forte que sa valeur
- *  (la courbe pendant un son, la valeur posée ailleurs) est haute dans sa plage. */
-function teinter(ctx, projet, piste, param, i, g) {
-  const def = PARAMS[param];
+/** Une ligne : une bande par piste sous la tête d'un groupe, la partie entière sous une onde, et pour un nombre
+ *  ou une note, l'aire sous la courbe de chaque partie posée, bordée d'un trait fin. */
+function remplir(ctx, projet, piste, param, i, g, trait) {
+  const haut = i * g.rang;
   if (param === "resume") {
     // ce que jouent les pistes du groupe, une bande par piste, chacune dans sa couleur
     const ms = descendants(projet, piste).filter((p) => !estGroupe(p));
     const h = (g.rang - 4) / ms.length;
-    const couleur = ctx.fillStyle;
     ctx.globalAlpha = 0.7;
     ms.forEach((m, k) => {
       ctx.fillStyle = couleurPiste(m);
-      for (const s of sons(m)) ctx.fillRect(s.debut * g.col + 1, i * g.rang + 2 + k * h, (s.fin - s.debut) * g.col - 2, h - 1);
+      for (const s of sons(m)) ctx.fillRect(s.debut * g.col + 1, haut + 2 + k * h, (s.fin - s.debut) * g.col - 2, h - 1);
     });
-    ctx.fillStyle = couleur;
     return;
   }
   const posees = fentes(piste.lignes[param]).filter((f) => f.v !== null);
-  if (def.genre !== "nombre") {
+  ctx.fillStyle = couleurPiste(piste);
+  if (PARAMS[param].genre === "onde") {
     ctx.globalAlpha = 0.3;
-    for (const f of posees) ctx.fillRect(f.debut * g.col, i * g.rang, (f.fin - f.debut) * g.col, g.rang);
+    for (const f of posees) ctx.fillRect(f.debut * g.col, haut, (f.fin - f.debut) * g.col, g.rang);
     return;
   }
-  const courbes = sons(piste).map((son) => ({ son, f: evaluateur(piste, param, son) }));
+  const [min, max] = plage(piste, param);
+  const y = (v) => haut + g.rang - ((v - min) / (max - min || 1)) * (g.rang - 3);
+  ctx.strokeStyle = trait;
+  ctx.lineWidth = 1;
   for (const f of posees) {
-    for (let x = f.debut * g.col; x < f.fin * g.col; x += 2) {
-      const t = (x + 1) / g.col;
-      const c = courbes.find((k) => t >= k.son.debut && t < k.son.fin);
-      const n = ((c ? c.f(t) : f.v) - def.min) / (def.max - def.min);
-      if (n <= 0) continue;
-      ctx.globalAlpha = 0.1 + 0.38 * n;
-      ctx.fillRect(x, i * g.rang, 2, g.rang);
-    }
+    const x0 = f.debut * g.col;
+    const x1 = f.fin * g.col;
+    const pts = [];
+    for (let x = x0; x < x1; x += 2) pts.push([x, y(valeurA(f.v, (x - x0) / (x1 - x0)))]);
+    pts.push([x1, y(valeurA(f.v, 1))]);
+    ctx.beginPath();
+    ctx.moveTo(x0, haut + g.rang);
+    for (const [x, yy] of pts) ctx.lineTo(x, yy);
+    ctx.lineTo(x1, haut + g.rang);
+    ctx.globalAlpha = 0.32;
+    ctx.fill();
+    ctx.beginPath();
+    pts.forEach(([x, yy], k) => (k ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy)));
+    ctx.globalAlpha = 0.7;
+    ctx.stroke();
   }
 }
 
@@ -265,36 +269,8 @@ function dessinerCalque(canvas, projet, piste, visibles, g) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.scale(dpr, dpr);
-  const couleur = couleurPiste(piste);
-  const trait = assombrir(couleur, 0.62);
-  ctx.fillStyle = couleur;
-  visibles.forEach((param, i) => teinter(ctx, projet, piste, param, i, g));
-  ctx.globalAlpha = 1;
-  for (const son of sons(piste)) {
-    visibles.forEach((param, i) => {
-      if (PARAMS[param].genre === "onde" || param === "resume") return;
-      const pts = points(piste.lignes[param], son);
-      if (!pts.length) return;
-      const [min, max] = plage(piste, param);
-      const y = (v) => i * g.rang + g.rang - 6 - ((v - min) / (max - min || 1)) * (g.rang - 12);
-      const f = evaluateur(piste, param, son);
-      ctx.strokeStyle = trait;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let x = son.debut * g.col + 1; x <= son.fin * g.col - 1; x += 1.5) {
-        const yy = y(f(x / g.col));
-        if (x === son.debut * g.col + 1) ctx.moveTo(x, yy);
-        else ctx.lineTo(x, yy);
-      }
-      ctx.stroke();
-      ctx.fillStyle = trait;
-      for (const p of pts) {
-        ctx.beginPath();
-        ctx.arc(p.t * g.col, y(p.v), 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-  }
+  const trait = assombrir(couleurPiste(piste), 0.62);
+  visibles.forEach((param, i) => remplir(ctx, projet, piste, param, i, g, trait));
 }
 
 /** Petit tracé d'un paramètre pendant un son, pour le panneau. */

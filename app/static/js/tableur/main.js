@@ -195,7 +195,7 @@ function statistiques(sel) {
       const f = fenteA(x.ligne, c);
       if (f.v === null) continue;
       n++;
-      if (PARAMS[x.param].genre === "nombre") nombres.push(f.v);
+      if (PARAMS[x.param].genre === "nombre") nombres.push(...[f.v].flat());
     }
   }
   if (sel.seule || !n) return "";
