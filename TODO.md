@@ -36,7 +36,6 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
   couper et isoler retirés (origine : Eliott 2026-12-17)
 - [ ] [S] Alt seul affiche la liste des opérations, comme une barre de menus (idée d'Eliott 2026-12-17 ; Alt+H en
   attendant)
-- [ ] [S] Bornes d'interpolation par ligne, sans passer par l'onde : à discuter (origine : Eliott 2026-12-17)
 - [x] [S] Bug : réverb et écho d'une piste ignoraient couper, isoler et son volume (envois branchés avant le bus)
 - [ ] [S] Retirer un sample et voir la liste des samples (raccourci : 16 au plus par feuille, jamais retirés)
 - [ ] [M] Samples venus d'un fichier audio : ils ne tiendront pas dans le lien, il faudra un autre stockage

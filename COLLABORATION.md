@@ -17,6 +17,13 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Bornes de l'interpolation : celles du son (Eliott)
+
+- Décision : une courbe glissée reste bornée au son (de la case d'onde qui le porte) ; elle ne relie jamais deux
+  points de sons différents. Choisir d'interpoler ou non se fait déjà ligne par ligne (Alt+M, glissé ou escalier).
+- Écarté : des bornes propres à chaque ligne, posées par ses propres cases, sans passer par l'onde.
+- Aucun changement de code.
+
 ## 2026-12-17 — Raccourcis : une opération = Alt+lettre ; figer, couper, isoler retirés (Claude, demandé par Eliott)
 
 - Fait : plus de blocs figés, plus de boutons M/S ni d'Alt+M/Alt+S « couper, isoler ». Toutes les opérations
