@@ -17,5 +17,8 @@
 {%- endmacro %}
 
 {% macro touches(combinaison, effet) -%}
-<div class="touche"><dt><kbd>{{ combinaison }}</kbd></dt><dd>{{ effet }}</dd></div>
+<div class="touche"><dt>
+  {%- for combo in combinaison.split(", ") %}{% if not loop.first %}, {% endif %}
+  {%- for k in combo.split("+") %}{% if not loop.first %}+{% endif %}<kbd{% if k in "↑↓←→" %} class="fleche"{% endif %}>{{ k }}</kbd>{% endfor %}
+  {%- endfor %}</dt><dd>{{ effet }}</dd></div>
 {%- endmacro %}

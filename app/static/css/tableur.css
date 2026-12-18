@@ -16,6 +16,15 @@
 }
 
 @layer components {
+  /* une touche du clavier, partout où un raccourci est écrit : une case, comme sur le clavier */
+  kbd {
+    display: inline-block; min-width: 1.8em; margin-inline: 1px; padding: 0 0.4em;
+    border: 1px solid var(--color-mute); border-bottom-width: 2px; border-radius: 3px;
+    background: var(--color-paper); color: var(--color-ink);
+    font: 600 0.8em / 1.6 var(--font-mono); text-align: center; vertical-align: 0.08em; white-space: nowrap;
+    &.fleche { font: 700 1em / 1.3 ui-sans-serif, system-ui, sans-serif; }
+  }
+
   /* ——— barre du haut ——— */
   .barre {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
@@ -29,9 +38,8 @@
     min-height: var(--tap); padding-inline: var(--space-3);
     border: 1px solid var(--color-ink); background: var(--color-paper); cursor: pointer;
     font-weight: 600;
-    & kbd { font: var(--step--2) var(--font-mono); color: var(--color-mute); }
     &[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper);
-      & kbd { color: inherit; } }
+      & kbd { background: transparent; color: inherit; border-color: currentColor; } }
   }
   #lecture-texte { min-width: 3.6em; } /* « Lire » prend la place d'« Arrêter » : la barre ne bouge pas */
   .lecture-icone { width: 14px; height: 14px; fill: currentColor; }
@@ -104,13 +112,9 @@
   .depli svg { transition: rotate 0.15s var(--ease); }
   .depli[aria-expanded="false"] svg { rotate: -90deg; }
   .mode-courbe { font: var(--step--2) var(--font-mono); color: var(--color-mute); place-items: center; }
-  /* sur téléphone, la colonne des noms est étroite : le volume reste dans le panneau */
-  .volume-piste, .mode-courbe { display: none; }
-  .volume-piste { width: 44px; accent-color: var(--teinte); }
-  @media (min-width: 48rem) {
-    .volume-piste { display: block; }
-    .mode-courbe { display: grid; }
-  }
+  /* sur téléphone, la colonne des noms est étroite */
+  .mode-courbe { display: none; }
+  @media (min-width: 48rem) { .mode-courbe { display: grid; } }
   /* la hiérarchie dans la colonne des noms, en branches de `tree` */
   .arbre { flex: none; align-self: stretch; display: flex; margin-block: -1px; }
   .arbre > span { position: relative; width: 14px; }
@@ -202,7 +206,6 @@
   .tuto-etape { color: var(--color-accent); font: 600 var(--step--2) / 1.2 var(--font-mono); }
   .tuto h2 { font-size: var(--step-0); }
   .tuto p { line-height: 1.45; }
-  .tuto kbd { font: var(--step--2) var(--font-mono); padding: 1px 4px; border: 1px solid var(--color-line); background: var(--color-listing); }
   .tuto-progres { height: 3px; background: var(--color-line); }
   .tuto-progres > div { height: 100%; width: calc(var(--fait) * 100%); background: var(--color-accent); transition: width 0.3s var(--ease); }
   .tuto.valide { animation: valide 0.5s var(--ease); }
@@ -239,7 +242,6 @@
   }
   .touche { display: grid; grid-template-columns: 11rem 1fr; gap: var(--space-2); padding-block: 3px;
     border-top: 1px solid var(--color-line); font-size: var(--step--1);
-    & kbd { font: var(--step--1) var(--font-mono); }
   }
 
   @keyframes frappe { from { filter: brightness(1.6); } }

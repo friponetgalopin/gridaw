@@ -15,6 +15,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XL] Feuille, courbes, son, clavier, panneau, blocs figés, partage, export, tutoriel
 - [ ] [S] Écouter et régler les sons au casque : kick, snare, gain général, réverb, écho (jamais écoutés)
 - [ ] [S] Faire passer le tutoriel à une personne qui n'a jamais fait de musique (critère « Fini quand »)
+- [ ] [XS] Mettre à jour PITCH.md : export audio, lien de partage, couper/isoler, verrous et curseur de volume
+  retirés (Eliott 2026-12-17/18) ; le « Fini quand » parle encore d'exporter
 - [x] [XS] Mettre en ligne sur https://gridaw.ebgn.fr (dépôt passé public pour recevoir les secrets du VPS)
 - [ ] [S] Vérifier les raccourcis Alt+… sur Mac (Option), AZERTY, et Firefox/Windows (Alt+F, Alt+E, Alt+D y
   ouvrent des menus du navigateur si la page ne les retient pas)
@@ -34,6 +36,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XS] Alt+N ne crée que la ligne onde (origine : Eliott 2026-12-17)
 - [x] [M] Raccourcis : toute opération est Alt+lettre, Alt+←/→ décale la sélection, onde par Alt+↑/↓ ; figer,
   couper et isoler retirés (origine : Eliott 2026-12-17)
+- [x] [M] Tutoriel depuis une piste vide, 40 petites étapes avec écoutes ; sampler pose le sample sur une nouvelle
+  piste ; touches dessinées ; export, lien, écoute seule, recopie en bas et curseur de volume retirés (Eliott 2026-12-18)
+- [ ] [XS] Sampler une zone : les pistes d'origine jouent toujours, le son est doublé jusqu'à ce qu'on les vide
 - [ ] [S] Alt seul affiche la liste des opérations, comme une barre de menus (idée d'Eliott 2026-12-17 ; Alt+H en
   attendant)
 - [x] [S] Bug : réverb et écho d'une piste ignoraient couper, isoler et son volume (envois branchés avant le bus)
@@ -42,7 +47,6 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
   (Eliott : le lien est un bonus, on s'en privera alors)
 - [ ] [S] Forme d'un sample : l'étaler sur toute sa case, à l'échelle du temps (aujourd'hui 11 barres sur 22 px au milieu)
 - [ ] [XS] Nom par défaut « Piste N » : N compte aussi les groupes (Piste 7 pour la 6ᵉ piste de l'exemple)
-- [ ] [XS] Alt+E sur une piste d'un groupe : l'écouter à travers les effets du groupe (aujourd'hui sans)
 - [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)
 - [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut
 

@@ -17,6 +17,28 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Tutoriel depuis rien, sampler sur une piste, touches dessinées, fonctions retirées (Claude, demandé par Eliott)
+
+- Tutoriel : part d'une feuille à une piste vide (onde seule) et avance en 40 petites étapes, avec une écoute
+  (Espace) après chaque changement audible. Il dit que C3 est le do3. La copie d'un son (Ctrl+C) valide aussi une
+  étape. Fin : « Ta boucle reste dans ce navigateur ». La feuille de départ (`nouveauProjet`) est cette piste vide.
+- Sampler (Alt+A ou bouton) : crée une piste nommée S1, S2… avec le sample posé sur une seule case aux colonnes
+  sélectionnées ; le curseur y va. Le son du sample est ramené à une crête de 1, comme une onde : à volume égal il
+  sonne aussi fort qu'un sinus. Avant, il gardait le volume de ses pistes et repassait par un second volume
+  (40 par défaut) : environ 30 dB plus bas, d'où « pas de son ».
+- Alt+A ne marchait pas en AZERTY : depuis la refonte, la lettre venait de la position physique (code KeyQ pour la
+  touche A ; Ctrl+Z était touché aussi). Elle vient maintenant du caractère tapé, puis de la disposition du clavier
+  (navigator.keyboard, Chrome/Edge) quand Option sur Mac tape un autre caractère, puis de la position.
+- Raccourcis écrits en touches (`touches.js`) : barre d'état, panneau, tutoriel, aide (macro Jinja). Les polices
+  de l'appli n'ont pas ← et → : les flèches sont dessinées dans la police système, plus grandes.
+- Aide : seulement les raccourcis choisis par Eliott (Cases, Pistes). Les autres touches marchent toujours mais ne
+  sont plus listées (flèches, Ctrl+C/V/Z, Ctrl+Espace, Alt+Pg.Préc/Suiv…).
+- Retiré : export WAV, bouton « Copier le lien » (la feuille reste dans l'adresse et le localStorage), Alt+E
+  (écouter un son seul), Alt+H, recopie vers le bas ; Alt+D recopie vers la droite, Alt+R n'existe plus. Le
+  curseur de volume des pistes (tête et panneau) est retiré ; le champ `volume` reste dans les données (80 par
+  défaut) et un lien d'avant garde le sien. Le « / » après le nom des groupes est retiré.
+- Question ouverte : PITCH.md demande encore un export audio et un lien de partage (→ TODO).
+
 ## 2026-12-18 — Bornes de l'interpolation : celles du son (Eliott)
 
 - Décision : une courbe glissée reste bornée au son (de la case d'onde qui le porte) ; elle ne relie jamais deux

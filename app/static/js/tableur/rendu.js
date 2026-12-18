@@ -127,20 +127,7 @@ function tete(piste, ip, param, branche) {
       "aria-label": `${piste.ouverte ? "Replier" : "Déplier"} ${piste.nom}`,
     });
     depli.append(icone(CHEVRON));
-    const volume = el("input", "volume-piste", {
-      type: "range",
-      min: 0,
-      max: 100,
-      value: piste.volume,
-      "data-action": "volume",
-      "data-ip": ip,
-      "aria-label": `Volume de ${piste.nom}`,
-    });
-    t.append(
-      depli,
-      el("span", "tete-nom", {}, estGroupe(piste) ? `${piste.nom}/` : piste.nom), // « / » : un dossier, comme tree -F
-      volume,
-    );
+    t.append(depli, el("span", "tete-nom", {}, piste.nom));
     return t;
   }
   const def = PARAMS[param];

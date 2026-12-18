@@ -1,7 +1,7 @@
 // @ts-check
 // Opérations sur les pistes et leurs paramètres. Renvoient le message de la barre d'état.
 
-import { EFFETS_GROUPE, ORDRE, PALETTE, PARAMS, ajouterParam, estGroupe, nouvellePiste } from "./modele.js";
+import { EFFETS_GROUPE, ORDRE, PALETTE, PARAMS, ajouterParam, estGroupe, nouvellePiste, texteValeur } from "./modele.js";
 import { ancetres, groupeDe, membresDe, nouveauGroupe } from "./groupes.js";
 
 export const MAX_PISTES = 16;
@@ -68,7 +68,7 @@ export const manquants = (piste) => (estGroupe(piste) ? EFFETS_GROUPE : ORDRE).f
 export function ajouter(projet, piste, param) {
   ajouterParam(projet, piste, param);
   piste.ouverte = true;
-  return `Ligne ${PARAMS[param].nom} ajoutée : ${PARAMS[param].defaut} tant que ses cases sont vides.`;
+  return `Ligne ${PARAMS[param].nom} ajoutée : ${texteValeur(param, PARAMS[param].defaut)} tant que ses cases sont vides.`;
 }
 
 export function couleurSuivante(piste) {

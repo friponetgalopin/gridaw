@@ -4,7 +4,7 @@
 
 import { Lecteur } from "./audio.js";
 import { gererTouche } from "./clavier.js";
-import { lancerExport } from "./commandes.js";
+import "./commandes.js"; // boutons et réglages, branchés au chargement
 import { viderSel } from "./edition.js";
 import { PARAMS, fenteA, nouveauProjet, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
@@ -16,6 +16,7 @@ import { preparer } from "./samples.js";
 import { Saisie } from "./saisie.js";
 import { rangs, selection } from "./selection.js";
 import { Tuto } from "./tuto.js";
+import { avecTouches } from "./touches.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const feuille = $("feuille");
@@ -47,7 +48,7 @@ export const contexte = () => ({
 let minuteurMessage = 0;
 export function dire(message, erreur = false) {
   const m = $("message");
-  m.textContent = message;
+  m.replaceChildren(avecTouches(message));
   m.classList.toggle("erreur", erreur);
   clearTimeout(minuteurMessage);
   minuteurMessage = window.setTimeout(() => (m.textContent = ""), 9000);
@@ -112,7 +113,7 @@ export function changement() {
   minuteurSauvegarde = window.setTimeout(sauver, 250);
 }
 
-export async function sauver() {
+async function sauver() {
   sauverLocal(app.projet);
   try {
     history.replaceState(null, "", `#${await encoder(app.projet)}`);
@@ -221,7 +222,6 @@ export const tuto = new Tuto($("tuto"), {
       changement();
     }
   },
-  exporter: () => lancerExport(),
 });
 
 // ——— souris ———
@@ -263,6 +263,7 @@ document.addEventListener("copy", (e) => {
   e.clipboardData?.setData("text/plain", app.presse.texte);
   const { lignes, largeur } = app.presse.bloc;
   dire(`Copié : ${lignes.length} ligne${lignes.length > 1 ? "s" : ""} × ${largeur} colonne${largeur > 1 ? "s" : ""}. Ctrl+V pour coller.`);
+  tuto.signaler("copie");
 });
 document.addEventListener("cut", (e) => {
   if (!dansFeuille()) return;
@@ -306,7 +307,7 @@ async function demarrer() {
   feuille.focus();
   tuto.reprendre(!local && location.hash.length <= 1);
   if (message) dire(message, message.startsWith("Ce lien"));
-  else if (!tuto.ouvert) dire("Prêt. Alt+H pour la liste des raccourcis.");
+  else if (!tuto.ouvert) dire("Prêt. Le bouton ? donne la liste des raccourcis.");
 }
 
 demarrer();

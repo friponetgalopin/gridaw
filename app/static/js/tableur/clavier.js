@@ -4,7 +4,7 @@
 // La liste affichée à l'écran est dans feuille.html (dialogue « Raccourcis »).
 
 import * as ed from "./edition.js";
-import { basculerLecture, copierLien, ecouterCurseur, lancerExport, ouvrirMenuParam, samplerSel } from "./commandes.js";
+import { basculerLecture, ouvrirMenuParam, samplerSel } from "./commandes.js";
 import { annuler, app, contexte, dire, marquer, muter, retablir, saisie } from "./main.js";
 import { fenteA, ligneTete, sonA } from "./modele.js";
 import * as pistes from "./pistes.js";
@@ -97,16 +97,21 @@ function operation(lettre, r) {
     c: () => muter(() => pistes.couleurSuivante(r.piste)),
     s: splitter,
     f: () => muter(ed.fusionnerSel),
-    d: () => muter(ed.recopierBas),
-    r: () => muter(ed.recopierDroite),
+    d: () => muter(ed.recopierDroite),
     m: () => muter(ed.basculerMode),
-    e: ecouterCurseur,
-    l: copierLien,
-    w: lancerExport,
     a: samplerSel,
-    h: () => /** @type {HTMLDialogElement} */ (document.getElementById("raccourcis")).showModal(),
   };
   return ops[lettre];
+}
+
+// La lettre d'une touche, quelle que soit la disposition (AZERTY : la touche A a le code KeyQ). Sur Mac, Option+A
+// tape « æ » : on demande alors au navigateur la lettre de la touche (Chrome, Edge), sinon on prend le code.
+let disposition = null;
+/** @type {any} */ (navigator).keyboard?.getLayoutMap?.().then((m) => (disposition = m)).catch(() => {});
+function lettreDe(e) {
+  if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase();
+  const l = disposition?.get(e.code) ?? (e.code.startsWith("Key") ? e.code.slice(3) : "");
+  return /^[a-z]$/i.test(l) ? l.toLowerCase() : "";
 }
 
 /** @param {KeyboardEvent} e */
@@ -116,8 +121,7 @@ export function gererTouche(e) {
   if (actif && actif !== document.body && actif.id !== "feuille") return; // champs et boutons du panneau
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key;
-  // e.code : sur Mac, Alt+lettre donne un autre caractère
-  const lettre = e.code.startsWith("Key") ? e.code.slice(3).toLowerCase() : "";
+  const lettre = lettreDe(e);
   const stop = () => e.preventDefault();
   const r = pisteCourante();
 

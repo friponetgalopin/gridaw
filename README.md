@@ -45,13 +45,14 @@ Le code de la feuille, `app/static/js/tableur/` :
 |---|---|
 | `modele.js` | pistes, lignes, cases, parties ; découper, fusionner, splitter (sans DOM) |
 | `courbes.js` | les courbes entre les valeurs posées, bornées à chaque son |
-| `audio.js` | synthèse Web Audio, lecture en boucle, export WAV |
-| `samples.js` | sampler une zone : la figer, recalculer son audio au chargement, dessiner sa forme |
+| `audio.js` | synthèse Web Audio, lecture en boucle |
+| `samples.js` | sampler une zone : la figer, la poser sur une nouvelle piste, recalculer son audio au chargement |
 | `groupes.js` | l'arbre des groupes : parent, ancêtres, descendants, lignes affichées |
 | `bus.js` | circuit d'un groupe : ses effets appliqués au mélange de ses pistes |
 | `selection.js` `edition.js` `presse.js` `pistes.js` | curseur, actions sur les cases, copier-coller, pistes |
 | `rendu.js` `panneau.js` | dessin de la feuille (DOM + canvas) et du panneau |
 | `main.js` `clavier.js` `saisie.js` `commandes.js` | état et historique, touches, saisie dans une case, boutons |
-| `partage.js` `tuto.js` `exemple.js` | lien de partage validé, tutoriel, boucle d'exemple |
+| `touches.js` | les raccourcis écrits dans un texte, dessinés en touches |
+| `partage.js` `tuto.js` `exemple.js` | feuille dans l'adresse et le navigateur, validée ; tutoriel ; boucle d'exemple |
 
 Côté serveur : `app/main.py` (en-têtes, santé), `app/routes/public.py` (la page), `app/templates/feuille.html`.

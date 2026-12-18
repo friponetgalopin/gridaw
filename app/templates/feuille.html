@@ -27,9 +27,7 @@
     <div class="outils">
       <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>
       <button class="outil" id="exemple" type="button">Boucle d'exemple</button>
-      <button class="outil" id="lien" type="button">Copier le lien</button>
       <button class="outil" id="sampler" type="button" title="Sampler la sélection (Alt+A)">Sampler</button>
-      <button class="outil" id="exporter" type="button">Exporter en WAV</button>
       <button class="outil outil-rond" id="aide" type="button" aria-label="Raccourcis clavier">?</button>
     </div>
   </header>
@@ -66,40 +64,18 @@
   </div>
   <div class="raccourcis">
     <section>
-      <h3>Se déplacer, sélectionner</h3>
+      <h3>Cases</h3>
       <dl>
-        {{ touches("Flèches", "case voisine, partie par partie") }}
-        {{ touches("Maj+flèche", "étendre la sélection") }}
-        {{ touches("Ctrl+flèche", "au bout du bloc rempli (Maj : en sélectionnant)") }}
-        {{ touches("Origine, Fin", "début, fin de la ligne (Ctrl : de la feuille)") }}
-        {{ touches("Alt+Pg.Préc, Alt+Pg.Suiv", "piste précédente, suivante") }}
-        {{ touches("Ctrl+A", "tout sélectionner") }}
-        {{ touches("Ctrl+Espace", "le son entier : toutes les lignes de la piste") }}
-      </dl>
-      <h3>Écrire</h3>
-      <dl>
-        {{ touches("Taper", "écrire : A2, C#4, 80, sinus, S1") }}
-        {{ touches("F2", "modifier la case") }}
-        {{ touches("Entrée, Tab", "valider et descendre, aller à droite") }}
-        {{ touches("Ctrl+Entrée", "écrire dans toute la sélection") }}
-        {{ touches("Suppr", "vider") }}
         {{ touches("Alt+↑, Alt+↓", "monter, baisser : onde suivante, demi-ton, ou 10 (Maj : octave, ou 1)") }}
         {{ touches("Alt+←, Alt+→", "décaler la sélection d'une colonne") }}
-        {{ touches("Ctrl+C, Ctrl+X, Ctrl+V", "copier, couper, coller") }}
-        {{ touches("Ctrl+Z, Ctrl+Y", "annuler, rétablir") }}
-        {{ touches("Espace", "lancer ou arrêter la boucle") }}
+        {{ touches("Alt+S", "splitter") }}
+        {{ touches("Alt+F", "fusionner, ou défaire la fusion") }}
+        {{ touches("Alt+D", "recopier vers la droite") }}
+        {{ touches("Alt+M", "courbe glissée ou escalier") }}
+        {{ touches("Alt+A", "sampler la sélection : elle devient une onde, S1, S2…, posée sur une nouvelle piste") }}
       </dl>
     </section>
     <section>
-      <h3>Cases</h3>
-      <dl>
-        {{ touches("Alt+S", "splitter") }}
-        {{ touches("Alt+F", "fusionner, ou défaire la fusion") }}
-        {{ touches("Alt+D, Alt+R", "recopier vers le bas, vers la droite") }}
-        {{ touches("Alt+M", "courbe glissée ou escalier") }}
-        {{ touches("Alt+E", "écouter le son sous le curseur") }}
-        {{ touches("Alt+A", "sampler la sélection : elle devient une onde, S1, S2…") }}
-      </dl>
       <h3>Pistes</h3>
       <dl>
         {{ touches("Alt+N", "nouvelle piste") }}
@@ -108,12 +84,6 @@
         {{ touches("Alt+G", "grouper ce qui est sélectionné") }}
         {{ touches("Alt+O", "déplier ou replier") }}
         {{ touches("Alt+C", "couleur suivante") }}
-      </dl>
-      <h3>Projet</h3>
-      <dl>
-        {{ touches("Alt+L", "copier le lien de partage") }}
-        {{ touches("Alt+W", "exporter en WAV") }}
-        {{ touches("Alt+H", "cette liste") }}
       </dl>
     </section>
   </div>

@@ -139,7 +139,7 @@ def test_ternaire_et_colonnes_libres(page):
         m.changerLongueur(p, 12); p.temps = 3;
         const relu = s.valider(JSON.parse(JSON.stringify(p)));
         const ancien = s.valider({ ...JSON.parse(JSON.stringify(p)), temps: undefined });
-        return [relu.pas, relu.temps, ancien.temps, relu.pistes[0].lignes.note.cases.length];""",
+        return [relu.pas, relu.temps, ancien.temps, relu.pistes[0].lignes.onde.cases.length];""",
     )
     assert res == [12, 3, 4, 12]
 
@@ -164,19 +164,6 @@ def test_lien_refuse_les_donnees_incoherentes(page):
     assert erreurs == [True] * 6
     nom = 'const p = e.boucleExemple(); p.pistes[0].nom = "x".repeat(99); return s.valider(p).pistes[0].nom.length'
     assert js(page, nom) == 24
-
-
-def test_export_wav(page):
-    taille = page.evaluate(
-        """async () => {
-            const a = await import("/static/js/tableur/audio.js");
-            const e = await import("/static/js/tableur/exemple.js");
-            const { blob, secondes } = await a.exporter(e.boucleExemple());
-            const entete = new TextDecoder().decode(await blob.slice(0, 4).arrayBuffer());
-            return [entete, Math.round(secondes)];
-        }"""
-    )
-    assert taille == ["RIFF", 7]
 
 
 def test_groupe_membres_et_lien(page):
@@ -274,7 +261,16 @@ def test_sample_se_joue_comme_un_enregistrement(page):
             const p = e.boucleExemple();
             const snare = p.pistes.find((x) => x.nom === "Snare");
             const message = sp.sampler(p, [{ piste: snare }], 0, 8);
+            const posee = p.pistes.at(-1);
             await sp.preparer(p);
+            const rendu = async (q) => {
+              const pas = a.dureePas(q);
+              const ctx = new OfflineAudioContext(2, Math.ceil(pas * q.pas * 44100), 44100);
+              const g = a.construireGraphe(ctx, q);
+              a.reglerPistes(g, q);
+              for (let c = 0; c < q.pas; c++) a.jouerColonne(g, q, c, c * pas);
+              return (await ctx.startRendering()).getChannelData(0);
+            };
             const lecture = async (note, l) => {
               const q = structuredClone(p);
               const k = m.nouvellePiste(q, "Échantillon");
@@ -283,13 +279,9 @@ def test_sample_se_joue_comme_un_enregistrement(page):
                 k.lignes[param].cases.splice(0, l, { l, p: [{ v, w: 1 }] });
               }
               q.pistes = [k]; // seule
-              const { blob } = await a.exporter(q, 1);
-              const dv = new DataView(await blob.arrayBuffer());
+              const d = await rendu(q);
               let max = 0, quand = 0;
-              for (let i = 44; i < dv.byteLength; i += 4) {
-                const v = Math.abs(dv.getInt16(i, true));
-                if (v > max) [max, quand] = [v, (i - 44) / 4 / 44100];
-              }
+              for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > max) [max, quand] = [Math.abs(d[i]), i / 44100];
               return [Math.round(quand * 100) / 100, max];
             };
             const c3 = await lecture(48, 8);
@@ -299,13 +291,16 @@ def test_sample_se_joue_comme_un_enregistrement(page):
             q.samples[0].source.pistes[1].lignes.onde.cases[4].p[0].v = "S1"; // un sample qui se jouerait lui-même
             let refus = "";
             try { s.valider(q); } catch (err) { refus = err.message; }
-            return { message, c3: c3[0], c4: c4[0], fort: c3[1] > 3000, court: court[1],
+            return { message, posee: [posee.nom, posee.lignes.onde.cases[0]],
+              c3: c3[0], c4: c4[0], fort: c3[1], court: court[1],
               relu: s.valider(JSON.parse(JSON.stringify(p))).samples.map((x) => x.nom), refus };
         }"""
     )
-    assert res["message"].startswith("S1 enregistré : 1,07 s")
-    assert abs(res["c3"] - 0.54) <= 0.06 and abs(res["c4"] - 0.27) <= 0.04 and res["fort"]
-    assert res["court"] < 30
+    assert res["message"].startswith("S1 enregistré : 1,07 s, posé sur une nouvelle piste")
+    assert res["posee"] == ["S1", {"l": 8, "p": [{"v": "S1", "w": 1}]}]
+    # crête ramenée à celle d'une onde : à volume 100, aussi fort qu'un sinus (0,38 × gain de piste 0,64)
+    assert abs(res["c3"] - 0.54) <= 0.06 and abs(res["c4"] - 0.27) <= 0.04 and res["fort"] > 0.2
+    assert res["court"] < 0.001
     assert res["relu"] == ["S1"] and "onde S1" in res["refus"]
 
 

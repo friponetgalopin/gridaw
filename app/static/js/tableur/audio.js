@@ -315,59 +315,7 @@ export class Lecteur {
     return r ? r.c + Math.min(1, (now - r.t) / r.pas) : null;
   }
 
-  /** Écoute un son seul. */
-  ecouter(piste, son) {
-    const g = this.assurer();
-    const projet = this.lireProjet();
-    const sortie = g.ctx.createGain();
-    sortie.gain.value = (piste.volume / 100) ** 2;
-    sortie.connect(g.master);
-    jouerSon(g, projet, piste, son, g.ctx.currentTime + 0.03, sortie, { reverb: g.reverb, echo: g.echo });
-  }
-
   regler() {
     if (this.g) reglerPistes(this.g, this.lireProjet());
   }
-}
-
-// ——— export ———
-
-/** Rend deux tours de boucle et la queue de réverb dans un fichier WAV 16 bits stéréo. */
-export async function exporter(projet, tours = 2) {
-  const pas = dureePas(projet);
-  const boucle = pas * projet.pas;
-  const taux = 44100;
-  const ctx = new OfflineAudioContext(2, Math.ceil((boucle * tours + 2.5) * taux), taux);
-  const g = construireGraphe(ctx, projet);
-  reglerPistes(g, projet);
-  for (let b = 0; b < tours; b++) {
-    for (let c = 0; c < projet.pas; c++) jouerColonne(g, projet, c, b * boucle + c * pas);
-  }
-  const rendu = await ctx.startRendering();
-  return { blob: wav(rendu), secondes: rendu.duration };
-}
-
-function wav(buf) {
-  const n = buf.length;
-  const vue = new DataView(new ArrayBuffer(44 + n * 4));
-  const ecrire = (o, s) => [...s].forEach((ch, i) => vue.setUint8(o + i, ch.charCodeAt(0)));
-  ecrire(0, "RIFF");
-  vue.setUint32(4, 36 + n * 4, true);
-  ecrire(8, "WAVEfmt ");
-  vue.setUint32(16, 16, true);
-  vue.setUint16(20, 1, true);
-  vue.setUint16(22, 2, true);
-  vue.setUint32(24, buf.sampleRate, true);
-  vue.setUint32(28, buf.sampleRate * 4, true);
-  vue.setUint16(32, 4, true);
-  vue.setUint16(34, 16, true);
-  ecrire(36, "data");
-  vue.setUint32(40, n * 4, true);
-  const g = buf.getChannelData(0);
-  const d = buf.getChannelData(1);
-  for (let i = 0; i < n; i++) {
-    vue.setInt16(44 + i * 4, Math.max(-1, Math.min(1, g[i])) * 0x7fff, true);
-    vue.setInt16(46 + i * 4, Math.max(-1, Math.min(1, d[i])) * 0x7fff, true);
-  }
-  return new Blob([vue], { type: "audio/wav" });
 }

@@ -1,14 +1,13 @@
 // @ts-check
-// Les commandes qui ne modifient pas les cases : lecture, écoute, lien, export, menu des paramètres, boutons des
+// Les commandes qui ne modifient pas les cases : lecture, sampler, menu des paramètres, boutons des
 // pistes et du panneau, tempo et longueur, tête de lecture. Branchées au chargement (importé par main.js).
 
-import { exporter } from "./audio.js";
 import { boucleExemple } from "./exemple.js";
-import { app, changement, dire, lecteur, marquer, mode, muter, sauver, tuto } from "./main.js";
-import { MAX_COLONNES, PARAMS, changerLongueur, estGroupe, sons, texteValeur } from "./modele.js";
+import { app, changement, contexte, dire, lecteur, marquer, mode, muter, tuto } from "./main.js";
+import { MAX_COLONNES, PARAMS, changerLongueur, fenteA, texteValeur } from "./modele.js";
 import * as pistes from "./pistes.js";
-import { preparer, sampler } from "./samples.js";
-import { colonnes } from "./selection.js";
+import { sampler } from "./samples.js";
+import { centre, colonnes } from "./selection.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const feuille = $("feuille");
@@ -28,57 +27,19 @@ export function basculerLecture() {
   if (lecteur.joue) requestAnimationFrame(suivreLecture);
 }
 
-export function ecouterCurseur() {
-  const r = app.rs[app.curseur.r];
-  if (estGroupe(r.piste)) return dire(`Alt+E écoute un son : va sur une piste de ${r.piste.nom}.`, true);
-  const son = sons(r.piste).find((s) => app.curseur.t >= s.debut && app.curseur.t < s.fin);
-  if (!son) return dire("Rien à écouter ici : pas de son dans cette colonne pour cette piste.", true);
-  lecteur.ecouter(r.piste, son);
-  tuto.signaler("ecoute");
-  dire(`${r.piste.nom}, colonne ${son.debut + 1}.`);
-}
-
-export async function copierLien() {
-  await sauver();
-  try {
-    await navigator.clipboard.writeText(location.href);
-    dire("Lien copié : il contient toute la feuille. Colle-le à qui tu veux.");
-    tuto.signaler("lien");
-  } catch {
-    dire("Le navigateur a refusé la copie. Le lien est dans la barre d'adresse : copie-le de là.", true);
-  }
-}
-
 /** Alt+A : fige ce que joue la sélection en un sample, jouable ensuite comme une onde. */
 export function samplerSel() {
+  const avant = app.projet.pistes.length;
+  const [debut] = colonnes(contexte().sel);
   muter((x) => sampler(x.projet, x.rs.slice(x.sel.r0, x.sel.r1 + 1), ...colonnes(x.sel)));
+  if (app.projet.pistes.length > avant) {
+    // le curseur va sur le sample posé
+    const r = app.rs.findIndex((x) => x.piste === app.projet.pistes.at(-1) && x.param === "onde");
+    app.curseur = { r, t: centre(fenteA(app.rs[r].ligne, debut + 0.5)) };
+    app.ancre = { ...app.curseur };
+    marquer();
+  }
   feuille.focus();
-}
-
-export async function lancerExport() {
-  if (!app.projet.pistes.some((p) => !estGroupe(p) && sons(p).length)) {
-    return dire("Rien à exporter : la feuille n'a encore aucun son. Écris une note pour commencer.", true);
-  }
-  const bouton = /** @type {HTMLButtonElement} */ ($("exporter"));
-  bouton.disabled = true;
-  mode("Export");
-  dire("Export en cours : deux tours de boucle…");
-  try {
-    await preparer(app.projet);
-    const { blob, secondes } = await exporter(app.projet);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `gridaw-${app.projet.tempo}bpm.wav`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    dire(`${a.download} téléchargé : ${secondes.toFixed(1).replace(".", ",")} s, deux tours de boucle.`);
-    tuto.signaler("export");
-  } catch {
-    dire("Export impossible : le navigateur a refusé le rendu audio. Réessaie, ou ouvre la feuille dans Chrome ou Firefox.", true);
-  } finally {
-    bouton.disabled = false;
-    mode();
-  }
 }
 
 export function ouvrirMenuParam(ip) {
@@ -125,13 +86,12 @@ function action(e) {
     retirer: () => muter(() => pistes.supprimerParam(piste, cible.dataset.param)),
     "ajout-param": () => ouvrirMenuParam(Number(cible.dataset.ip)),
     "supprimer-piste": () => muter(() => pistes.supprimerPiste(app.projet, piste)),
-    volume: () => muter(() => ((piste.volume = Number(valeur)), "")),
     couleur: () => muter(() => ((piste.couleur = Number(valeur)), "")),
     nom: () => muter(() => ((piste.nom = valeur.trim().slice(0, 24) || piste.nom), "")),
   }[cible.dataset.action ?? ""];
   if (!faire) return;
   if (e.type === "click" && cible.tagName === "INPUT") return;
-  if (e.type === "input" && cible.dataset.action !== "volume") return;
+  if (e.type === "input") return;
   faire();
 }
 for (const zone of [feuille, $("piste")]) {
@@ -141,8 +101,6 @@ for (const zone of [feuille, $("piste")]) {
 }
 
 $("lecture").addEventListener("click", basculerLecture);
-$("lien").addEventListener("click", copierLien);
-$("exporter").addEventListener("click", lancerExport);
 $("sampler").addEventListener("click", samplerSel);
 $("aide").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).showModal());
 $("raccourcis-fermer").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).close());

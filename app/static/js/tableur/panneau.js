@@ -6,12 +6,13 @@ import { PALETTE, PARAMS, estGroupe, sonA, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
 import { dessinerApercu } from "./rendu.js";
 import { dureePas } from "./audio.js";
+import { avecTouches } from "./touches.js";
 
 function el(tag, cls = "", attrs = {}, texte = "") {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (texte) e.textContent = texte;
+  if (texte) e.append(avecTouches(texte));
   return e;
 }
 
@@ -80,7 +81,7 @@ function reglages(projet, piste) {
   nom.append(el("input", "", { type: "text", value: piste.nom, maxlength: 24, "data-action": "nom", "data-ip": ip }));
 
   const nuancier = el("fieldset", "nuancier");
-  nuancier.append(el("legend", "", {}, "Couleur (Alt+C)"));
+  nuancier.append(el("legend", "", {}, "Couleur Alt+C"));
   for (let c = 0; c < PALETTE; c++) {
     const l = el("label");
     l.style.background = `var(--piste-${c})`;
@@ -91,17 +92,14 @@ function reglages(projet, piste) {
     nuancier.append(l);
   }
 
-  const volume = el("label", "champ", {}, `Volume ${quoi} : ${piste.volume}`);
-  volume.append(el("input", "", { type: "range", min: 0, max: 100, value: piste.volume, "data-action": "volume", "data-ip": ip }));
-
   const boutons = el("div", "boutons");
   boutons.append(
     el("button", "bouton", { type: "button", "data-action": "ajout-param", "data-ip": ip },
-      estGroupe(piste) ? "Ajouter un effet (Alt+P)" : "Ajouter un paramètre (Alt+P)"),
+      estGroupe(piste) ? "Ajouter un effet Alt+P" : "Ajouter un paramètre Alt+P"),
     estGroupe(piste)
-      ? el("button", "bouton", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Défaire le groupe (Alt+X)")
-      : el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste (Alt+X)"),
+      ? el("button", "bouton", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Défaire le groupe Alt+X")
+      : el("button", "bouton danger", { type: "button", "data-action": "supprimer-piste", "data-ip": ip }, "Supprimer la piste Alt+X"),
   );
-  zone.append(nom, nuancier, volume, boutons);
+  zone.append(nom, nuancier, boutons);
   return zone;
 }

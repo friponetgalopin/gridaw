@@ -2,18 +2,24 @@
 // Les samples. Sampler une zone fige ce qu'on y entend. Le projet garde les pistes de la zone telles qu'elles
 // étaient (l'audio serait trop lourd pour le lien) et le son est recalculé une fois au chargement. Ensuite, un
 // sample se joue comme un enregistrement : à son tempo d'origine, coupé net au bord de la zone et au bout de sa case.
+// Sa crête est ramenée à celle d'une onde : à volume égal, il sonne aussi fort qu'un sinus.
 
 import { construireGraphe, dureePas, jouerColonne, reglerPistes, tampons } from "./audio.js";
 import { ancetres, descendants } from "./groupes.js";
-import { MAX_SAMPLES, changerLongueur, estGroupe, sons } from "./modele.js";
+import { MAX_SAMPLES, changerLongueur, estGroupe, nouvellePiste, sons } from "./modele.js";
+import { MAX_PISTES } from "./pistes.js";
 
 const TAUX = 44100;
 /** @type {Map<string, Promise<AudioBuffer | null>>} */
 const enCours = new Map();
 
-/** Fige ce que jouent les lignes données entre les colonnes debut et fin. Renvoie le message de la barre d'état. */
+/** Fige ce que jouent les lignes données entre les colonnes debut et fin, et le pose sur une nouvelle piste, au
+ *  même endroit. Renvoie le message de la barre d'état. */
 export function sampler(projet, lignes, debut, fin) {
   if (projet.samples.length >= MAX_SAMPLES) return `${MAX_SAMPLES} samples au plus dans une feuille.`;
+  if (projet.pistes.filter((p) => !estGroupe(p)).length >= MAX_PISTES) {
+    return `${MAX_PISTES} pistes au plus : supprime-en une, le sample se pose sur une nouvelle piste.`;
+  }
   const touchees = new Set(lignes.map((l) => l.piste).flatMap((p) => (estGroupe(p) ? descendants(projet, p) : [p])));
   const jouees = [...touchees].filter(
     (p) => !estGroupe(p) && sons(p).some((s) => s.debut < fin && s.fin > debut),
@@ -33,8 +39,11 @@ export function sampler(projet, lignes, debut, fin) {
   const n = Math.max(0, ...projet.samples.map((s) => Number(s.nom.slice(1)))) + 1;
   const nom = `S${n}`;
   projet.samples.push({ nom, cle: Math.random().toString(36).slice(2, 10), source });
+  const piste = nouvellePiste(projet, nom);
+  piste.lignes.onde.cases.splice(debut, fin - debut, { l: fin - debut, p: [{ v: nom, w: 1 }] });
+  projet.pistes.push(piste);
   const secondes = ((fin - debut) * dureePas(projet)).toFixed(2).replace(".", ",");
-  return `${nom} enregistré : ${secondes} s. Tape ${nom} dans une case d'onde pour le jouer.`;
+  return `${nom} enregistré : ${secondes} s, posé sur une nouvelle piste. Alt+↑ sur une case d'onde le choisit ailleurs.`;
 }
 
 /** Calcule le son des samples qui ne l'ont pas encore. Résout à true si un nouveau son est prêt. */
@@ -64,7 +73,10 @@ async function calculer(sample, samples) {
   const tout = await ctx.startRendering();
   const d0 = Math.min(tout.length - 1, Math.floor(source.debut * pas * TAUX));
   const buf = new AudioBuffer({ numberOfChannels: 2, length: tout.length - d0, sampleRate: TAUX });
-  for (let ch = 0; ch < 2; ch++) buf.copyToChannel(tout.getChannelData(ch).subarray(d0), ch);
+  const voies = [0, 1].map((ch) => tout.getChannelData(ch).subarray(d0));
+  let crete = 0;
+  for (const v of voies) for (let i = 0; i < v.length; i++) crete = Math.max(crete, Math.abs(v[i]));
+  voies.forEach((v, ch) => buf.copyToChannel(crete > 0 ? v.map((x) => x / crete) : v, ch));
   tampons.set(sample.cle, buf);
   return buf;
 }

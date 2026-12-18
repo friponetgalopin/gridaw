@@ -156,7 +156,7 @@ export function fusionnerSel(x) {
   return message;
 }
 
-/** Alt+R : recopie la première case de chaque ligne sur la droite de la sélection. */
+/** Alt+D : recopie la première case de chaque ligne sur la droite de la sélection. */
 export function recopierDroite(x) {
   const [c0, c1] = colonnes(x.sel);
   let n = 0;
@@ -169,29 +169,13 @@ export function recopierDroite(x) {
       n++;
     }
   }
-  return n ? "Recopié vers la droite." : "Sélectionne aussi les cases à droite à remplir (Maj+→), puis Alt+R.";
+  return n ? "Recopié vers la droite." : "Sélectionne aussi les cases à droite à remplir (Maj+→), puis Alt+D.";
 }
 
 function decouper(k, l) {
   const ligne = { mode: "glisse", cases: [structuredClone(k)] };
   couper(ligne, l);
   return ligne.cases[0];
-}
-
-/** Alt+D : recopie la ligne du haut de la sélection dans les lignes en dessous du même genre. */
-export function recopierBas(x) {
-  const [c0, c1] = colonnes(x.sel);
-  const [haut, ...autres] = lignesSel(x);
-  const cases = extraire(haut.ligne, c0, c1);
-  let n = 0;
-  for (const r of autres) {
-    if (genre(r.param) !== genre(haut.param)) continue;
-    remplacer(r.ligne, c0, cases, x.projet.pas);
-    n++;
-  }
-  return n
-    ? `Recopié vers le bas sur ${pluriel(n, "ligne")}.`
-    : `Sélectionne des lignes du même genre (${PARAMS[haut.param].nom}) en dessous.`;
 }
 
 /** Alt+M : passe la courbe des lignes sélectionnées de glissée à escalier, et retour. */

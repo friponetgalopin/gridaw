@@ -141,9 +141,7 @@ function idLibre(projet) {
 /** @returns {Projet} */
 export function nouveauProjet() {
   const projet = { v: 4, tempo: 112, pas: 16, temps: 4, pistes: [], samples: [] };
-  const kick = nouvellePiste(projet, "Kick");
-  for (const p of ["note", "volume"]) ajouterParam(projet, kick, p); // le tutoriel commence par une note
-  projet.pistes.push(kick);
+  projet.pistes.push(nouvellePiste(projet)); // une piste vide : le tutoriel part de rien
   return projet;
 }
 
