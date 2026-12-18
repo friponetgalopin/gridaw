@@ -17,6 +17,32 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-18 — Tutoriel avancé, jeu zqsd, Alt+D duplique, noms anglais (Claude, demandé par Eliott)
+
+- Noms : les ondes s'appellent sine, triangle, square, saw, noise ; les effets lowpass, highpass, resonance, pan,
+  distortion, reverb, delay. Le texte reste en français. Dans l'exemple : Drums et Hi-hat. Les identifiants dans
+  les données ne changent pas (sin, bru, filtre, passehaut, echo…) : les liens d'avant s'ouvrent tels quels.
+  Taper une onde : son nom anglais ou son début (« n » pour noise) ; les lettres s t c d b ne marchent plus.
+- Menu Alt+P : chaque ligne montre sa lettre (N note, V volume, L lowpass, H highpass, Q resonance, P pan,
+  D distortion, R reverb, E delay), sans valeur par défaut ; la lettre l'ajoute tout de suite.
+- Alt+D duplique les colonnes sélectionnées juste à leur droite, comme Ctrl+B dans FL Studio ; la sélection passe
+  sur la copie pour dupliquer encore. La recopie de la première case est retirée.
+- Jeu de touches au choix, dans la fenêtre des raccourcis (mémorisé dans `localStorage gridaw:clavier`) :
+  classique (Alt+lettre, flèches) ou zqsd (une lettre : Z Q S D bouger, E/A monter/baisser, W/X décaler, T
+  splitter, F fusionner, B dupliquer, M courbe, R sampler, N P G O C comme avant, K supprimer ; Entrée ou un
+  chiffre ouvre la saisie). Les Alt+lettre marchent aussi en zqsd. Les textes sont écrits en classique et chaque
+  raccourci est montré traduit (touches.js) ; le tutoriel ajoute « Entrée puis » devant « écris ».
+  Lettres choisies pour l'AZERTY : E et A encadrent Z, W et X sont sous Q et S, B comme Ctrl+B, R comme record,
+  K comme kill. Écarté : Ctrl+ZQSD (Ctrl+Z annule, Ctrl+Q ferme le navigateur sous Linux).
+- Tutoriel : la snare va de 50 à 0. Tutoriel avancé (28 étapes, bouton « Tutoriel avancé ») : un kick en deux
+  couches d'après les recettes de synthèse courantes (corps sine de B3 à G1 en glissé, volume 100 → 0 ; clic de
+  noise très court, highpass 70), groupés, un peu de distortion sur le groupe, repli et dépli, sample du groupe,
+  couches supprimées, S1 dupliqué en boîte à rythmes, snare, groupe Drums avec un lowpass qui s'ouvre.
+  Progression gardée comme « base:12 » ou « avance:3 » dans `gridaw:tuto` (l'ancien format « 12 » reste lu).
+- Corrigé : remplacer la feuille par une identique (un tutoriel sur une feuille neuve, la boucle d'exemple deux
+  fois) laissait les lignes de l'ancienne feuille en mémoire ; les touches écrivaient dedans. `muter` voit
+  maintenant le changement d'objet. La lettre choisie dans le menu Alt+P n'ouvre plus la saisie derrière lui.
+
 ## 2026-12-18 — Tutoriel depuis rien, sampler sur une piste, touches dessinées, fonctions retirées (Claude, demandé par Eliott)
 
 - Tutoriel : part d'une feuille à une piste vide (onde seule) et avance en 40 petites étapes, avec une écoute

@@ -4,10 +4,11 @@
 
 import { boucleExemple } from "./exemple.js";
 import { app, changement, contexte, dire, lecteur, marquer, mode, muter, tuto } from "./main.js";
-import { MAX_COLONNES, PARAMS, changerLongueur, fenteA, texteValeur } from "./modele.js";
+import { MAX_COLONNES, PARAMS, changerLongueur, fenteA } from "./modele.js";
 import * as pistes from "./pistes.js";
 import { sampler } from "./samples.js";
 import { centre, colonnes } from "./selection.js";
+import { choisirClavier, clavier, touches } from "./touches.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const feuille = $("feuille");
@@ -53,7 +54,8 @@ export function ouvrirMenuParam(ip) {
   for (const param of liste) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = `${PARAMS[param].nom} (neutre : ${texteValeur(param, PARAMS[param].defaut)})`;
+    b.dataset.touche = PARAMS[param].menu;
+    b.append(`${PARAMS[param].nom} `, touches(PARAMS[param].menu.toUpperCase()));
     b.addEventListener("click", () => {
       menu.hidePopover();
       muter(() => pistes.ajouter(app.projet, piste, param));
@@ -68,9 +70,17 @@ export function ouvrirMenuParam(ip) {
   /** @type {HTMLElement | null} */ (menu.querySelector("button"))?.focus();
 }
 $("menu-param").addEventListener("keydown", (e) => {
+  const boutons = [...$("menu-param").querySelectorAll("button")];
+  // une lettre ajoute la ligne qu'elle désigne
+  const choisi = boutons.find((b) => b.dataset.touche === e.key.toLowerCase());
+  if (choisi && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    // la touche ne doit pas arriver jusqu'à la feuille, qui reprend le focus : elle y ouvrirait la saisie
+    e.preventDefault();
+    e.stopPropagation();
+    return choisi.click();
+  }
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
   e.preventDefault();
-  const boutons = [...$("menu-param").querySelectorAll("button")];
   const i = boutons.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
   boutons[(i + (e.key === "ArrowDown" ? 1 : -1) + boutons.length) % boutons.length]?.focus();
 });
@@ -106,7 +116,17 @@ $("aide").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("r
 $("raccourcis-fermer").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).close());
 $("raccourcis").addEventListener("click", (e) => e.target === $("raccourcis") && /** @type {HTMLDialogElement} */ ($("raccourcis")).close());
 $("raccourcis").addEventListener("close", () => feuille.focus());
-$("tuto-ouvrir").addEventListener("click", () => tuto.ouvrir());
+$("tuto-ouvrir").addEventListener("click", () => tuto.ouvrir("base"));
+$("tuto-avance").addEventListener("click", () => tuto.ouvrir("avance"));
+/** @type {HTMLSelectElement} */ ($("clavier")).value = clavier.preset;
+$("clavier").addEventListener("change", (e) => {
+  choisirClavier(/** @type {HTMLSelectElement} */ (e.target).value);
+  changement(); // panneau et tutoriel redessinés avec les touches du jeu choisi
+  if (tuto.ouvert) tuto.afficher(true);
+  dire(clavier.preset === "zqsd"
+    ? "Clavier zqsd : une lettre par opération, Z Q S D pour bouger, Entrée pour écrire. Le bouton ? les liste."
+    : "Clavier classique : Alt+lettre pour les opérations, les flèches pour bouger. Le bouton ? les liste.");
+});
 $("exemple").addEventListener("click", () => {
   if (tuto.ouvert) tuto.fermer();
   muter(() => {

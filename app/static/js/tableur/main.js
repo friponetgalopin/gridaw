@@ -65,8 +65,10 @@ const photo = () => ({ projet: JSON.stringify(app.projet), curseur: { ...app.cur
  *  suite : prolonge la modification précédente (touche maintenue), sans nouvelle étape d'annulation. */
 export function muter(fn, suite = false) {
   const avant = photo();
+  const objet = app.projet;
   const message = fn(contexte());
-  if (JSON.stringify(app.projet) !== avant.projet) {
+  // une feuille remplacée par une identique (tutoriel sur une feuille neuve) : les lignes affichées sont à refaire
+  if (app.projet !== objet || JSON.stringify(app.projet) !== avant.projet) {
     if (!suite || !app.passe.length) app.passe.push(avant);
     if (app.passe.length > 300) app.passe.shift();
     app.futur = [];
@@ -217,7 +219,7 @@ export const tuto = new Tuto($("tuto"), {
   },
   renommer: (ip, nom) => {
     const piste = app.projet.pistes[ip];
-    if (piste && /^Piste \d+$/.test(piste.nom)) {
+    if (piste && /^(Piste|Groupe) \d+$/.test(piste.nom)) {
       piste.nom = nom;
       changement();
     }

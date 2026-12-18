@@ -47,7 +47,7 @@ def test_notes(page):
 def test_valeurs_bornees_et_messages(page):
     assert js(page, 'return m.lireValeur("volume", "140").v') == 100
     assert "n'est pas un nombre" in js(page, 'return m.lireValeur("volume", "fort").erreur')
-    assert js(page, 'return m.lireValeur("onde", "b").v') == "bru"
+    assert js(page, 'return m.lireValeur("onde", "noise").v') == "bru"
 
 
 def test_couper_garde_chaque_partie_a_sa_place(page):
@@ -190,19 +190,19 @@ def test_groupe_membres_et_lien(page):
           m.sons(g).map((x) => [x.debut, x.fin]), ancien, branches.slice(0, 7)];""",
     )
     noms, dans, membres, params, refus, sons, ancien, branches = res
-    assert noms == ["Kick", "Snare", "Charleston"]
-    assert dans == ["Batterie", None]
+    assert noms == ["Kick", "Snare", "Hi-hat"]
+    assert dans == ["Drums", None]
     assert membres == 3 and params == ["filtre"]
     assert refus == [True, True]
     assert sons == [[0, 16]]
-    assert ancien == ["Batterie", "Kick", "Snare", "Charleston", "Basse", "Lead"]
+    assert ancien == ["Drums", "Kick", "Snare", "Hi-hat", "Basse", "Lead"]
     assert branches == [
-        "Batterie",
+        "Drums",
         "├─ Kick",
         "│  ├─ note",
         "│  └─ volume",
         "├─ Snare",
-        "├─ Charleston",
+        "├─ Hi-hat",
         "└─ filtre",
     ]
 
@@ -214,12 +214,12 @@ def test_groupes_de_groupes(page):
         const sel = await import("/static/js/tableur/selection.js");
         const p = e.boucleExemple();
         const lignes = (...ips) => sel.rangs(p).filter((x) => ips.includes(x.ip));
-        // Batterie (tête) et Basse : groupés ensemble, au niveau de la feuille
+        // Drums (tête) et Basse : groupés ensemble, au niveau de la feuille
         pi.grouper(p, lignes(0, 4));
         const tout = p.pistes[0];
         const tete = (x) => x.param === m.ligneTete(x.piste);
         const branches = gr.arbre(p).map((x) => x.branche + (tete(x) ? x.piste.nom : x.param));
-        // Kick et Snare, à l'intérieur de Batterie
+        // Kick et Snare, à l'intérieur de Drums
         pi.grouper(p, lignes(2, 3));
         const noms = p.pistes.map((x) => `${x.nom}${x.membres ? ":" + x.membres : ""}`);
         const kick = p.pistes.find((x) => x.nom === "Kick");
@@ -234,18 +234,18 @@ def test_groupes_de_groupes(page):
     assert tout == "Groupe 2"
     assert branches == [
         "Groupe 2",
-        "├─ Batterie",
+        "├─ Drums",
         "│  ├─ Kick",
         "│  │  ├─ note",
         "│  │  └─ volume",
         "│  ├─ Snare",
-        "│  ├─ Charleston",
+        "│  ├─ Hi-hat",
         "│  └─ filtre",
         "└─ Basse",
     ]
-    assert noms == ["Groupe 2:6", "Batterie:4", "Groupe 3:2", "Kick", "Snare", "Charleston", "Basse", "Lead"]
+    assert noms == ["Groupe 2:6", "Drums:4", "Groupe 3:2", "Kick", "Snare", "Hi-hat", "Basse", "Lead"]
     assert relu == [6, 4, 2, "-", "-", "-", "-", "-"]
-    assert apres == ["Groupe 2:3", "Batterie:1", "Charleston", "Basse", "Lead"]
+    assert apres == ["Groupe 2:3", "Drums:1", "Hi-hat", "Basse", "Lead"]
 
 
 def test_sample_se_joue_comme_un_enregistrement(page):
@@ -310,7 +310,7 @@ def test_note_facultative(page):
         """const pi = await import("/static/js/tableur/pistes.js");
         const bornes = (x) => m.sons(x).map((son) => `${son.debut}-${son.fin}`).join(" ");
         const p = e.boucleExemple();
-        const ch = p.pistes.find((x) => x.nom === "Charleston");
+        const ch = p.pistes.find((x) => x.nom === "Hi-hat");
         const avant = bornes(ch);
         const message = pi.supprimerParam(ch, "note");
         const neutre = c.evaluateur(ch, "note", m.sons(ch)[0])(2.5);
@@ -329,7 +329,7 @@ def test_note_facultative(page):
     assert res[5] == ["sci", "tri", "tri", "tri", "tri", "tri"] and "obligatoire" in res[6]
 
 
-def test_decaler_et_onde_au_clavier(page):
+def test_decaler_dupliquer_et_onde_au_clavier(page):
     """Alt+→ décale les colonnes sélectionnées (contenu écrasé à l'arrivée, vide au départ) ; Alt+↑ sur une case
     d'onde vide y pose un son ; Alt+↑ sur une onde passe à la suivante."""
     res = js(
@@ -347,11 +347,20 @@ def test_decaler_et_onde_au_clavier(page):
         const apres = onde();
         const bord = ed.decaler(x(0, 15), 1);
         ed.incrementer(x(0, 1), 1, false);
-        return [pose, decale, apres, bord, onde()];""",
+        const fin = onde();
+        const dup = [ed.dupliquer(x(0, 0, 3)), ed.dupliquer(x(0, 10, 13)), ed.dupliquer(x(0, 12, 15))];
+        return [pose, decale, apres, bord, fin, dup, onde()];""",
     )
-    pose, decale, apres, bord, fin = res
+    pose, decale, apres, bord, fin, dup, duplique = res
     assert pose.split()[:3] == ["tri", "-", "-"]
     assert decale == "Décalé d'une colonne vers la droite."
     assert apres.split()[:3] == ["-", "tri", "-"]
     assert bord == "Déjà contre la dernière colonne."
     assert fin.split()[:3] == ["-", "car", "-"]
+    # Alt+D : les colonnes 1 à 4 recopiées en 5 à 8 ; 11 à 14 coupées au bord ; rien après la dernière colonne
+    assert dup == [
+        "Dupliqué vers la droite.",
+        "Dupliqué vers la droite, coupé au bord de la feuille.",
+        "Déjà contre la dernière colonne : rien à droite où dupliquer.",
+    ]
+    assert duplique.split()[4:8] == ["-", "car", "-", "-"]

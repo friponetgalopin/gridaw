@@ -39,6 +39,10 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Tutoriel depuis une piste vide, 40 petites étapes avec écoutes ; sampler pose le sample sur une nouvelle
   piste ; touches dessinées ; export, lien, écoute seule, recopie en bas et curseur de volume retirés (Eliott 2026-12-18)
 - [ ] [XS] Sampler une zone : les pistes d'origine jouent toujours, le son est doublé jusqu'à ce qu'on les vide
+- [x] [L] Tutoriel avancé (kick en couches, groupe, effet de groupe, sample), jeu de touches zqsd, menu Alt+P par
+  lettre, Alt+D duplique comme Ctrl+B, noms anglais des ondes et effets (Eliott 2026-12-18)
+- [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande
+- [ ] [XS] Jeu zqsd : un tutoriel écrit pour lui (aujourd'hui le texte classique, touches traduites, « Entrée puis écris »)
 - [ ] [S] Alt seul affiche la liste des opérations, comme une barre de menus (idée d'Eliott 2026-12-17 ; Alt+H en
   attendant)
 - [x] [S] Bug : réverb et écho d'une piste ignoraient couper, isoler et son volume (envois branchés avant le bus)

@@ -26,6 +26,7 @@
     <span class="barre-vide"></span>
     <div class="outils">
       <button class="outil" id="tuto-ouvrir" type="button">Tutoriel</button>
+      <button class="outil" id="tuto-avance" type="button">Tutoriel avancé</button>
       <button class="outil" id="exemple" type="button">Boucle d'exemple</button>
       <button class="outil" id="sampler" type="button" title="Sampler la sélection (Alt+A)">Sampler</button>
       <button class="outil outil-rond" id="aide" type="button" aria-label="Raccourcis clavier">?</button>
@@ -60,30 +61,35 @@
 <dialog class="dialogue" id="raccourcis" aria-labelledby="raccourcis-titre">
   <div class="dialogue-tete">
     <h2 id="raccourcis-titre">Raccourcis</h2>
+    <label class="reglage">Clavier
+      <select id="clavier"><option value="classique">classique : Alt+lettre</option><option value="zqsd">zqsd : une lettre</option></select>
+    </label>
     <button class="outil" type="button" id="raccourcis-fermer">Fermer</button>
   </div>
   <div class="raccourcis">
     <section>
       <h3>Cases</h3>
       <dl>
-        {{ touches("Alt+↑, Alt+↓", "monter, baisser : onde suivante, demi-ton, ou 10 (Maj : octave, ou 1)") }}
-        {{ touches("Alt+←, Alt+→", "décaler la sélection d'une colonne") }}
-        {{ touches("Alt+S", "splitter") }}
-        {{ touches("Alt+F", "fusionner, ou défaire la fusion") }}
-        {{ touches("Alt+D", "recopier vers la droite") }}
-        {{ touches("Alt+M", "courbe glissée ou escalier") }}
-        {{ touches("Alt+A", "sampler la sélection : elle devient une onde, S1, S2…, posée sur une nouvelle piste") }}
+        {{ touches(None, "déplacer (Maj : étendre la sélection)", "Z, Q, S, D") }}
+        {{ touches(None, "écrire dans la case (un chiffre aussi)", "Entrée") }}
+        {{ touches("Alt+↑, Alt+↓", "monter, baisser : onde suivante, demi-ton, ou 10 (Maj : octave, ou 1)", "E, A") }}
+        {{ touches("Alt+←, Alt+→", "décaler la sélection d'une colonne", "W, X") }}
+        {{ touches("Alt+S", "splitter", "T") }}
+        {{ touches("Alt+F", "fusionner, ou défaire la fusion", "F") }}
+        {{ touches("Alt+D", "dupliquer la sélection vers la droite", "B") }}
+        {{ touches("Alt+M", "courbe glissée ou escalier", "M") }}
+        {{ touches("Alt+A", "sampler la sélection : elle devient une onde, S1, S2…, posée sur une nouvelle piste", "R") }}
       </dl>
     </section>
     <section>
       <h3>Pistes</h3>
       <dl>
-        {{ touches("Alt+N", "nouvelle piste") }}
-        {{ touches("Alt+P", "ajouter une ligne : note, volume, effet") }}
-        {{ touches("Alt+X", "supprimer la ligne ; sur l'onde, la piste ; sur un groupe, le défaire") }}
-        {{ touches("Alt+G", "grouper ce qui est sélectionné") }}
-        {{ touches("Alt+O", "déplier ou replier") }}
-        {{ touches("Alt+C", "couleur suivante") }}
+        {{ touches("Alt+N", "nouvelle piste", "N") }}
+        {{ touches("Alt+P", "ajouter une ligne : note, volume, effet (puis sa lettre)", "P") }}
+        {{ touches("Alt+X", "supprimer la ligne ; sur l'onde, la piste ; sur un groupe, le défaire", "K") }}
+        {{ touches("Alt+G", "grouper ce qui est sélectionné", "G") }}
+        {{ touches("Alt+O", "déplier ou replier", "O") }}
+        {{ touches("Alt+C", "couleur suivante", "C") }}
       </dl>
     </section>
   </div>

@@ -21,26 +21,27 @@ export const MAX_SAMPLES = 16;
 export const PALETTE = 8; // nombre de couleurs de piste (définies dans les tokens CSS)
 
 export const ONDES = [
-  { id: "sin", nom: "sinus", touche: "s" },
-  { id: "tri", nom: "triangle", touche: "t" },
-  { id: "car", nom: "carré", touche: "c" },
-  { id: "sci", nom: "dent de scie", touche: "d" },
-  { id: "bru", nom: "bruit", touche: "b" },
+  { id: "sin", nom: "sine" },
+  { id: "tri", nom: "triangle" },
+  { id: "car", nom: "square" },
+  { id: "sci", nom: "saw" },
+  { id: "bru", nom: "noise" },
 ];
 
 // genre : note (entier MIDI), onde (identifiant), nombre (borné). defaut : valeur neutre d'une case vide.
 // pas : ce que fait Alt+↑/↓ ; pasMaj : avec Maj (l'octave pour une note, l'unité pour un nombre).
+// menu : la touche qui l'ajoute dans le menu Alt+P. Les noms sont ceux des producteurs, en anglais.
 export const PARAMS = {
   onde: { nom: "onde", genre: "onde", obligatoire: true, defaut: "tri" },
-  note: { nom: "note", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
-  volume: { nom: "volume", genre: "nombre", defaut: 40, min: 0, max: 100, pas: 10, pasMaj: 1 },
-  filtre: { nom: "filtre", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 10, pasMaj: 1 },
-  passehaut: { nom: "passe-haut", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
-  resonance: { nom: "résonance", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
-  pan: { nom: "panoramique", genre: "nombre", defaut: 0, min: -100, max: 100, pas: 10, pasMaj: 1 },
-  distorsion: { nom: "distorsion", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
-  reverb: { nom: "réverb", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
-  echo: { nom: "écho", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  note: { nom: "note", menu: "n", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
+  volume: { nom: "volume", menu: "v", genre: "nombre", defaut: 40, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  filtre: { nom: "lowpass", menu: "l", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  passehaut: { nom: "highpass", menu: "h", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  resonance: { nom: "resonance", menu: "q", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  pan: { nom: "pan", menu: "p", genre: "nombre", defaut: 0, min: -100, max: 100, pas: 10, pasMaj: 1 },
+  distorsion: { nom: "distortion", menu: "d", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  reverb: { nom: "reverb", menu: "r", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  echo: { nom: "delay", menu: "e", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   // ligne de tête d'un groupe : elle montre ce que jouent ses pistes et ne s'écrit pas
   resume: { nom: "pistes", genre: "resume" },
 };
@@ -84,8 +85,9 @@ export function lireValeur(param, texte, samples = []) {
     const bas = t.toLowerCase();
     const sample = samples.find((n) => n.toLowerCase() === bas);
     if (sample) return { v: sample };
-    const o = ONDES.find((x) => x.id === bas || x.nom === bas || x.touche === bas || x.nom.startsWith(bas));
-    return o && bas ? { v: o.id } : { erreur: `« ${t} » n'est pas une onde. Tape s, t, c, d ou b${samples.length ? `, ou un sample : ${samples.join(", ")}` : ""}.` };
+    const o = ONDES.find((x) => x.id === bas || x.nom.startsWith(bas));
+    const noms = ONDES.map((x) => x.nom).join(", ");
+    return o && bas ? { v: o.id } : { erreur: `« ${t} » n'est pas une onde. Tape ${noms}${samples.length ? `, ou un sample : ${samples.join(", ")}` : ""}.` };
   }
   const n = Number(t.replace(",", "."));
   if (t === "" || !Number.isFinite(n)) {

@@ -1,14 +1,15 @@
 // @ts-check
-// Toutes les touches de la feuille. Une opération = Alt+lettre ; Alt+flèches change la valeur (↑↓) ou décale
-// la sélection (←→). Sans Alt : déplacer le curseur et la sélection, écrire, Espace pour lire, Ctrl+Z/Y/C/X/V.
-// La liste affichée à l'écran est dans feuille.html (dialogue « Raccourcis »).
+// Toutes les touches de la feuille. Jeu classique : une opération = Alt+lettre ; Alt+flèches change la valeur
+// (↑↓) ou décale la sélection (←→). Sans Alt : déplacer le curseur et la sélection, écrire, Espace pour lire,
+// Ctrl+Z/Y/C/X/V. Jeu zqsd : voir plus bas. La liste à l'écran est dans feuille.html (dialogue « Raccourcis »).
 
 import * as ed from "./edition.js";
 import { basculerLecture, ouvrirMenuParam, samplerSel } from "./commandes.js";
 import { annuler, app, contexte, dire, marquer, muter, retablir, saisie } from "./main.js";
 import { fenteA, ligneTete, sonA } from "./modele.js";
+import { clavier } from "./touches.js";
 import * as pistes from "./pistes.js";
-import { bouger, debutLigne, finLigne, tabuler } from "./selection.js";
+import { bouger, centre, colonnes, debutLigne, finLigne, tabuler } from "./selection.js";
 
 const FLECHES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 const EPS = 1e-6;
@@ -69,22 +70,26 @@ function splitter() {
   if (contexte().sel.seule) aller({ r: app.curseur.r, t: f.debut + (f.fin - f.debut) / 4 });
 }
 
-/** Alt+←/→ : décale le contenu des colonnes sélectionnées, la sélection suit. Touche maintenue : une étape. */
-function decaler(d, suite) {
-  let fait = false;
-  muter((x) => {
-    const m = ed.decaler(x, d);
-    fait = m.startsWith("Décalé");
-    return m;
-  }, suite);
-  if (!fait) return;
-  app.curseur.t += d;
-  app.ancre.t += d;
+/** Curseur et ancre glissent de d colonnes (bornés à la feuille), recentrés dans leur partie. */
+function glisser(d) {
+  for (const pos of [app.curseur, app.ancre]) pos.t = centre(fenteA(app.rs[pos.r].ligne, Math.min(pos.t + d, app.projet.pas - 1e-6)));
   marquer();
 }
 
-/** Alt+lettre : les opérations. Le reste du clavier déplace le curseur et la sélection, ou écrit. */
-function operation(lettre, r) {
+/** Décale (Alt+←/→) ou duplique (Alt+D) ; si c'est fait, la sélection suit. Touche maintenue : une étape. */
+function deplacer(fn, d, suite = false) {
+  let fait = false;
+  muter((x) => {
+    const m = fn(x);
+    fait = /^(Décalé|Dupliqué)/.test(m);
+    return m;
+  }, suite);
+  if (fait) glisser(d);
+}
+
+/** Les opérations, par leur lettre dans le jeu classique (Alt+lettre). */
+function operation(nom, r) {
+  const [c0, c1] = colonnes(contexte().sel);
   const ops = {
     n: nouvellePiste,
     p: () => ouvrirMenuParam(r.ip),
@@ -97,12 +102,29 @@ function operation(lettre, r) {
     c: () => muter(() => pistes.couleurSuivante(r.piste)),
     s: splitter,
     f: () => muter(ed.fusionnerSel),
-    d: () => muter(ed.recopierDroite),
+    d: () => deplacer(ed.dupliquer, c1 - c0),
     m: () => muter(ed.basculerMode),
     a: samplerSel,
   };
-  return ops[lettre];
+  return ops[nom];
 }
+
+/** Une opération, ou un geste répétable : monter, baisser la valeur, décaler à gauche, à droite. */
+function faire(nom, e, r) {
+  if (nom === "monter" || nom === "baisser") return muter((x) => ed.incrementer(x, nom === "monter" ? 1 : -1, e.shiftKey), e.repeat);
+  if (nom === "gauche" || nom === "droite") {
+    const d = nom === "gauche" ? -1 : 1;
+    return deplacer((x) => ed.decaler(x, d), d, e.repeat);
+  }
+  if (!e.repeat) operation(nom, r)?.();
+}
+
+// Jeu « zqsd » : une lettre seule par opération, Z Q S D pour bouger. Les lettres ne commencent plus la saisie :
+// Entrée l'ouvre (un chiffre aussi). Les Alt+lettre du jeu classique marchent toujours.
+const ZQSD_BOUGER = { z: "ArrowUp", q: "ArrowLeft", s: "ArrowDown", d: "ArrowRight" };
+const ZQSD = { e: "monter", a: "baisser", w: "gauche", x: "droite", t: "s", b: "d", r: "a", k: "x" };
+for (const l of "npgocfm") ZQSD[l] = l;
+const ALT_FLECHES = { ArrowUp: "monter", ArrowDown: "baisser", ArrowLeft: "gauche", ArrowRight: "droite" };
 
 // La lettre d'une touche, quelle que soit la disposition (AZERTY : la touche A a le code KeyQ). Sur Mac, Option+A
 // tape « æ » : on demande alors au navigateur la lettre de la touche (Chrome, Edge), sinon on prend le code.
@@ -126,19 +148,16 @@ export function gererTouche(e) {
   const r = pisteCourante();
 
   if (e.altKey && !ctrl) {
-    if (k === "ArrowUp" || k === "ArrowDown") return stop(), muter((x) => ed.incrementer(x, k === "ArrowUp" ? 1 : -1, e.shiftKey), e.repeat);
-    if (k === "ArrowLeft" || k === "ArrowRight") return stop(), decaler(k === "ArrowLeft" ? -1 : 1, e.repeat);
+    if (k in ALT_FLECHES) return stop(), faire(ALT_FLECHES[k], e, r);
     if (k === "PageUp" || k === "PageDown") {
       stop();
       const tetes = app.rs.flatMap((x, i) => (tete(x) ? [i] : []));
       const cible = tetes[tetes.indexOf(rangTete(r.ip)) + (k === "PageDown" ? 1 : -1)];
       return cible !== undefined && aller({ r: cible, t: app.curseur.t });
     }
-    const op = operation(lettre, r);
-    if (!op) return;
+    if (!operation(lettre, r)) return;
     stop();
-    if (!e.repeat) op();
-    return;
+    return faire(lettre, e, r);
   }
 
   if (ctrl) {
@@ -157,6 +176,11 @@ export function gererTouche(e) {
     return; // Ctrl+C, X, V : événements natifs copy, cut, paste (main.js) ; le reste au navigateur
   }
 
+  if (clavier.preset === "zqsd") {
+    if (lettre in ZQSD_BOUGER) return stop(), aller(bouger(app.rs, app.curseur, ...FLECHES[ZQSD_BOUGER[lettre]], false), e.shiftKey);
+    if (lettre) return stop(), ZQSD[lettre] && faire(ZQSD[lettre], e, r);
+    if (k === "Enter") return stop(), saisie.commencer("");
+  }
   if (k in FLECHES) return stop(), aller(bouger(app.rs, app.curseur, ...FLECHES[k], false), e.shiftKey);
   if (k === "Tab") return stop(), aller(tabuler(app.rs, app.curseur, e.shiftKey ? -1 : 1));
   if (k === "Enter") return stop(), aller(bouger(app.rs, app.curseur, 0, e.shiftKey ? -1 : 1, false));

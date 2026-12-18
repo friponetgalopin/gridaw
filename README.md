@@ -52,7 +52,7 @@ Le code de la feuille, `app/static/js/tableur/` :
 | `selection.js` `edition.js` `presse.js` `pistes.js` | curseur, actions sur les cases, copier-coller, pistes |
 | `rendu.js` `panneau.js` | dessin de la feuille (DOM + canvas) et du panneau |
 | `main.js` `clavier.js` `saisie.js` `commandes.js` | état et historique, touches, saisie dans une case, boutons |
-| `touches.js` | les raccourcis écrits dans un texte, dessinés en touches |
-| `partage.js` `tuto.js` `exemple.js` | feuille dans l'adresse et le navigateur, validée ; tutoriel ; boucle d'exemple |
+| `touches.js` | jeu de touches choisi (classique, zqsd) ; raccourcis écrits dans un texte, dessinés en touches |
+| `partage.js` `tuto.js` `etapes.js` `exemple.js` | feuille dans l'adresse et le navigateur, validée ; tutoriels et leurs étapes ; boucle d'exemple |
 
 Côté serveur : `app/main.py` (en-têtes, santé), `app/routes/public.py` (la page), `app/templates/feuille.html`.

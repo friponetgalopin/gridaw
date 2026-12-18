@@ -156,26 +156,19 @@ export function fusionnerSel(x) {
   return message;
 }
 
-/** Alt+D : recopie la première case de chaque ligne sur la droite de la sélection. */
-export function recopierDroite(x) {
+/** Alt+D : duplique les colonnes sélectionnées juste à leur droite, comme Ctrl+B dans FL Studio. La sélection
+ *  passe sur la copie (clavier.js) : on peut dupliquer encore. */
+export function dupliquer(x) {
   const [c0, c1] = colonnes(x.sel);
-  let n = 0;
-  for (const r of lignesSel(x)) {
-    couper(r.ligne, c0);
-    const source = fentes(r.ligne).find((f) => Math.abs(f.caseDebut - c0) < 1e-9);
-    const modele = structuredClone(r.ligne.cases[source.ci]);
-    for (let c = c0 + modele.l; c < c1; c += modele.l) {
-      remplacer(r.ligne, c, [modele.l > c1 - c ? decouper(modele, c1 - c) : modele], x.projet.pas);
-      n++;
-    }
+  if (c1 >= x.projet.pas) return "Déjà contre la dernière colonne : rien à droite où dupliquer.";
+  const lignes = lignesSel(x);
+  for (const r of lignes) {
+    const bloc = extraire(r.ligne, c0, c1);
+    remplacer(r.ligne, c1, bloc, x.projet.pas);
+    if (r.param === "note") sonsPourNotes(r.piste, bloc, c1, x.projet.pas);
   }
-  return n ? "Recopié vers la droite." : "Sélectionne aussi les cases à droite à remplir (Maj+→), puis Alt+D.";
-}
-
-function decouper(k, l) {
-  const ligne = { mode: "glisse", cases: [structuredClone(k)] };
-  couper(ligne, l);
-  return ligne.cases[0];
+  if (!lignes.length) return "Cette ligne montre ce que jouent les pistes du groupe : duplique leurs cases.";
+  return `Dupliqué vers la droite${2 * c1 - c0 > x.projet.pas ? ", coupé au bord de la feuille" : ""}.`;
 }
 
 /** Alt+M : passe la courbe des lignes sélectionnées de glissée à escalier, et retour. */

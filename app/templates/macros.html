@@ -16,9 +16,16 @@
 </button>
 {%- endmacro %}
 
-{% macro touches(combinaison, effet) -%}
-<div class="touche"><dt>
-  {%- for combo in combinaison.split(", ") %}{% if not loop.first %}, {% endif %}
+{% macro combinaisons(texte) -%}
+  {%- for combo in texte.split(", ") %}{% if not loop.first %}, {% endif %}
   {%- for k in combo.split("+") %}{% if not loop.first %}+{% endif %}<kbd{% if k in "↑↓←→" %} class="fleche"{% endif %}>{{ k }}</kbd>{% endfor %}
-  {%- endfor %}</dt><dd>{{ effet }}</dd></div>
+  {%- endfor %}
+{%- endmacro %}
+
+{# Une ligne de la liste des raccourcis : la version classique et la version zqsd, montrée selon le clavier choisi.
+   Sans version classique, la ligne n'existe qu'en zqsd. #}
+{% macro touches(classique, effet, zqsd) -%}
+<div class="touche{% if not classique %} seul-zqsd{% endif %}"><dt>
+  {%- if classique %}<span class="k-classique">{{ combinaisons(classique) }}</span>{% endif -%}
+  <span class="k-zqsd">{{ combinaisons(zqsd) }}</span></dt><dd>{{ effet }}</dd></div>
 {%- endmacro %}
