@@ -104,7 +104,7 @@ const [E4, D4, C4, B3, A3, G3] = [64, 62, 60, 59, 57, 55];
 // La boucle d'exemple refaite piste par piste : une batterie samplée (kick et snare en couches, rim, hat), son
 // groupe, une basse qui ouvre son filtre à chaque colonne, un arpège dans un seul long son.
 const AVANCE = [
-  { son: "Préparer", texte: "On va refaire la boucle d'exemple, piste par piste. Dans la barre du haut, mets le tempo à [110] et les colonnes à [32], chacun suivi de [Entrée].",
+  { son: "Préparer", texte: "On va refaire la boucle d'exemple, piste par piste. En haut à gauche, mets le tempo (le métronome) à [110] et les colonnes (juste à droite) à [32], chacun suivi de [Entrée].",
     ok: (p) => p.tempo === 110 && p.pas === 32 },
   // le kick
   { son: "Le kick", texte: "Le kick, en deux couches. Le corps : écris [sine] en colonne 1, puis allonge le son sur deux colonnes ([Maj+→], [Alt+F]).",
@@ -216,6 +216,6 @@ const AVANCE = [
 
 /** Les deux parcours : le tutoriel (première boucle) et le tutoriel avancé (la boucle d'exemple refaite). */
 export const PARCOURS = {
-  base: { etapes: BASE, fin: "Première boucle terminée", texteFin: "Ta boucle reste dans ce navigateur. Le bouton ? donne la liste des raccourcis." },
+  base: { etapes: BASE, fin: "Première boucle terminée", texteFin: "Ta boucle reste dans ce navigateur. Le menu ⋮ donne la liste des raccourcis." },
   avance: { etapes: AVANCE, fin: "Boucle refaite", texteFin: "C'est la boucle d'exemple. Tu sais sampler une batterie, grouper, dupliquer et faire glisser plusieurs valeurs dans une case. Alt+O replie une piste quand la feuille devient longue." },
 };

@@ -130,7 +130,8 @@ function samples(bruts, noms, version) {
 export function valider(brut, noms = null, version = brut?.v ?? 1) {
   if (!brut || typeof brut !== "object" || !Array.isArray(brut.pistes)) echec("racine");
   const pas = entier(brut.pas, 1, MAX_COLONNES);
-  const temps = brut.temps === 3 ? 3 : 4; // absent des liens d'avant le ternaire
+  // colonnes par temps ; absent des liens d'avant le ternaire
+  const temps = Number.isInteger(brut.temps) && brut.temps >= 1 && brut.temps <= 16 ? brut.temps : 4;
   const tempo = entier(brut.tempo, 40, 240);
   if (brut.pistes.length > 32) echec("trop de pistes");
   const source = version >= 2 ? brut.pistes : remonterGroupes(brut.pistes);

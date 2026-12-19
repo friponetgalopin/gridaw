@@ -4,7 +4,7 @@
 
 import { Lecteur } from "./audio.js";
 import { gererTouche } from "./clavier.js";
-import "./commandes.js"; // boutons et réglages, branchés au chargement
+import { ouvrirAccueil } from "./commandes.js"; // boutons et réglages, branchés au chargement
 import { viderSel } from "./edition.js";
 import { PARAMS, fenteA, nouveauProjet, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
@@ -130,7 +130,7 @@ function dessiner() {
   app.parRang = dessinerFeuille(feuille, app.projet);
   /** @type {HTMLInputElement} */ ($("tempo")).value = String(app.projet.tempo);
   /** @type {HTMLInputElement} */ ($("longueur")).value = String(app.projet.pas);
-  /** @type {HTMLSelectElement} */ ($("temps")).value = String(app.projet.temps);
+  /** @type {HTMLInputElement} */ ($("temps")).value = String(app.projet.temps);
   marquer(true);
 }
 
@@ -307,9 +307,10 @@ async function demarrer() {
   }
   changement();
   feuille.focus();
-  tuto.reprendre(!local && location.hash.length <= 1);
+  tuto.reprendre();
   if (message) dire(message, message.startsWith("Ce lien"));
-  else if (!tuto.ouvert) dire("Prêt. Le bouton ? donne la liste des raccourcis.");
+  else if (!tuto.ouvert) dire("Prêt. Le menu ⋮ donne la liste des raccourcis.");
+  if (!local && location.hash.length <= 1 && !tuto.ouvert) ouvrirAccueil(); // première visite
 }
 
 demarrer();

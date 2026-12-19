@@ -29,14 +29,14 @@ export class Tuto {
     return PARCOURS[this.parcours].etapes;
   }
 
-  /** Au chargement : reprend là où on en était (« base:12 », « avance:3 »), ou démarre à la première visite. */
-  reprendre(premiereVisite) {
+  /** Au chargement : reprend là où on en était (« base:12 », « avance:3 »). */
+  reprendre() {
     const garde = /^(?:(base|avance):)?(\d+)$/.exec(localStorage.getItem(CLE) ?? "");
     if (garde && Number(garde[2]) <= PARCOURS[garde[1] ?? "base"].etapes.length) {
       this.parcours = garde[1] ?? "base";
       this.etape = Number(garde[2]);
       this.afficher(true);
-    } else if (premiereVisite) this.afficher(true);
+    }
   }
 
   /** Boutons « Tutoriel » et « Tutoriel avancé » : repart d'une feuille neuve (la précédente reste dans Ctrl+Z). */

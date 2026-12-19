@@ -71,20 +71,22 @@ function splitter() {
 }
 
 /** Curseur et ancre glissent de d colonnes (bornés à la feuille), recentrés dans leur partie. */
-function glisser(d) {
-  for (const pos of [app.curseur, app.ancre]) pos.t = centre(fenteA(app.rs[pos.r].ligne, Math.min(pos.t + d, app.projet.pas - 1e-6)));
+function glisser(d, avant) {
+  // depuis les places d'avant : changement() a déjà recentré curseur et ancre dans la case déplacée
+  [app.curseur, app.ancre].forEach((pos, i) => (pos.t = centre(fenteA(app.rs[pos.r].ligne, Math.min(avant[i] + d, app.projet.pas - 1e-6)))));
   marquer();
 }
 
 /** Décale (Alt+←/→) ou duplique (Alt+D) ; si c'est fait, la sélection suit. Touche maintenue : une étape. */
 function deplacer(fn, d, suite = false) {
   let fait = false;
+  const avant = [app.curseur.t, app.ancre.t];
   muter((x) => {
     const m = fn(x);
     fait = /^(Décalé|Dupliqué)/.test(m);
     return m;
   }, suite);
-  if (fait) glisser(d);
+  if (fait) glisser(d, avant);
 }
 
 /** Les opérations, par leur lettre dans le jeu classique (Alt+lettre). */

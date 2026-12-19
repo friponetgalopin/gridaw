@@ -2,6 +2,7 @@
 // Les commandes qui ne modifient pas les cases : lecture, sampler, menu des paramètres, boutons des
 // pistes et du panneau, tempo et longueur, tête de lecture. Branchées au chargement (importé par main.js).
 
+import { PARCOURS } from "./etapes.js";
 import { boucleExemple } from "./exemple.js";
 import { app, changement, contexte, dire, lecteur, marquer, mode, muter, tuto } from "./main.js";
 import { MAX_COLONNES, PARAMS, changerLongueur, fenteA } from "./modele.js";
@@ -23,7 +24,9 @@ export function basculerLecture() {
     tuto.signaler("lecture");
   }
   $("lecture").setAttribute("aria-pressed", String(lecteur.joue));
-  $("lecture-texte").textContent = lecteur.joue ? "Arrêter" : "Lire";
+  const nom = lecteur.joue ? "Arrêter (Espace)" : "Lire (Espace)";
+  $("lecture").setAttribute("aria-label", nom);
+  $("lecture").title = nom;
   mode();
   if (lecteur.joue) requestAnimationFrame(suivreLecture);
 }
@@ -127,6 +130,8 @@ for (const zone of [feuille, $("piste")]) {
 }
 
 $("lecture").addEventListener("click", basculerLecture);
+// menu ⋮ : il se ferme dès qu'on y choisit quelque chose
+$("menu-appli").addEventListener("click", (e) => e.target instanceof Element && e.target.closest("button") && $("menu-appli").hidePopover());
 $("sampler").addEventListener("click", samplerSel);
 $("aide").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).showModal());
 $("raccourcis-fermer").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("raccourcis")).close());
@@ -134,16 +139,34 @@ $("raccourcis").addEventListener("click", (e) => e.target === $("raccourcis") &&
 $("raccourcis").addEventListener("close", () => feuille.focus());
 $("tuto-ouvrir").addEventListener("click", () => tuto.ouvrir("base"));
 $("tuto-avance").addEventListener("click", () => tuto.ouvrir("avance"));
+
+// ——— accueil : à la première visite, et par le menu ———
+
+const accueil = /** @type {HTMLDialogElement} */ ($("accueil"));
+$("accueil-base").textContent = `${PARCOURS.base.etapes.length} étapes, une première boucle`;
+$("accueil-avance").textContent = `${PARCOURS.avance.etapes.length} étapes, refaire la boucle d'exemple`;
+export const ouvrirAccueil = () => accueil.showModal();
+$("accueil-ouvrir").addEventListener("click", ouvrirAccueil);
+accueil.addEventListener("click", (e) => {
+  if (e.target === accueil) return accueil.close(); // clic à côté : mode libre
+  const choix = e.target instanceof Element ? /** @type {HTMLElement | null} */ (e.target.closest("[data-accueil]"))?.dataset.accueil : null;
+  if (!choix) return;
+  accueil.close();
+  if (choix === "base" || choix === "avance") tuto.ouvrir(choix);
+  if (choix === "exemple") ouvrirExemple();
+});
+accueil.addEventListener("close", () => feuille.focus());
 /** @type {HTMLSelectElement} */ ($("clavier")).value = clavier.preset;
 $("clavier").addEventListener("change", (e) => {
   choisirClavier(/** @type {HTMLSelectElement} */ (e.target).value);
   changement(); // panneau et tutoriel redessinés avec les touches du jeu choisi
   if (tuto.ouvert) tuto.afficher(true);
   dire(clavier.preset === "zqsd"
-    ? "Clavier zqsd : une lettre par opération, Z Q S D pour bouger, Entrée pour écrire. Le bouton ? les liste."
-    : "Clavier classique : Alt+lettre pour les opérations, les flèches pour bouger. Le bouton ? les liste.");
+    ? "Clavier zqsd : une lettre par opération, Z Q S D pour bouger, Entrée pour écrire. Le menu ⋮ les liste."
+    : "Clavier classique : Alt+lettre pour les opérations, les flèches pour bouger. Le menu ⋮ les liste.");
 });
-$("exemple").addEventListener("click", async () => {
+$("exemple").addEventListener("click", () => ouvrirExemple());
+async function ouvrirExemple() {
   let projet;
   try {
     projet = await boucleExemple();
@@ -156,9 +179,9 @@ $("exemple").addEventListener("click", async () => {
     return "Boucle d'exemple ouverte. Espace pour l'écouter ; Ctrl+Z pour retrouver ta feuille.";
   });
   feuille.focus();
-});
+}
 // Entrée dans un champ de la barre : la valeur est prise (change) et la feuille reprend les touches
-for (const id of ["tempo", "longueur"]) $(id).addEventListener("keydown", (e) => e.key === "Enter" && feuille.focus());
+for (const id of ["tempo", "longueur", "temps"]) $(id).addEventListener("keydown", (e) => e.key === "Enter" && feuille.focus());
 $("tempo").addEventListener("change", (e) => {
   const t = Math.round(Number(/** @type {HTMLInputElement} */ (e.target).value));
   if (!(t >= 40 && t <= 240)) return dire("Le tempo va de 40 à 240 battements par minute.", true), changement();
@@ -178,8 +201,9 @@ $("longueur").addEventListener("change", (e) => {
 });
 
 $("temps").addEventListener("change", (e) => {
-  const temps = Number(/** @type {HTMLSelectElement} */ (e.target).value);
-  muter(() => ((app.projet.temps = temps), temps === 3 ? "Ternaire : 3 colonnes par temps." : "Binaire : 4 colonnes par temps."));
+  const temps = Math.round(Number(/** @type {HTMLInputElement} */ (e.target).value));
+  if (!(temps >= 1 && temps <= 16)) return dire("Les subdivisions vont de 1 à 16 colonnes par temps.", true), changement();
+  muter(() => ((app.projet.temps = temps), `${temps} colonne${temps > 1 ? "s" : ""} par temps.`));
 });
 
 // ——— tête de lecture ———

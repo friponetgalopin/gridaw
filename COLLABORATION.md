@@ -17,6 +17,26 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-19 — Accueil, barre en icônes, subdivisions libres, raccourcis courts (Claude, demandé par Eliott)
+
+- Fait : à la première visite (pas de feuille enregistrée, pas de lien), une fenêtre d'accueil s'ouvre sur la feuille
+  floutée : « gridaw », « Un tableur musical. », une mini feuille qu'une tête de lecture parcourt en boucle (rien
+  si le mouvement réduit est demandé), et quatre choix : Tutoriel, Tutoriel avancé, Mode libre (ferme, comme Échap
+  ou un clic à côté), Boucle d'exemple. Elle remplace l'ouverture automatique du tutoriel ; elle se rouvre par
+  « Accueil » dans le menu ⋮. Le nombre d'étapes affiché vient de `etapes.js`.
+- Fait : la barre du haut = lecture (rond, icône seule), tempo, colonnes, subdivisions (icône + nombre, sans cadre
+  tant qu'on n'y touche pas ; nom au survol et pour les lecteurs d'écran), « gridaw » au centre, menu ⋮ à droite
+  (Accueil, les deux tutoriels, Boucle d'exemple, Sampler la sélection, Raccourcis clavier).
+- Fait : « binaire / ternaire » devient « subdivisions », un nombre de colonnes par temps de 1 à 16 (comme les pas
+  par temps de FL Studio). Même champ `temps` du projet ; `partage.valider` accepte 1 à 16, 4 sinon : les anciens
+  liens (3 ou 4) restent bons.
+- Fait : libellés des raccourcis raccourcis au plus court (« dupliquer », « sampler la sélection »…).
+- Bug : Alt+→ sur une case fusionnée de deux colonnes laissait le curseur sur la case d'après. `changement()`
+  recentre déjà curseur et ancre dans la case déplacée, puis `glisser` ajoutait encore la colonne. Il part
+  maintenant des places d'avant le décalage (vaut aussi pour Alt+D). Test : `tests/test_navigateur_page.py`.
+- Décision : l'accueil n'apparaît qu'à la première visite (CLAUDE.md : fenêtre d'explication mémorisée), pas à
+  chaque visite, pour ne pas gêner qui revient travailler sa feuille.
+
 ## 2026-12-19 — Le tutoriel avancé refait la boucle d'exemple (Claude, demandé par Eliott)
 
 - Fait : le tutoriel avancé (51 étapes) remplace l'ancien. Il repart d'une feuille vide et reconstruit la boucle

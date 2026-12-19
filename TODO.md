@@ -47,6 +47,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XS] Ctrl+flèches : la case atteinte s'affiche en entier ; Alt+… marchent après un clic sur un bouton (Eliott 2026-12-18)
 - [x] [M] Boucle d'exemple d'Eliott, DM Mono, contours de cases, sample sans nom, tutoriel rapide sans écoutes (Eliott 2026-12-18)
 - [x] [L] Tutoriel avancé tiré de la boucle d'exemple (51 étapes, remplace l'ancien)
+- [x] [M] Accueil à la première visite, barre en icônes avec menu ⋮, subdivisions 1 à 16, raccourcis courts
+- [x] [XS] Alt+→ sur une case fusionnée : le curseur reste sur la case déplacée
+- [ ] [S] Régler tempo, colonnes et subdivisions en glissant la souris (comme FL Studio) ; aujourd'hui : saisie, ↑/↓
 - [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal
 - [ ] [S] Pente plus rapide au début (exponentielle) si les kicks demandent encore trop de valeurs
 - [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande
