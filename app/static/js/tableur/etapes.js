@@ -2,7 +2,7 @@
 // Les étapes des deux tutoriels. Chaque étape se valide toute seule en regardant la feuille (ok), ou sur un
 // événement (lecture, copie) ; nom renomme une piste ou un groupe quand l'étape est passée.
 
-import { estGroupe, fentes, sons } from "./modele.js";
+import { PARAMS, estGroupe, fenteA, fentes, sons } from "./modele.js";
 
 /** Valeurs posées dans une ligne qui touchent la colonne c (celles d'une pente comprises). */
 const valeurs = (projet, ip, param, c) => {
@@ -86,66 +86,136 @@ const BASE = [
     } },
 ];
 
-const pisteNommee = (projet, nom) => projet.pistes.find((x) => x.nom === nom);
-const sonDe = (piste, c) => (piste ? sons(piste).find((s) => s.debut === c) : undefined);
+const pn = (projet, nom) => projet.pistes.find((x) => x.nom === nom);
+const derniere = (projet) => projet.pistes[projet.pistes.length - 1];
 const groupe = (projet, nom) => projet.pistes.find((x) => estGroupe(x) && x.nom === nom);
-const effet = (g, param) => (g?.lignes[param] ? fentes(g.lignes[param]).flatMap((f) => (f.v === null ? [] : [f.v].flat())) : []);
+/** La valeur posée sur la colonne c (une liste si elle glisse), ou null. */
+const v = (piste, param, c) => (piste?.lignes[param] ? fenteA(piste.lignes[param], c + 0.5).v : null);
+const tombe = (x, n = 2) => Array.isArray(x) && x.length >= n && x[0] > x[x.length - 1];
+const debuts = (piste) => (piste ? sons(piste).map((x) => x.debut) : []);
+const commence = (piste, ...cs) => cs.every((c) => debuts(piste).includes(c));
+/** Une ligne posée quelque part avec autre chose que sa valeur neutre. */
+const pose = (piste, param) =>
+  Boolean(piste?.lignes[param]) && fentes(piste.lignes[param]).some((f) => f.v !== null && f.v !== PARAMS[param].defaut);
+const effets = (piste, ...params) => params.every((x) => pose(piste, x));
+const notes = (piste, debut, suite) => suite.every((n, i) => v(piste, "note", debut + i) === n);
+const [E4, D4, C4, B3, A3, G3] = [64, 62, 60, 59, 57, 55];
 
-// Un kick réaliste en deux couches (un corps sine dont la note tombe vite, un clic de noise très court), collées
-// par un peu de distortion sur leur groupe, puis samplé et rejoué comme sur une boîte à rythmes.
+// La boucle d'exemple refaite piste par piste : une batterie samplée (kick et snare en couches, rim, hat), son
+// groupe, une basse qui ouvre son filtre à chaque colonne, un arpège dans un seul long son.
 const AVANCE = [
-  { son: "Le corps du kick", texte: "On va construire un kick réaliste en deux couches, puis le sampler. Le corps d'abord : pose un son en colonne 1 ([Alt+↑]) et passe en sine ([Alt+↓]).",
-    ok: (p) => valeurs(p, 0, "onde", 0).includes("sin"), nom: [0, "Corps"] },
-  { son: "Le corps du kick", texte: "Un kick dure un peu : sélectionne les colonnes 1 et 2 ([Maj+→]) et fusionne-les avec [Alt+F].",
-    ok: (p) => (sonEn(p, 0, 0)?.fin ?? 0) >= 2 },
-  { son: "Le corps du kick", texte: "Ajoute une ligne note : [Alt+P], puis [N].", ok: (p) => aLigne(p, 0, "note") },
-  { son: "Le corps du kick", texte: "En colonne 1, écris [B3 C2 G1]. Trois valeurs : la première au début de la case, la dernière à la fin, celle du milieu au milieu. La note tombe vite puis ralentit, comme la peau d'une grosse caisse ; en colonne 2, elle reste en G1.",
-    ok: (p) => (descente(p, 0, "note", 0)?.length ?? 0) >= 3 },
-  ecoute("Le corps du kick", "Écoute avec [Espace] : un boum qui descend."),
-  { son: "Le corps du kick", texte: "Ajoute un volume ([Alt+P], puis [V]). Sur sa ligne, fusionne les colonnes 1 et 2 ([Maj+→], [Alt+F]) et écris [100 0] : le son s'éteint sur toute sa durée.",
-    ok: (p) => (caseEn(p, 0, "volume", 0)?.l ?? 0) >= 2 && descente(p, 0, "volume", 0) !== null },
-  ecoute("Le corps du kick", "Écoute avec [Espace]."),
-  { son: "Le clic", texte: "Deuxième couche, le clic de la batte : [Alt+N], un son en colonne 1 ([Alt+↑]), puis noise ([Alt+↓] deux fois).",
-    ok: (p) => valeurs(p, 1, "onde", 0).includes("bru"), nom: [1, "Clic"] },
-  { son: "Le clic", texte: "Le clic doit être très court. Ajoute un volume ([Alt+P], puis [V]) et écris [80 0] en colonne 1.",
-    ok: (p) => descente(p, 1, "volume", 0) !== null },
-  { son: "Le clic", texte: "Il s'éteint sur toute la case : trop long. Splitte-la ([Alt+S]) : chaque moitié garde son bout de pente. Va sur la seconde ([→]) et écris [0] : le volume saute à 0 au milieu de la case.",
-    ok: (p) => {
-      const k = caseEn(p, 1, "volume", 0);
-      return k?.p.length >= 2 && Array.isArray(k.p[0].v) && k.p[k.p.length - 1].v === 0;
-    } },
-  { son: "Le clic", texte: "Garde seulement l'aigu : un highpass ([Alt+P], puis [H]), et écris [70] en colonne 1.",
-    ok: (p) => valeurs(p, 1, "passehaut", 0).includes(70) },
-  ecoute("Le clic", "Écoute : le clic donne l'attaque, le corps le poids."),
-  { son: "Grouper", texte: "Sélectionne les deux pistes ([Maj+↑] jusqu'à une ligne de Corps) et groupe-les avec [Alt+G].",
+  { son: "Préparer", texte: "On va refaire la boucle d'exemple, piste par piste. Dans la barre du haut, mets le tempo à [110] et les colonnes à [32], chacun suivi de [Entrée].",
+    ok: (p) => p.tempo === 110 && p.pas === 32 },
+  // le kick
+  { son: "Le kick", texte: "Le kick, en deux couches. Le corps : écris [sine] en colonne 1, puis allonge le son sur deux colonnes ([Maj+→], [Alt+F]).",
+    ok: (p) => v(p.pistes[0], "onde", 0) === "sin" && (sonEn(p, 0, 0)?.fin ?? 0) >= 2, nom: [0, "Corps"] },
+  { son: "Le kick", texte: "Ajoute une note ([Alt+P], [N]) et écris [B3 C2 G1] en colonne 1 : la note tombe vite, puis tient en G1.",
+    ok: (p) => tombe(v(pn(p, "Corps"), "note", 0), 3) },
+  { son: "Le kick", texte: "Ajoute un volume ([Alt+P], [V]), fusionne ses colonnes 1 et 2 ([Maj+→], [Alt+F]) et écris [100 0] : le son s'éteint sur toute sa durée.",
+    ok: (p) => (caseEn(p, 0, "volume", 0)?.l ?? 0) >= 2 && tombe(v(pn(p, "Corps"), "volume", 0)) },
+  { son: "Le kick", texte: "Le clic, l'attaque de la batte : [Alt+N], puis écris [noise] en colonne 1 ([Origine]).",
+    ok: (p) => p.pistes.length >= 2 && v(derniere(p), "onde", 0) === "bru", nom: [1, "Clic"] },
+  { son: "Le kick", texte: "Un volume qui s'éteint dès le premier tiers de la case : [Alt+P], [V], puis [40 0 0] en colonne 1.",
+    ok: (p) => tombe(v(pn(p, "Clic"), "volume", 0), 3) },
+  { son: "Le kick", texte: "Garde seulement l'aigu : un highpass ([Alt+P], [H]) à [85] en colonne 1.",
+    ok: (p) => pose(pn(p, "Clic"), "passehaut") },
+  { son: "Le kick", texte: "Groupe les deux couches : sélectionne-les ([Maj+↑] jusqu'à une ligne de Corps) et [Alt+G].",
     ok: (p) => estGroupe(p.pistes[0]) && p.pistes[0].membres >= 2, nom: [0, "Kick"] },
-  { son: "Un effet de groupe", texte: "Un effet ajouté au groupe s'applique à tout ce que jouent ses pistes. Ajoute-lui de la distortion ([Alt+P], puis [D]) et écris [30] : elle colle les deux couches.",
-    ok: (p) => effet(groupe(p, "Kick"), "distorsion").some((v) => v > 0) },
-  ecoute("Un effet de groupe", "Écoute le kick, plus dense."),
-  { son: "Replier", texte: "Replie le groupe avec [Alt+O] : une seule ligne montre ce que jouent ses pistes.",
-    ok: (p) => groupe(p, "Kick")?.ouverte === false },
-  { son: "Replier", texte: "Déplie-le avec [Alt+O].", ok: (p) => groupe(p, "Kick")?.ouverte === true },
-  { son: "Sampler", texte: "Remonte sur la tête du groupe Kick, va en colonne 1 ([Origine]), sélectionne les colonnes 1 et 2 ([Maj+→]) et sample-les avec [Alt+A] : une piste S1 rejoue ton kick.",
+  { son: "Le kick", texte: "Sur le groupe, un lowpass à [70] ([Alt+P], [L]) et de la distortion à [30] ([Alt+P], [D]) : les deux couches n'en font plus qu'une.",
+    ok: (p) => effets(groupe(p, "Kick"), "filtre", "distorsion") },
+  { son: "Le kick", texte: "Sample-le : sur la tête du groupe, en colonne 1 ([Origine]), sélectionne deux colonnes ([Maj+→]) et [Alt+A]. Une piste S1 rejoue le kick.",
     ok: (p) => p.samples.length >= 1 },
-  { son: "Sampler", texte: "S1 garde le son, couches et distortion comprises. Supprime les couches : [Alt+X] sur l'onde de Corps, puis sur celle de Clic. Le groupe vide disparaît.",
-    ok: (p) => !p.pistes.some(estGroupe) && p.pistes.length === 1 && Boolean(pisteNommee(p, "S1")) },
-  { son: "Une boîte à rythmes", texte: "Sur la ligne de S1, sélectionne les colonnes 1 à 4 ([Origine] puis [Maj+→]) et duplique-les avec [Alt+D] trois fois : un kick par temps.",
-    ok: (p) => [4, 8, 12].every((c) => sonDe(pisteNommee(p, "S1"), c)) },
-  ecoute("Une boîte à rythmes", "Écoute : le même kick, coupé net au bout de ses cases."),
-  { son: "Une boîte à rythmes", texte: "Une snare : [Alt+N], un son en colonne 5 ([Alt+↑]), puis noise ([Alt+↑] jusqu'à « noise »).",
-    ok: (p) => valeurs(p, 1, "onde", 4).includes("bru"), nom: [1, "Snare"] },
-  { son: "Une boîte à rythmes", texte: "Sélectionne les colonnes 5 à 12 ([Maj+→]) et duplique-les ([Alt+D]) : une snare en 5 et en 13.",
-    ok: (p) => sonEn(p, 1, 12) },
-  { son: "Toutes les drums", texte: "Sélectionne S1 et Snare ([Maj+↑]) et groupe-les avec [Alt+G].",
-    ok: (p) => estGroupe(p.pistes[0]) && p.pistes[0].membres >= 2, nom: [0, "Drums"] },
-  { son: "Toutes les drums", texte: "Ajoute un lowpass au groupe Drums : [Alt+P], puis [L].", ok: (p) => aLigne(p, 0, "filtre") },
-  { son: "Toutes les drums", texte: "Sur sa ligne, fusionne toute la boucle ([Origine], [Maj+Fin], [Alt+F]) et écris [10 100] : un seul filtre ouvre toutes les drums d'un bout à l'autre.",
-    ok: (p) => new Set(effet(groupe(p, "Drums"), "filtre")).size >= 2 },
-  ecoute("Toutes les drums", "Écoute les drums s'ouvrir avec [Espace]."),
+  { son: "Le kick", texte: "Supprime les couches : [Alt+X] sur l'onde de Corps, puis sur celle de Clic. S1 garde le son ; le groupe vide disparaît.",
+    ok: (p) => p.pistes.length === 1 && !estGroupe(p.pistes[0]), nom: [0, "Kick"] },
+  { son: "Le kick", texte: "Il revient en colonnes 4 et 11 : copie-le ([Ctrl+Espace], [Ctrl+C]) et colle-le là ([Ctrl+V]).",
+    ok: (p) => commence(pn(p, "Kick"), 3, 10) },
+  { son: "Le kick", texte: "Même rythme dans la seconde moitié : sélectionne les colonnes 1 à 16 ([Origine], puis [Maj+→]) et duplique-les ([Alt+D]).",
+    ok: (p) => commence(pn(p, "Kick"), 16, 19, 26) },
+  // la snare et le rim
+  { son: "La snare", texte: "La snare, en deux couches aussi. Le timbre : [Alt+N], puis écris [noise] en colonne 5.",
+    ok: (p) => p.pistes.length >= 2 && v(derniere(p), "onde", 4) === "bru", nom: [1, "Timbre"] },
+  { son: "La snare", texte: "En colonne 5, un volume [60 50 10] ([Alt+P], [V]) et un highpass à [40] ([Alt+P], [H]).",
+    ok: (p) => tombe(v(pn(p, "Timbre"), "volume", 4)) && pose(pn(p, "Timbre"), "passehaut") },
+  { son: "La snare", texte: "Le corps : [Alt+N], puis écris [sine] en colonne 5.",
+    ok: (p) => p.pistes.length >= 3 && v(derniere(p), "onde", 4) === "sin", nom: [2, "Corps"] },
+  { son: "La snare", texte: "En colonne 5, une note [C3 C2 C1] ([Alt+P], [N]) et un volume [60 0] ([Alt+P], [V]).",
+    ok: (p) => tombe(v(pn(p, "Corps"), "note", 4)) && tombe(v(pn(p, "Corps"), "volume", 4)) },
+  { son: "La snare", texte: "Groupe Timbre et Corps ([Maj+↑], [Alt+G]).",
+    ok: (p) => estGroupe(p.pistes[1]) && p.pistes[1].membres >= 2, nom: [1, "Snare"] },
+  { son: "La snare", texte: "Sur le groupe, un lowpass à [70] et une reverb à [10].",
+    ok: (p) => effets(groupe(p, "Snare"), "filtre", "reverb") },
+  { son: "La snare", texte: "Sample-la : sur la tête du groupe, en colonne 5, [Alt+A]. Elle devient S2.",
+    ok: (p) => p.samples.length >= 2 },
+  { son: "Le rim", texte: "Le rim, c'est la même snare, plus douce et plus sourde. Change le volume de Timbre en [40 0 0], celui de Corps en [20 0], et le lowpass du groupe en [40].",
+    ok: (p) => {
+      const g = groupe(p, "Snare");
+      return [v(pn(p, "Timbre"), "volume", 4)?.[0], v(pn(p, "Corps"), "volume", 4)?.[0], v(g, "filtre", 4)].join() === "40,20,40";
+    } },
+  { son: "Le rim", texte: "Sample-la encore, toujours en colonne 5 sur la tête du groupe ([Alt+A]) : S3.",
+    ok: (p) => p.samples.length >= 3 },
+  { son: "Le rim", texte: "Supprime les couches : [Alt+X] sur l'onde de Timbre, puis sur celle de Corps.",
+    ok: (p) => !p.pistes.some(estGroupe) && p.pistes.length === 3, nom: [1, "Snare"] },
+  { son: "La snare", texte: "Une snare tous les deux temps : sur la ligne de Snare, sélectionne les colonnes 5 à 12 et duplique-les trois fois ([Alt+D]).",
+    ok: (p) => commence(pn(p, "Snare"), 12, 20, 28), nom: [2, "Rim"] },
+  { son: "Le rim", texte: "Le rim joue en colonnes 8 et 10 : sur sa ligne, décale-le de trois colonnes ([Alt+→] trois fois), puis copie-le en colonne 10.",
+    ok: (p) => commence(pn(p, "Rim"), 7, 9) && !commence(pn(p, "Rim"), 4) },
+  { son: "Le rim", texte: "Duplique ses colonnes 1 à 16 ([Alt+D]).", ok: (p) => commence(pn(p, "Rim"), 23, 25) },
+  // le hat
+  { son: "Le hat", texte: "Le hat : [Alt+N], puis écris [noise] en colonne 1.",
+    ok: (p) => p.pistes.length >= 4 && v(derniere(p), "onde", 0) === "bru", nom: [3, "Souffle"] },
+  { son: "Le hat", texte: "En colonne 1, un volume [40 0 0] et un highpass à [80].",
+    ok: (p) => tombe(v(pn(p, "Souffle"), "volume", 0)) && pose(pn(p, "Souffle"), "passehaut") },
+  { son: "Le hat", texte: "De la distortion qui tombe encore plus vite : [100 0 0 0] ([Alt+P], [D]). Elle ne salit que l'attaque.",
+    ok: (p) => tombe(v(pn(p, "Souffle"), "distorsion", 0), 3) },
+  { son: "Le hat", texte: "Sample-le en colonne 1 ([Alt+A]) : S4. Puis supprime Souffle ([Alt+X] sur son onde).",
+    ok: (p) => p.samples.length >= 4 && !pn(p, "Souffle") && p.pistes.length === 4, nom: [3, "Hat"] },
+  { son: "Le hat", texte: "Un hat sur chaque colonne : sur sa ligne, copie la case ([Ctrl+C]), sélectionne toute la ligne ([Origine], [Maj+Fin]) et colle ([Ctrl+V]).",
+    ok: (p) => debuts(pn(p, "Hat")).length === 32 },
+  { son: "Le hat", texte: "Le groove : ajoute un volume, puis écris [50] [25] [30] [25] dans les colonnes 1 à 4 et [50] [15] [30] [15] dans les colonnes 5 à 8 ([Tab] passe à la suivante).",
+    ok: (p) => [0, 1, 2, 3, 4, 5, 6, 7].every((c) => v(pn(p, "Hat"), "volume", c) !== null) },
+  { son: "Le hat", texte: "Sur cette ligne volume, sélectionne les colonnes 5 à 8 et duplique-les jusqu'au bout ([Alt+D] six fois).",
+    ok: (p) => v(pn(p, "Hat"), "volume", 31) !== null },
+  // les drums
+  { son: "Les drums", texte: "Groupe les quatre : de la ligne volume de Hat, remonte jusqu'à Kick ([Maj+↑]) et [Alt+G].",
+    ok: (p) => estGroupe(p.pistes[0]) && p.pistes[0].membres >= 4, nom: [0, "Drums"] },
+  { son: "Les drums", texte: "Sur Drums : distortion [30], reverb [6] et delay [5]. Un peu de grain et d'espace pour toute la batterie.",
+    ok: (p) => effets(groupe(p, "Drums"), "distorsion", "reverb", "echo") },
+  // la basse
+  { son: "La basse", texte: "La basse : [Alt+N], écris [saw] en colonne 1, puis allonge le son sur quatre colonnes ([Maj+→] trois fois, [Alt+F]).",
+    ok: (p) => v(derniere(p), "onde", 0) === "sci" && (sonEn(p, p.pistes.length - 1, 0)?.fin ?? 0) >= 4, nom: [5, "Bass"] },
+  { son: "La basse", texte: "Une note [A1] en colonne 1 ([Alt+P], [N]).", ok: (p) => v(pn(p, "Bass"), "note", 0) === 33 },
+  { son: "La basse", texte: "Copie la basse ([Ctrl+Espace], [Ctrl+C]) et colle-la en colonnes 11 et 27. Change leurs notes en [C2] et [G1].",
+    ok: (p) => commence(pn(p, "Bass"), 10, 26) && v(pn(p, "Bass"), "note", 10) === 36 && v(pn(p, "Bass"), "note", 26) === 31 },
+  { son: "La basse", texte: "Un filtre qui s'ouvre et se referme à chaque colonne : un lowpass ([Alt+P], [L]), [15 70 15] en colonne 1, copié ([Ctrl+C]) sur toute la ligne ([Origine], [Maj+Fin], [Ctrl+V]).",
+    ok: (p) => [0, 10, 26].every((c) => Array.isArray(v(pn(p, "Bass"), "filtre", c))) },
+  { son: "La basse", texte: "Un pan ([Alt+P], [P]) : [20] en colonne 1 et [-20] en colonne 11. La basse bouge d'un côté à l'autre.",
+    ok: (p) => v(pn(p, "Bass"), "pan", 0) > 0 && v(pn(p, "Bass"), "pan", 10) < 0 },
+  { son: "La basse", texte: "Distortion [40], reverb [30] et delay [10].",
+    ok: (p) => effets(pn(p, "Bass"), "distorsion", "reverb", "echo") },
+  // l'arpège
+  { son: "L'arpège", texte: "L'arpège tient dans un seul son : [Alt+N], écris [saw] en colonne 1, puis fusionne toute la ligne ([Origine], [Maj+Fin], [Alt+F]).",
+    ok: (p) => v(derniere(p), "onde", 0) === "sci" && (sonEn(p, p.pistes.length - 1, 0)?.fin ?? 0) === 32, nom: [6, "Arp"] },
+  { son: "L'arpège", texte: "Une note par colonne : ajoute une ligne note et écris [E4] [A3] [C4] [A3] dans les colonnes 1 à 4 ([Tab] entre chaque).",
+    ok: (p) => notes(pn(p, "Arp"), 0, [E4, A3, C4, A3]) },
+  { son: "L'arpège", texte: "Duplique ces quatre colonnes deux fois ([Alt+D]).", ok: (p) => notes(pn(p, "Arp"), 8, [E4, A3, C4, A3]) },
+  { son: "L'arpège", texte: "La colonne 12 passe en [G3]. Écris [E4] [G3] [C4] [G3] dans les colonnes 13 à 16, puis duplique-les deux fois.",
+    ok: (p) => notes(pn(p, "Arp"), 11, [G3, E4, G3, C4, G3]) && notes(pn(p, "Arp"), 20, [E4, G3, C4, G3]) },
+  { son: "L'arpège", texte: "La fin de la phrase, colonnes 25 à 32 : [E4] [G3] [B3] [G3] [D4] [G3] [B3] [G3].",
+    ok: (p) => notes(pn(p, "Arp"), 24, [E4, G3, B3, G3, D4, G3, B3, G3]) },
+  { son: "L'arpège", texte: "Chaque note s'éteint un peu : un volume [30 20] en colonne 1, copié sur toute la ligne ([Ctrl+C], [Origine], [Maj+Fin], [Ctrl+V]).",
+    ok: (p) => [0, 31].every((c) => tombe(v(pn(p, "Arp"), "volume", c))) },
+  { son: "L'arpège", texte: "Pareil avec un lowpass [60 40] : chaque note se ferme en s'éteignant.",
+    ok: (p) => [0, 31].every((c) => tombe(v(pn(p, "Arp"), "filtre", c))) },
+  { son: "L'arpège", texte: "Un highpass à [40] et une resonance à [40], en colonne 1 : une seule valeur tient sur tout le son.",
+    ok: (p) => effets(pn(p, "Arp"), "passehaut", "resonance") },
+  { son: "L'arpège", texte: "Un pan qui balaie : ajoute-le, fusionne les colonnes 1 à 8 de sa ligne, écris [-80 80 -80] et duplique trois fois ([Alt+D]).",
+    ok: (p) => [0, 8, 16, 24].every((c) => Array.isArray(v(pn(p, "Arp"), "pan", c))) && (caseEn(p, 6, "pan", 0)?.l ?? 0) >= 8 },
+  { son: "L'arpège", texte: "Distortion [80], reverb [100] et delay [70] : l'arpège devient un nuage.",
+    ok: (p) => effets(pn(p, "Arp"), "distorsion", "reverb", "echo") },
 ];
 
-/** Les deux parcours : le tutoriel (première boucle) et le tutoriel avancé (groupes, effets de groupe, samples). */
+/** Les deux parcours : le tutoriel (première boucle) et le tutoriel avancé (la boucle d'exemple refaite). */
 export const PARCOURS = {
   base: { etapes: BASE, fin: "Première boucle terminée", texteFin: "Ta boucle reste dans ce navigateur. Le bouton ? donne la liste des raccourcis." },
-  avance: { etapes: AVANCE, fin: "Tutoriel avancé terminé", texteFin: "Tu sais grouper, replier, appliquer un effet à un groupe et sampler. Le kick samplé se pose ailleurs avec [Alt+↑] sur une case d'onde." },
+  avance: { etapes: AVANCE, fin: "Boucle refaite", texteFin: "C'est la boucle d'exemple. Tu sais sampler une batterie, grouper, dupliquer et faire glisser plusieurs valeurs dans une case. Alt+O replie une piste quand la feuille devient longue." },
 };

@@ -17,6 +17,20 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-19 — Le tutoriel avancé refait la boucle d'exemple (Claude, demandé par Eliott)
+
+- Fait : le tutoriel avancé (51 étapes) remplace l'ancien. Il repart d'une feuille vide et reconstruit la boucle
+  d'exemple : tempo 110 et 32 colonnes ; kick en deux couches (Corps, Clic), groupé, distordu, samplé en S1 puis
+  les couches supprimées ; snare en deux couches samplée en S2, puis le rim tiré de la même snare (S3) ; hat ;
+  groupe Drums ; basse avec le lowpass qui s'ouvre à chaque colonne ; arpège dans un seul long son. Chaque étape
+  vérifie le projet (`ok`) et renomme la piste créée (« Piste 2 » → « Timbre », « S1 » → « Kick »…). Rien n'est
+  écrit en plus : la progression reste dans `localStorage` (`gridaw:tuto`), le projet dans le hash et `gridaw:projet`.
+- Fait : Entrée dans les champs Tempo et Colonnes rend la main à la feuille ; le renommage automatique touche aussi
+  les pistes « S<n> » des samples.
+- Décision : les ondes se choisissent en écrivant leur nom (« noise ») dans le tutoriel : avec des samples, Alt+↑/↓
+  fait défiler aussi les samples et « deux fois Alt+↓ » ne tombait plus sur noise.
+- À suivre : une progression enregistrée de l'ancien tutoriel avancé (« avance:N ») pointe sur une autre étape.
+
 ## 2026-12-18 — Boucle d'exemple d'Eliott, DM Mono partout, contours de cases, tutoriel sans écoutes (Claude, demandé par Eliott)
 
 - Fait : la boucle d'exemple est celle d'Eliott (32 colonnes, 110 bpm : kick, snare, rim et hat samplés dans

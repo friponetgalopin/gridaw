@@ -157,6 +157,8 @@ $("exemple").addEventListener("click", async () => {
   });
   feuille.focus();
 });
+// Entrée dans un champ de la barre : la valeur est prise (change) et la feuille reprend les touches
+for (const id of ["tempo", "longueur"]) $(id).addEventListener("keydown", (e) => e.key === "Enter" && feuille.focus());
 $("tempo").addEventListener("change", (e) => {
   const t = Math.round(Number(/** @type {HTMLInputElement} */ (e.target).value));
   if (!(t >= 40 && t <= 240)) return dire("Le tempo va de 40 à 240 battements par minute.", true), changement();

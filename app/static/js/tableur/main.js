@@ -219,7 +219,7 @@ export const tuto = new Tuto($("tuto"), {
   },
   renommer: (ip, nom) => {
     const piste = app.projet.pistes[ip];
-    if (piste && /^(Piste|Groupe) \d+$/.test(piste.nom)) {
+    if (piste && /^(Piste \d+|Groupe \d+|S\d+)$/.test(piste.nom)) {
       piste.nom = nom;
       changement();
     }

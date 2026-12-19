@@ -46,7 +46,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
   aire sous la courbe à la place du dégradé (Eliott 2026-12-18)
 - [x] [XS] Ctrl+flèches : la case atteinte s'affiche en entier ; Alt+… marchent après un clic sur un bouton (Eliott 2026-12-18)
 - [x] [M] Boucle d'exemple d'Eliott, DM Mono, contours de cases, sample sans nom, tutoriel rapide sans écoutes (Eliott 2026-12-18)
-- [ ] [L] Tutoriel tiré de la boucle d'exemple (proposition faite à Eliott le 2026-12-18, pas commencé)
+- [x] [L] Tutoriel avancé tiré de la boucle d'exemple (51 étapes, remplace l'ancien)
 - [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal
 - [ ] [S] Pente plus rapide au début (exponentielle) si les kicks demandent encore trop de valeurs
 - [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande
