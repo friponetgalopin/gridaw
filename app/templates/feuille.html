@@ -2,7 +2,7 @@
 {% block title %}Gridaw — un tableur qui fait de la musique{% endblock %}
 {% block description %}Des boucles de musique écrites comme un tableur : une piste par son, une ligne par paramètre, tout au clavier.{% endblock %}
 {% block head %}
-<link rel="preload" href="{{ static('fonts/dm-mono-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ static('fonts/barlow-condensed-500.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ static('css/tableur.css') }}">
 <script type="module" src="{{ static('js/tableur/demarrage.js') }}"></script>
 {% endblock %}
@@ -78,10 +78,22 @@
     <i class="accueil-tete"></i>
   </div>
   <div class="accueil-choix">
-    <button class="choix principal" type="button" data-accueil="base">Tutoriel <small id="accueil-base"></small></button>
-    <button class="choix" type="button" data-accueil="avance">Tutoriel avancé <small id="accueil-avance"></small></button>
-    <button class="choix" type="button" data-accueil="libre">Mode libre <small>ta feuille, sans guide</small></button>
-    <button class="choix" type="button" data-accueil="exemple">Boucle d'exemple <small>l'écouter, la modifier</small></button>
+    <button class="choix" type="button" data-accueil="base">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h4v-4h4V6h4"/></svg>
+      <span>Tutoriel</span><small id="accueil-base"></small>
+    </button>
+    <button class="choix" type="button" data-accueil="avance">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15h3v-3h3V9h3V6h3V3h2"/></svg>
+      <span>Tutoriel avancé</span><small id="accueil-avance"></small>
+    </button>
+    <button class="choix" type="button" data-accueil="libre">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM2 6h12M2 10h12M6 2v12M10 2v12"/></svg>
+      <span>Mode libre</span><small>ta feuille, sans guide</small>
+    </button>
+    <button class="choix" type="button" data-accueil="exemple">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13 1.5v3h-3"/></svg>
+      <span>Boucle d'exemple</span><small>l'écouter, la modifier</small>
+    </button>
   </div>
 </dialog>
 

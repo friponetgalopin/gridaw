@@ -25,7 +25,7 @@
     display: inline-block; min-width: 1.8em; margin-inline: 1px; padding: 0 0.4em;
     border: 1px solid var(--color-mute); border-bottom-width: 2px; border-radius: 3px;
     background: var(--color-paper); color: var(--color-ink);
-    font: 600 0.8em / 1.6 var(--font-mono); text-align: center; vertical-align: 0.08em; white-space: nowrap;
+    font: 600 0.8em / 1.6 var(--font-cases); text-align: center; vertical-align: 0.08em; white-space: nowrap;
     &.fleche { font: 700 1em / 1.3 ui-sans-serif, system-ui, sans-serif; }
   }
 
@@ -36,7 +36,7 @@
     border-bottom: 1px solid var(--color-line);
   }
   .transport { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
-  .marque { font: 500 var(--step-1) / 1 var(--font-mono); letter-spacing: -0.03em; }
+  .marque { font: 900 1.75rem / 1 var(--font-titre); text-transform: uppercase; letter-spacing: 0.01em; }
   #menu-bouton { justify-self: end; }
   .barre svg { width: 16px; height: 16px; flex: none; }
   .lecture {
@@ -56,11 +56,11 @@
     &:hover { border-color: var(--color-line); background: var(--color-paper); }
     &:focus-within { border-color: var(--color-accent); background: var(--color-paper); color: var(--color-accent); }
     & input {
-      width: 3.2ch; padding: 0 2px; border: 0; background: none; color: var(--color-ink);
-      font: 500 var(--step-0) / 1 var(--font-mono); text-align: right; appearance: textfield; outline: none;
+      width: calc(3ch + 6px); padding: 0 2px; border: 0; background: none; color: var(--color-ink);
+      font: 600 1.125rem / 1 var(--font-cases); text-align: right; font-variant-numeric: tabular-nums; appearance: textfield; outline: none;
       &::-webkit-inner-spin-button, &::-webkit-outer-spin-button { appearance: none; margin: 0; }
     }
-    & #temps { width: 2.2ch; }
+    & #temps { width: calc(2ch + 6px); }
   }
   .outil-rond {
     display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: 50%;
@@ -75,7 +75,7 @@
   }
   .reglage {
     display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--step--1); color: var(--color-mute);
-    & select { min-height: 36px; padding-inline: var(--space-2); font: var(--step-0) var(--font-mono);
+    & select { min-height: 36px; padding-inline: var(--space-2); font: var(--step-0) var(--font-sans);
       border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-ink); }
   }
   .outil {
@@ -90,7 +90,7 @@
   .formule {
     display: grid; grid-template-columns: var(--tete) 1fr; align-items: stretch;
     border-bottom: 1px solid var(--color-line); background: var(--color-paper);
-    font: var(--step--1) / 1 var(--font-mono);
+    font: var(--step-0) / 1 var(--font-cases); font-variant-numeric: tabular-nums;
   }
   .adresse { padding: var(--space-2) var(--space-3); border-right: 1px solid var(--color-line); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
@@ -99,7 +99,7 @@
   /* ——— la feuille ——— */
   .feuille {
     position: relative; width: max-content; min-width: 100%;
-    font: var(--step--1) / 1 var(--font-mono); outline: none;
+    font: 0.9375rem / 1 var(--font-cases); font-variant-numeric: tabular-nums; outline: none;
   }
   .entete, .ligne { display: grid; grid-template-columns: var(--tete) auto; }
   .entete { position: sticky; top: 0; z-index: 4; background: var(--color-cadre); border-bottom: 1px solid var(--color-line); }
@@ -121,15 +121,15 @@
   .tete {
     position: sticky; left: 0; z-index: 3; display: flex; align-items: center; gap: var(--space-1);
     padding-inline: var(--space-2) var(--space-1); background: inherit; border-right: 1px solid var(--color-line);
-    font: var(--step--1) / 1 var(--font-mono); color: var(--color-mute); min-width: 0;
+    font: 0.9375rem / 1 var(--font-cases); color: var(--color-mute); min-width: 0;
   }
   .piste > .ligne { background: inherit; }
-  .tete-note { color: var(--color-ink); font-weight: 600; box-shadow: inset 4px 0 0 var(--teinte); }
+  .tete-note { color: var(--color-ink); font: 700 1.0625rem / 1 var(--font-titre); box-shadow: inset 4px 0 0 var(--teinte); }
   .tete-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mini {
     flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
     border: 1px solid transparent; background: none; color: var(--color-mute); cursor: pointer;
-    font: 600 var(--step--2) / 1 var(--font-mono);
+    font: 600 var(--step--2) / 1 var(--font-cases);
     &:hover { border-color: var(--color-line); color: var(--color-ink); }
     & svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
   }
@@ -173,7 +173,7 @@
   }
 
   .saisie {
-    position: absolute; z-index: 6; padding-inline: 5px; font: var(--step-0) / 1 var(--font-mono);
+    position: absolute; z-index: 6; padding-inline: 5px; font: var(--step-0) / 1 var(--font-cases);
     border: 2px solid var(--color-accent); background: var(--color-paper); color: var(--color-ink); outline: none;
     min-width: 72px;
   }
@@ -195,7 +195,7 @@
     &.actif { box-shadow: inset 3px 0 0 var(--color-accent); padding-left: var(--space-2); }
   }
   .param-nom { color: var(--color-mute); }
-  .param-valeur { font-family: var(--font-mono); text-align: right; }
+  .param-valeur { font-family: var(--font-cases); font-variant-numeric: tabular-nums; text-align: right; }
   .param-courbe { grid-column: 1 / -1; width: 100%; height: 28px; margin-top: var(--space-1); }
   .vide-son { color: var(--color-mute); }
 
@@ -222,11 +222,13 @@
   /* ——— tutoriel ——— */
   .tuto { border: 2px solid var(--color-accent); padding: var(--space-3); display: grid; gap: var(--space-2); }
   .tuto[hidden] { display: none; }
-  .tuto-etape { color: var(--color-accent); font: 600 var(--step--2) / 1.2 var(--font-mono); }
+  .tuto-etape { color: var(--color-accent); font: 600 var(--step--1) / 1.2 var(--font-cases); }
   .tuto h2 { font-size: var(--step-0); }
   .tuto p { line-height: 1.45; }
-  /* les phrases à lire (tutoriel, aide, états vides) restent dans la police de texte ; tout le reste en mono */
-  :is(.tuto p, .touche dd, .vide-son) { font-family: var(--font-sans); }
+  /* titres : la condensée d'affiche */
+  :is(.panneau h2, .tuto h2, .dialogue h2) { font-family: var(--font-titre); font-weight: 800; letter-spacing: 0.01em; }
+  .panneau h2 { font-size: 1.625rem; text-transform: uppercase; }
+  .tuto h2 { font-size: var(--step-1); }
   .tuto-progres { height: 3px; background: var(--color-line); }
   .tuto-progres > div { height: 100%; width: calc(var(--fait) * 100%); background: var(--color-accent); transition: width 0.3s var(--ease); }
   .tuto.valide { animation: valide 0.5s var(--ease); }
@@ -240,7 +242,7 @@
   .etat-message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (min-width: 48rem) { .etat-message { white-space: nowrap; } } /* sur téléphone, le message passe à la ligne */
   .etat-message.erreur { color: var(--color-danger); }
-  .etat-stats { font-family: var(--font-mono); color: var(--color-mute); display: none; white-space: nowrap; }
+  .etat-stats { font-family: var(--font-cases); font-variant-numeric: tabular-nums; color: var(--color-mute); display: none; white-space: nowrap; }
   @media (min-width: 48rem) { .etat-stats { display: block; } }
 
   /* ——— menu des paramètres et aide ——— */
@@ -278,7 +280,7 @@
 
   /* ——— accueil : le concept, une mini feuille qui joue, et les quatre façons de commencer ——— */
   .accueil { width: min(100% - 2 * var(--space-3), 34rem); padding: var(--space-5) var(--space-4) var(--space-4); }
-  .accueil h2 { font: 500 var(--step-3) / 1 var(--font-mono); letter-spacing: -0.04em; }
+  .accueil h2 { font: 900 4.5rem / 0.9 var(--font-titre); text-transform: uppercase; }
   .accueil-mots { margin-block: var(--space-2) var(--space-4); font-size: var(--step-1); color: var(--color-mute); }
   .accueil-feuille {
     position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-auto-rows: 28px;
@@ -298,14 +300,23 @@
   }
   @keyframes tete-accueil { to { left: 100%; } }
   @media (prefers-reduced-motion: reduce) { .accueil-tete { display: none; } }
-  .accueil-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: var(--space-2); }
+  /* quatre pads de même taille, chacun à la couleur d'une piste, comme sur la feuille */
+  .accueil-choix { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--space-2); }
   .choix {
-    display: grid; gap: 2px; padding: var(--space-2) var(--space-3); min-height: var(--tap); text-align: left;
-    border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-ink); cursor: pointer;
-    font: 500 var(--step-0) / 1.3 var(--font-mono);
-    & small { font: 400 var(--step--1) / 1.3 var(--font-mono); color: var(--color-mute); }
-    &:hover { border-color: var(--color-ink); }
-    &.principal { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper);
-      & small { color: var(--color-line); } }
+    --teinte: var(--piste-0);
+    display: grid; grid-template-rows: auto 1fr auto auto; gap: var(--space-1);
+    min-height: 8.5rem; padding: var(--space-3); text-align: left; cursor: pointer;
+    border: 1px solid var(--color-line); border-left: 5px solid var(--teinte);
+    background: var(--color-paper); color: var(--color-ink);
+    transition: background-color 120ms, border-color 120ms;
+    & svg { width: 22px; height: 22px; fill: none; stroke: var(--teinte); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+    & span { grid-row: 3; font: 800 1.5rem / 1 var(--font-titre); text-transform: uppercase; letter-spacing: 0.01em; }
+    & small { grid-row: 4; min-height: 2.6em; font-size: var(--step--1); line-height: 1.3; color: var(--color-mute); } /* deux lignes : les titres s'alignent */
+    &:hover, &:focus-visible { background: color-mix(in srgb, var(--teinte) 12%, var(--color-paper)); border-color: var(--teinte); }
+    &:active { background: color-mix(in srgb, var(--teinte) 24%, var(--color-paper)); }
   }
+  .choix[data-accueil="avance"] { --teinte: var(--piste-2); }
+  .choix[data-accueil="libre"] { --teinte: var(--piste-4); }
+  .choix[data-accueil="exemple"] { --teinte: var(--piste-5); }
+  @media (max-width: 24rem) { .choix span { font-size: 1.25rem; } }
 }

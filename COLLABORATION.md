@@ -17,6 +17,18 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-19 — Police « industrielle », pads de l'accueil (Claude, demandé par Eliott)
+
+- Fait : DM Mono et Inter retirées. Big Shoulders (condensée d'affiche) pour le nom, les titres et les noms de
+  pistes ; Barlow Condensed pour les cases, la barre de formule et les réglages ; Barlow pour l'interface et les
+  textes. Toutes OFL, vendorisées (`vendor.toml`, licences dans `app/static/fonts/OFL-*.txt`). Variables :
+  `--font-sans`, `--font-cases`, `--font-titre` (`--font-mono` n'existe plus).
+- Décision : Big Shoulders n'a ni chiffres à chasse fixe ni « 1 » alternatif (« A1 » s'y lit « Al ») : elle ne va
+  pas dans les cases, Barlow Condensed (chiffres tabulaires, « 1 » à drapeau) y garde le même esprit DIN.
+  Choisie parmi 13 propositions capturées (Archivo, Bricolage, Instrument, Chakra Petch…).
+- Fait : les quatre boutons de l'accueil sont quatre pads de même taille (grille 2 × 2, rangées égales), chacun
+  avec la barre de couleur d'une piste, une icône et deux lignes de sous-titre pour aligner les titres.
+
 ## 2026-12-19 — Accueil, barre en icônes, subdivisions libres, raccourcis courts (Claude, demandé par Eliott)
 
 - Fait : à la première visite (pas de feuille enregistrée, pas de lien), une fenêtre d'accueil s'ouvre sur la feuille
