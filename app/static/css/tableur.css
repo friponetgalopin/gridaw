@@ -165,6 +165,13 @@
   }
   .feuille:not(:focus-within) .partie.curseur { outline-color: var(--color-mute); }
   .case.fine .partie { font-size: var(--step--2); padding-inline: 2px; }
+  /* zoom serré : les subdivisions s'effacent (numéros, traits), les temps restent */
+  .serre .col:not(.temps) { color: transparent; border-left-color: transparent; }
+  .serre .case:not(.temps) { border-left-color: transparent; }
+  .serre .partie { padding-inline: 1px; }
+  /* une partie trop étroite pour se lire n'affiche rien : sa courbe et la barre de formule la montrent */
+  .partie { container-type: inline-size; }
+  @container (max-width: 22px) { .partie > * { display: none; } }
   .icone-onde { width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 
   .tete-lecture {
@@ -247,6 +254,14 @@
   .etat-message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (min-width: 48rem) { .etat-message { white-space: nowrap; } } /* sur téléphone, le message passe à la ligne */
   .etat-message.erreur { color: var(--color-danger); }
+  /* zoom horizontal, comme celui d'Excel en bas à droite */
+  .zoom {
+    display: flex; align-items: center; gap: 2px; margin-left: auto; color: var(--color-mute);
+    & button { width: 24px; height: 24px; border: 0; background: none; color: inherit; cursor: pointer; font: 600 1rem / 1 var(--font-cases); }
+    & button:hover { color: var(--color-ink); }
+    & input { width: 7rem; accent-color: var(--color-ink); }
+    & output { min-width: 3.2em; text-align: right; font-family: var(--font-cases); font-variant-numeric: tabular-nums; }
+  }
   .etat-stats { font-family: var(--font-cases); font-variant-numeric: tabular-nums; color: var(--color-mute); display: none; white-space: nowrap; }
   @media (min-width: 48rem) { .etat-stats { display: block; } }
 

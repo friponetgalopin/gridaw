@@ -53,6 +53,12 @@
     <span class="etat-mode" id="mode">Prêt</span>
     <span class="etat-message" id="message" role="status" aria-live="polite"></span>
     <span class="etat-stats" id="stats"></span>
+    <div class="zoom">
+      <button type="button" id="zoom-moins" aria-label="Dézoomer">−</button>
+      <input type="range" id="zoom" min="15" max="300" step="5" value="100" aria-label="Zoom horizontal" title="Zoom horizontal (Ctrl+molette sur la feuille)">
+      <button type="button" id="zoom-plus" aria-label="Zoomer">+</button>
+      <output id="zoom-valeur" for="zoom">100 %</output>
+    </div>
   </footer>
 </div>
 
@@ -117,6 +123,7 @@
         {{ touches("Alt+F", "fusionner", "F") }}
         {{ touches("Alt+D", "dupliquer", "B") }}
         {{ touches("Alt+A", "sampler la sélection", "R") }}
+        {{ touches("Ctrl+molette", "zoomer", "Ctrl+molette") }}
       </dl>
     </section>
     <section>

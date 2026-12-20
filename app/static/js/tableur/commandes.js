@@ -4,7 +4,7 @@
 
 import { PARCOURS } from "./etapes.js";
 import { boucleExemple } from "./exemple.js";
-import { app, changement, contexte, dire, lecteur, marquer, mode, muter, tuto } from "./main.js";
+import { app, changement, contexte, dire, lecteur, marquer, mode, muter, redessiner, tuto } from "./main.js";
 import { MAX_COLONNES, PARAMS, changerLongueur, fenteA } from "./modele.js";
 import { sonde } from "./audio.js";
 import { dessinerOscillo } from "./panneau.js";
@@ -208,6 +208,50 @@ $("temps").addEventListener("change", (e) => {
   if (!(temps >= 1 && temps <= 16)) return dire("Les subdivisions vont de 1 à 16 colonnes par temps.", true), changement();
   muter(() => ((app.projet.temps = temps), `${temps} colonne${temps > 1 ? "s" : ""} par temps.`));
 });
+
+// ——— zoom horizontal : la largeur d'une colonne, gardée sur cet appareil ———
+
+const ZOOM = "gridaw:zoom";
+const SERRE = 22; // px : en dessous, les subdivisions s'effacent, seuls les temps restent marqués
+const champZoom = /** @type {HTMLInputElement} */ ($("zoom"));
+
+/** Pose le zoom (en %, 15 à 300) : largeur d'une colonne, subdivisions effacées ou non. Renvoie la largeur. */
+function poserZoom(pourcent) {
+  const z = Math.min(300, Math.max(15, Math.round(pourcent) || 100));
+  const base = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--col"));
+  const col = (base * z) / 100;
+  cadre.style.setProperty("--col", `${col}px`);
+  cadre.classList.toggle("serre", col < SERRE);
+  champZoom.value = String(z);
+  $("zoom-valeur").textContent = `${z} %`;
+  localStorage.setItem(ZOOM, String(z));
+  return col;
+}
+poserZoom(Number(localStorage.getItem(ZOOM))); // au chargement : la feuille sera dessinée au démarrage
+
+/** Zoome en gardant sous ancre (position x dans le cadre) la même colonne. */
+function zoomer(pourcent, ancre = cadre.clientWidth / 2) {
+  const tete = feuille.querySelector(".coin")?.getBoundingClientRect().width ?? 0;
+  const avant = parseFloat(getComputedStyle(feuille).getPropertyValue("--col"));
+  const colonne = (cadre.scrollLeft + ancre - tete) / avant;
+  const col = poserZoom(pourcent);
+  cadre.scrollLeft = colonne * col + tete - ancre;
+  redessiner(); // les calques (courbes, contours) suivent la nouvelle largeur
+}
+champZoom.addEventListener("input", () => zoomer(Number(champZoom.value)));
+$("zoom-moins").addEventListener("click", () => zoomer(Number(champZoom.value) / 1.25));
+$("zoom-plus").addEventListener("click", () => zoomer(Number(champZoom.value) * 1.25));
+// Ctrl+molette, et le pincement d'un pavé tactile (que le navigateur envoie comme Ctrl+molette) : la feuille
+// zoome au lieu de la page
+cadre.addEventListener(
+  "wheel",
+  (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    zoomer(Number(champZoom.value) * Math.exp(-e.deltaY * 0.0015), e.clientX - cadre.getBoundingClientRect().left);
+  },
+  { passive: false },
+);
 
 // ——— tête de lecture ———
 

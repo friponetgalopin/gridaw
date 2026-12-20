@@ -17,6 +17,16 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Zoom horizontal de la timeline (Claude, demandé par Eliott)
+
+- Fait : en bas à droite, un curseur de 15 à 300 % avec − et + ; Ctrl+molette zoome autour de la souris (la
+  colonne sous le pointeur reste en place). En dessous de 22 px par colonne, les numéros et les traits des
+  subdivisions s'effacent, seuls les temps restent marqués ; une partie de case trop étroite (22 px ou moins)
+  n'affiche plus sa valeur, la courbe et la barre de formule la montrent toujours.
+- Données : `--col` posé sur `.cadre` (la feuille et la tête de lecture le lisent), classe `serre`, et
+  `localStorage["gridaw:zoom"]` (par appareil, pas dans le projet ni dans le lien). Rien ne part vers le serveur.
+- Décision : largeur de texte masquée par une requête de conteneur CSS sur chaque partie, sans calcul en JS.
+
 ## 2026-12-20 — Oscilloscope par piste dans le panneau (Claude, demandé par Eliott)
 
 - Fait : sous le nom de la piste (ou du groupe) sous le curseur, un oscilloscope à sa couleur : la forme d'onde

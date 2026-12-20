@@ -100,19 +100,23 @@ export function changement() {
     const f = fenteA(app.rs[pos.r].ligne, pos.t); // recentré dans sa partie après une découpe
     pos.t = (f.debut + f.fin) / 2;
   }
-  // une touche maintenue envoie plus d'événements que d'images : un seul redessin par image
-  if (!redessin) {
-    redessin = requestAnimationFrame(() => {
-      redessin = 0;
-      dessiner();
-    });
-  }
+  redessiner();
   lecteur.regler();
   // le son d'un sample nouveau (ou venu d'un lien) se calcule en tâche de fond ; ses cases se redessinent après
   preparer(app.projet).then((neuf) => neuf && dessiner());
   tuto.verifier(app.projet);
   clearTimeout(minuteurSauvegarde);
   minuteurSauvegarde = window.setTimeout(sauver, 250);
+}
+
+/** Redessine la feuille à l'image suivante. Une touche maintenue (ou la molette) envoie plus d'événements que
+ *  d'images : un seul redessin par image. */
+export function redessiner() {
+  if (redessin) return;
+  redessin = requestAnimationFrame(() => {
+    redessin = 0;
+    dessiner();
+  });
 }
 
 async function sauver() {

@@ -51,6 +51,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [XS] Alt+→ sur une case fusionnée : le curseur reste sur la case déplacée
 - [ ] [S] Régler tempo, colonnes et subdivisions en glissant la souris (comme FL Studio) ; aujourd'hui : saisie, ↑/↓
 - [x] [M] Effets unison, vibrato, sidechain, bitcrush ; distorsion ×3,4
+- [x] [S] Zoom horizontal de la timeline (Ctrl+molette, curseur en bas) ; subdivisions effacées quand c'est serré
+- [ ] [XS] Zoom : le garder dans le projet (lien) plutôt que par appareil, si on le demande
 - [ ] [S] Réécouter la boucle d'exemple avec la nouvelle distorsion (kick, basse, arpège, hat) et baisser si ça sature trop
 - [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal
 - [ ] [S] Pente plus rapide au début (exponentielle) si les kicks demandent encore trop de valeurs
