@@ -157,6 +157,8 @@ const AVANCE = [
     ok: (p) => !p.pistes.some(estGroupe) && p.pistes.length === 3, nom: [1, "Snare"] },
   { son: "La snare", texte: "Une snare tous les deux temps : sur la ligne de Snare, sélectionne les colonnes 5 à 12 et duplique-les trois fois ([Alt+D]).",
     ok: (p) => commence(pn(p, "Snare"), 12, 20, 28), nom: [2, "Rim"] },
+  { son: "La snare", texte: "Du grain sur la snare seule : sur sa ligne, une distortion à [30] ([Alt+P], [D]).",
+    ok: (p) => pose(pn(p, "Snare"), "distorsion") },
   { son: "Le rim", texte: "Le rim joue en colonnes 8 et 10 : sur sa ligne, décale-le de trois colonnes ([Alt+→] trois fois), puis copie-le en colonne 10.",
     ok: (p) => commence(pn(p, "Rim"), 7, 9) && !commence(pn(p, "Rim"), 4) },
   { son: "Le rim", texte: "Duplique ses colonnes 1 à 16 ([Alt+D]).", ok: (p) => commence(pn(p, "Rim"), 23, 25) },
@@ -178,8 +180,8 @@ const AVANCE = [
   // les drums
   { son: "Les drums", texte: "Groupe les quatre : de la ligne volume de Hat, remonte jusqu'à Kick ([Maj+↑]) et [Alt+G].",
     ok: (p) => estGroupe(p.pistes[0]) && p.pistes[0].membres >= 4, nom: [0, "Drums"] },
-  { son: "Les drums", texte: "Sur Drums : distortion [30], reverb [6] et delay [5]. Un peu de grain et d'espace pour toute la batterie.",
-    ok: (p) => effets(groupe(p, "Drums"), "distorsion", "reverb", "echo") },
+  { son: "Les drums", texte: "Sur Drums : reverb [6] et delay [5]. Un peu d'espace pour toute la batterie.",
+    ok: (p) => effets(groupe(p, "Drums"), "reverb", "echo") },
   // la basse
   { son: "La basse", texte: "La basse : [Alt+N], écris [saw] en colonne 1, puis allonge le son sur quatre colonnes ([Maj+→] trois fois, [Alt+F]).",
     ok: (p) => v(derniere(p), "onde", 0) === "sci" && (sonEn(p, p.pistes.length - 1, 0)?.fin ?? 0) >= 4, nom: [5, "Bass"] },

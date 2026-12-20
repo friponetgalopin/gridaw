@@ -17,6 +17,13 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Boucle d'exemple : la distorsion passe de Drums à Snare (Claude, demandé par Eliott)
+
+- Fait : dans la boucle d'exemple, Drums n'a plus de distortion (reste reverb 6 et delay 5) ; Snare a une ligne
+  distortion à 30 sur toute la boucle. Le lien de `exemple.js` est réencodé (décodé, modifié, `encoder`, relu).
+- Fait : le tutoriel avancé suit (52 étapes) : une étape « distortion à 30 sur Snare » après la duplication de la
+  snare ; l'étape Drums ne demande plus que reverb et delay. Rejoué de bout en bout dans le navigateur.
+
 ## 2026-12-20 — Unison, vibrato, sidechain, bitcrush ; distorsion plus forte (Claude, demandé par Eliott)
 
 - Fait : quatre paramètres de plus dans Alt+P, rangés en familles (Base, Voix, Filtre, Effets) :
