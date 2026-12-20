@@ -37,11 +37,18 @@ export const PARAMS = {
   onde: { nom: "onde", genre: "onde", obligatoire: true, defaut: "tri" },
   note: { nom: "note", menu: "n", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
   volume: { nom: "volume", menu: "v", genre: "nombre", defaut: 50, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  // unison : cinq voix désaccordées (±50 cents à 100) et ouvertes en stéréo ; vibrato : un cycle par colonne, ±1
+  // demi-ton à 100. Les deux touchent chaque voix : pas sur un groupe.
+  unisson: { nom: "unison", menu: "u", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  vibrato: { nom: "vibrato", menu: "i", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   filtre: { nom: "lowpass", menu: "l", genre: "nombre", defaut: 100, min: 0, max: 100, pas: 10, pasMaj: 1 },
   passehaut: { nom: "highpass", menu: "h", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   resonance: { nom: "resonance", menu: "q", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   pan: { nom: "pan", menu: "p", genre: "nombre", defaut: 0, min: -100, max: 100, pas: 10, pasMaj: 1 },
+  // sidechain : le volume plonge à chaque temps et remonte, comme sous un kick
+  pompe: { nom: "sidechain", menu: "s", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   distorsion: { nom: "distortion", menu: "d", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
+  crush: { nom: "bitcrush", menu: "c", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   reverb: { nom: "reverb", menu: "r", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   echo: { nom: "delay", menu: "e", genre: "nombre", defaut: 0, min: 0, max: 100, pas: 10, pasMaj: 1 },
   // ligne de tête d'un groupe : elle montre ce que jouent ses pistes et ne s'écrit pas
@@ -50,7 +57,7 @@ export const PARAMS = {
 export const ORDRE = Object.keys(PARAMS).filter((p) => p !== "resume");
 export const OBLIGATOIRES = ORDRE.filter((p) => PARAMS[p].obligatoire);
 /** Ce qu'un groupe peut ajouter : les effets, appliqués au mélange de ses pistes. */
-export const EFFETS_GROUPE = ORDRE.filter((p) => !["note", "onde", "volume"].includes(p));
+export const EFFETS_GROUPE = ORDRE.filter((p) => !["note", "onde", "volume", "unisson", "vibrato"].includes(p));
 
 // ——— notes ———
 

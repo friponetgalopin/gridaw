@@ -17,6 +17,24 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Unison, vibrato, sidechain, bitcrush ; distorsion plus forte (Claude, demandé par Eliott)
+
+- Fait : quatre paramètres de plus dans Alt+P, rangés en familles (Base, Voix, Filtre, Effets) :
+  - unison (U) : cinq voix désaccordées (jusqu'à ±50 cents) et ouvertes en stéréo ; le niveau est compensé
+    (1/5 à l'unisson, 1/√5 une fois décalées). Pas sur le bruit (cinq copies du même bruit font un peigne).
+  - vibrato (I) : un oscillateur lent, un cycle par colonne, sur le désaccord de chaque source ; 100 = ±1 demi-ton.
+  - sidechain (S) : le volume plonge à chaque temps et remonte sur 70 % du temps ; 100 = plongée complète.
+  - bitcrush (C) : le signal en escalier (64 paliers sur ±0,5), mélangé au son sec selon la valeur.
+  Unison et vibrato touchent chaque voix : pas sur un groupe. Sidechain et bitcrush vont aussi sur un groupe
+  (bus.js) ; les courbes de groupe passent de 50 à 200 points par seconde pour le creux du sidechain.
+- Fait : distorsion plus forte : attaque ×28 au lieu de ×8, part saturée jusqu'à 0,6 (0,35), son sec qui
+  s'efface plus vite. Mesuré sur une saw : à 100, 0,29 de niveau contre 0,087 avant (×3,4) ; à 30, ×2,3.
+- Données : quatre clés de plus dans PARAMS (`unisson`, `vibrato`, `pompe`, `crush`), lignes comme les autres
+  dans le lien ; les anciens liens restent valides. Rien côté serveur.
+- Attention : la boucle d'exemple et ses samples (recalculés à l'ouverture depuis leur source) sonnent plus
+  saturés : kick (30), basse (40), arpège (80), hat (100 au début). À réécouter, et baisser si besoin.
+- Test : `tests/test_navigateur_effets.py`.
+
 ## 2026-12-19 — Police « industrielle », pads de l'accueil (Claude, demandé par Eliott)
 
 - Fait : DM Mono et Inter retirées. Big Shoulders (condensée d'affiche) pour le nom, les titres et les noms de

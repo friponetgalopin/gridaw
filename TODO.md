@@ -50,6 +50,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Accueil à la première visite, barre en icônes avec menu ⋮, subdivisions 1 à 16, raccourcis courts
 - [x] [XS] Alt+→ sur une case fusionnée : le curseur reste sur la case déplacée
 - [ ] [S] Régler tempo, colonnes et subdivisions en glissant la souris (comme FL Studio) ; aujourd'hui : saisie, ↑/↓
+- [x] [M] Effets unison, vibrato, sidechain, bitcrush ; distorsion ×3,4
+- [ ] [S] Réécouter la boucle d'exemple avec la nouvelle distorsion (kick, basse, arpège, hat) et baisser si ça sature trop
 - [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal
 - [ ] [S] Pente plus rapide au début (exponentielle) si les kicks demandent encore trop de valeurs
 - [ ] [S] Jeu zqsd : sur QWERTY les lettres sont éparpillées ; proposer un jeu « wasd » si quelqu'un le demande

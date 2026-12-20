@@ -48,8 +48,9 @@ export function samplerSel() {
 
 const FAMILLES = [
   ["Base", ["volume", "note"]],
+  ["Voix", ["unisson", "vibrato"]],
   ["Filtre", ["filtre", "passehaut", "resonance"]],
-  ["Effets", ["pan", "distorsion", "reverb", "echo"]],
+  ["Effets", ["pan", "pompe", "distorsion", "crush", "reverb", "echo"]],
 ];
 
 export function ouvrirMenuParam(ip) {

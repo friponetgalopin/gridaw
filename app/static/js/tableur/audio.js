@@ -1,10 +1,10 @@
 // @ts-check
-// Synthèse et lecture. Un son = des sources (une par plage d'onde) → volume → filtre → passe-haut → distorsion
-// → panoramique → bus de la piste → circuit de son groupe (bus.js) ou master, avec deux envois (réverb, écho).
+// Synthèse et lecture. Un son = des sources (une par plage d'onde, cinq avec l'unison) → volume → filtre →
+// passe-haut → distorsion → bitcrush → sidechain → panoramique → bus de la piste → circuit de son groupe (bus.js) ou master, avec deux envois (réverb, écho).
 // Chaque paramètre suit sa courbe, échantillonnée et passée à setValueCurveAtTime. Le même graphe sert à la
 // lecture et à l'export (OfflineAudioContext).
 
-import { CONV, arreterGroupes, automatiser, chaine, courbeDistorsion } from "./bus.js";
+import { CONV, arreterGroupes, automatiser, chaine, courbeCrush, courbeDistorsion, parallele, pompe } from "./bus.js";
 import { evaluateur, segmentsOnde } from "./courbes.js";
 import { PARAMS, estGroupe, frequence, sons } from "./modele.js";
 import { groupeDe } from "./groupes.js";
@@ -74,7 +74,8 @@ export function construireGraphe(ctx, projet) {
   retourEcho.gain.value = 0.7;
   assourdi.connect(retourEcho).connect(master);
 
-  return { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), voix: new Set() };
+  const g = { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), voix: new Set() };
+  return Object.assign(g, { temps: projet.temps });
 }
 
 const gainPiste = (piste) => (piste.volume / 100) ** 2;
@@ -117,6 +118,7 @@ export function reglerPistes(g, projet) {
     for (const n of Object.values(g.envois.get(piste.id) ?? {})) n.gain.setTargetAtTime(gainPiste(piste), 0, 0.02);
   }
   g.echo.delayTime.setTargetAtTime(dureePas(projet) * 3, 0, 0.05);
+  g.temps = projet.temps;
 }
 
 /** Joue un tour de boucle à partir de quand : les sons qui commencent à la colonne c (toutes si c est null),
@@ -177,17 +179,23 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     piloter(passeHaut.frequency, sur("passehaut", CONV.passehaut), quand, duree);
     fin = fin.connect(passeHaut);
   }
-  if (a("distorsion")) {
+  for (const [param, courbeForme, convSec, convMouille] of [
+    ["distorsion", courbeDistorsion, CONV.sec, CONV.mouille],
+    ["crush", courbeCrush, CONV.crushSec, CONV.crushMouille],
+  ]) {
+    if (!a(param)) continue;
     const forme = ctx.createWaveShaper();
-    forme.curve = courbeDistorsion();
-    const sec = ctx.createGain();
-    const mouille = ctx.createGain();
-    piloter(sec.gain, sur("distorsion", CONV.sec), quand, duree);
-    piloter(mouille.gain, sur("distorsion", CONV.mouille), quand, duree);
-    const somme = ctx.createGain();
-    fin.connect(sec).connect(somme);
-    fin.connect(forme).connect(mouille).connect(somme);
-    fin = somme;
+    forme.curve = courbeForme();
+    const p = parallele(ctx, fin, forme);
+    piloter(p.sec.gain, sur(param, convSec), quand, duree);
+    piloter(p.mouille.gain, sur(param, convMouille), quand, duree);
+    fin = p.somme;
+  }
+  if (a("pompe")) {
+    const creux = ctx.createGain();
+    const fp = f("pompe");
+    piloter(creux.gain, courbe((x) => pompe(fp(x), x, projet.temps), son.debut, son.fin, duree, (v) => v), quand, duree);
+    fin = fin.connect(creux);
   }
   const pan = ctx.createStereoPanner();
   if (a("pan")) piloter(pan.pan, sur("pan", CONV.pan), quand, duree);
@@ -204,8 +212,22 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     envois.push(envoi);
   }
 
-  // une source par plage d'onde constante
+  // vibrato : un oscillateur lent, un cycle par colonne, branché sur le désaccord de chaque source
+  let vibrato = null;
+  if (a("vibrato")) {
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 1 / pas;
+    vibrato = ctx.createGain();
+    piloter(vibrato.gain, sur("vibrato", (v) => v), quand, duree); // v cents : 100 = un demi-ton
+    lfo.connect(vibrato);
+    lfo.start(quand);
+    lfo.stop(quand + duree + 0.02);
+  }
+
+  // une source par plage d'onde constante, cinq avec l'unison (pas sur le bruit : cinq copies du même bruit
+  // font un filtre en peigne, pas un son plus large)
   const note = f("note");
+  const unisson = f("unisson");
   const voix = { sources: [], vca, pan };
   for (const seg of segmentsOnde(piste, son)) {
     const t0 = quand + (seg.debut - son.debut) * pas;
@@ -216,34 +238,25 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     porte.gain.setValueAtTime(1, t0 + d - 0.002);
     porte.gain.linearRampToValueAtTime(0, t0 + d);
     porte.connect(vca);
-    let src;
-    if (seg.onde === "bru") {
-      // bruit : la note règle sa couleur (vitesse de lecture) et un passe-haut qui la suit
-      src = ctx.createBufferSource();
-      src.buffer = g.bruit;
-      src.loop = true;
-      const passeHaut = ctx.createBiquadFilter();
-      passeHaut.type = "highpass";
-      piloter(src.playbackRate, courbe(note, seg.debut, seg.fin, d, (m) => 2 ** ((m - 69) / 24)), t0, d);
-      piloter(passeHaut.frequency, courbe(note, seg.debut, seg.fin, d, (m) => frequence(m) / 2), t0, d);
-      src.connect(passeHaut).connect(porte);
-    } else if (!TYPES[seg.onde]) {
-      // un sample : lu tel quel en C3, plus vite ou plus lentement sinon ; il s'arrête net au bout de la case
-      src = ctx.createBufferSource();
-      src.buffer = tampons.get(projet.samples?.find((s) => s.nom === seg.onde)?.cle) ?? null;
-      piloter(src.playbackRate, courbe(note, seg.debut, seg.fin, d, (m) => 2 ** ((m - 48) / 12)), t0, d);
-      const unite = ctx.createGain();
-      unite.gain.value = UNITE_SAMPLE;
-      src.connect(unite).connect(porte);
-    } else {
-      src = ctx.createOscillator();
-      src.type = TYPES[seg.onde];
-      piloter(src.frequency, courbe(note, seg.debut, seg.fin, d, frequence), t0, d);
-      src.connect(porte);
+    const decalages = a("unisson") && seg.onde !== "bru" ? [-1, -0.5, 0, 0.5, 1] : [0];
+    for (const o of decalages) {
+      const { src, sortie } = source(g, projet, seg, note, t0, d);
+      if (decalages.length > 1) {
+        // chaque voix : désaccordée de o × 50 cents à 100, placée en o dans la stéréo ; le niveau baisse avec
+        // le nombre de voix (1/5 quand elles sont à l'unisson, 1/√5 quand elles se décalent)
+        const n = decalages.length;
+        const place = ctx.createStereoPanner();
+        const niveau = ctx.createGain();
+        piloter(src.detune, courbe(unisson, seg.debut, seg.fin, d, (v) => o * v * 0.5), t0, d);
+        piloter(place.pan, courbe(unisson, seg.debut, seg.fin, d, (v) => (o * v) / 100), t0, d);
+        piloter(niveau.gain, courbe(unisson, seg.debut, seg.fin, d, (v) => 1 / n + (1 / Math.sqrt(n) - 1 / n) * Math.min(1, v / 15)), t0, d);
+        sortie.connect(niveau).connect(place).connect(porte);
+      } else sortie.connect(porte);
+      vibrato?.connect(src.detune);
+      src.start(t0);
+      src.stop(t0 + d + 0.01);
+      voix.sources.push(src);
     }
-    src.start(t0);
-    src.stop(t0 + d + 0.01);
-    voix.sources.push(src);
   }
   const derniere = voix.sources[voix.sources.length - 1];
   g.voix.add(voix);
@@ -252,6 +265,37 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     pan.disconnect();
     for (const e of envois) e.disconnect();
   };
+}
+
+/** Une source pour une plage d'onde : oscillateur, bruit ou sample. sortie : ce qu'on branche ensuite. */
+function source(g, projet, seg, note, t0, d) {
+  const ctx = g.ctx;
+  if (seg.onde === "bru") {
+    // bruit : la note règle sa couleur (vitesse de lecture) et un passe-haut qui la suit
+    const src = ctx.createBufferSource();
+    src.buffer = g.bruit;
+    src.loop = true;
+    const passeHaut = ctx.createBiquadFilter();
+    passeHaut.type = "highpass";
+    piloter(src.playbackRate, courbe(note, seg.debut, seg.fin, d, (m) => 2 ** ((m - 69) / 24)), t0, d);
+    piloter(passeHaut.frequency, courbe(note, seg.debut, seg.fin, d, (m) => frequence(m) / 2), t0, d);
+    src.connect(passeHaut);
+    return { src, sortie: passeHaut };
+  }
+  if (!TYPES[seg.onde]) {
+    // un sample : lu tel quel en C3, plus vite ou plus lentement sinon ; il s'arrête net au bout de la case
+    const src = ctx.createBufferSource();
+    src.buffer = tampons.get(projet.samples?.find((s) => s.nom === seg.onde)?.cle) ?? null;
+    piloter(src.playbackRate, courbe(note, seg.debut, seg.fin, d, (m) => 2 ** ((m - 48) / 12)), t0, d);
+    const unite = ctx.createGain();
+    unite.gain.value = UNITE_SAMPLE;
+    src.connect(unite);
+    return { src, sortie: unite };
+  }
+  const src = ctx.createOscillator();
+  src.type = TYPES[seg.onde];
+  piloter(src.frequency, courbe(note, seg.debut, seg.fin, d, frequence), t0, d);
+  return { src, sortie: src };
 }
 
 // ——— lecture en boucle ———
