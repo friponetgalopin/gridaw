@@ -127,6 +127,17 @@ async function calculer(sample, samples) {
   return buf;
 }
 
+/** Où en est la lecture l (lectures, courbes.js) de ce sample à la colonne c, en secondes depuis le début du
+ *  sample : son départ (ligne start), plus le temps écoulé à la vitesse de la note (do 3 = vitesse d'origine), qui
+ *  peut glisser pendant la lecture. Comme le son (audio.js) ; partagé par le dessin des cases et la vidéo. */
+export function instant(projet, sample, l, note, c) {
+  const n = Math.min(64, Math.max(1, Math.ceil((c - l.debut) * 4)));
+  const h = (c - l.debut) / n;
+  let s = 0;
+  for (let i = 0; i < n; i++) s += 2 ** ((note(l.debut + (i + 0.5) * h) - 48) / 12);
+  return (l.depart - 1) * dureePas(sample.source ?? sample) + s * h * dureePas(projet);
+}
+
 const BLOC = 256; // échantillons par crête de la table
 const tables = new WeakMap();
 /** Crêtes du son par blocs de BLOC échantillons, ramenées entre 0 et 1 : de quoi dessiner n'importe quel morceau. */
@@ -149,7 +160,6 @@ function table(buf) {
  *  chaque barre, d'après les lectures (ligne start comprise) et la note au début de chacune ; null où rien du
  *  sample ne sonne (après sa fin, ou une onde). null en entier tant qu'un des sons n'est pas calculé. */
 export function apercu(projet, piste, son, debut, fin, n) {
-  const pas = dureePas(projet);
   const note = evaluateur(piste, "note", son);
   const morceaux = lectures(piste, son).filter((l) => l.fin > debut && l.debut < fin);
   const out = [];
@@ -164,8 +174,7 @@ export function apercu(projet, piste, son, debut, fin, n) {
     }
     const buf = tampons.get(sample.cle);
     if (!buf) return null;
-    const vitesse = 2 ** ((note(l.debut) - 48) / 12);
-    const temps = (c) => (l.depart - 1) * dureePas(sample.source ?? sample) + (c - l.debut) * pas * vitesse;
+    const temps = (c) => instant(projet, sample, l, note, c);
     const t = table(buf);
     const b0 = Math.floor((temps(a) * buf.sampleRate) / BLOC);
     const b1 = Math.max(b0 + 1, Math.ceil((temps(b) * buf.sampleRate) / BLOC));

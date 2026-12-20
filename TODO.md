@@ -56,10 +56,14 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [L] Vidéo (bouton clap) : une fenêtre façon macOS par piste, ouverte à sa première note, avec son oscilloscope ; format et fond au choix
 - [x] [L] Samples figés (WAV gardé dans le navigateur), import de sons (MP3, WAV…), fichier .gdw (Ctrl+S, Ctrl+O)
 - [x] [XS] Bug : sampler toute la boucle perdait la dernière case de la copie (lien refusé au rechargement)
-- [ ] [S] Sons gardés dans le navigateur jamais effacés (un sample annulé ou supprimé y reste) : les nettoyer
+- [ ] [S] Sons et images gardés dans le navigateur jamais effacés (un sample annulé ou supprimé y reste) : les nettoyer
 - [ ] [S] Les samples de la boucle d'exemple sont figés au premier calcul : une retouche du moteur ne s'y entend pas chez qui l'a déjà ouverte
 - [ ] [XS] Glisser un fichier (son ou .gdw) sur la feuille pour l'ouvrir, si on le demande
 - [ ] [S] Samples calculés en MP3 plutôt qu'en WAV (×10 plus léger dans le .gdw) : demande un encodeur MP3 (lamejs, ~150 Ko)
+- [x] [L] Vidéos importées : leur son est un sample, leur image joue dans la fenêtre Vidéo (note = vitesse, start = où)
+- [ ] [XS] Vidéo importée : rien ne la distingue d'un son dans la feuille ; une marque sur la case si on s'y perd
+- [ ] [S] Vidéo importée : extraction lente pour une longue vidéo (un tiers de sa durée) ; annuler l'import en cours
+- [ ] [XS] Vidéo importée : navigateur sans requestVideoFrameCallback (Firefox avant 132) → refusée comme illisible
 - [ ] [M] Vidéo : l'exporter (le canvas est prêt pour captureStream + MediaRecorder, avec le son du master)
 - [ ] [XS] Vidéo : une piste coupée ouvre quand même sa fenêtre (trait plat) ; la cacher si ça gêne
 - [ ] [XS] Vidéo : positions tirées à l'ouverture ; les garder dans le projet si on veut retrouver une composition
@@ -79,7 +83,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
   (Eliott : le lien est un bonus, on s'en privera alors)
 - [x] [S] Forme d'un sample étirée sur toute sa case : ce qu'elle joue vraiment (start et note compris)
 - [x] [M] Ligne start : où lire un sample, en colonnes du sample, décimales permises ; une partie posée = un saut
-- [ ] [S] Le sample entier dans le panneau, portions jouées surlignées, points de coupe, tête de lecture (plan 2026-12-20, étape 3)
+- [x] [S] ~~Le sample entier dans le panneau~~ (Eliott 2026-12-20 : pas besoin)
 - [ ] [S] « Découper en tranches » : ligne start ajoutée et découpée colonne par colonne avec 1, 2, 3… (étape 4)
 - [ ] [XS] Écouter seulement le son sous le curseur (Maj+Espace ?) (étape 5)
 - [ ] [XS] Ligne start : son aire est presque vide (plage 1 à 512) ; la borner à la longueur du sample

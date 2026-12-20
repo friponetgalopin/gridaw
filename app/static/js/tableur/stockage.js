@@ -1,22 +1,25 @@
 // @ts-check
-// Les sons gardés dans ce navigateur : une base IndexedDB « gridaw », un enregistrement { type, octets } par clé de
-// sample. Un sample calculé y est gardé en WAV (figé : il ne se recalcule plus), un son importé tel quel. Si la
-// base est refusée (navigation privée…), tout marche quand même, mais les sons ne survivent pas au rechargement.
+// Ce que ce navigateur garde des samples : une base IndexedDB « gridaw », par clé de sample. Magasin « sons » :
+// { type, octets } (un sample calculé en WAV, figé : il ne se recalcule plus ; un son importé tel quel). Magasin
+// « films » : les images d'une vidéo importée (videos.js). Si la base est refusée (navigation privée…), tout marche
+// quand même, mais rien ne survit au rechargement.
 
 /** @type {Promise<IDBDatabase> | null} */
 let base = null;
 
-function requete(mode, faire) {
+function requete(magasin, mode, faire) {
   base ??= new Promise((ok, ko) => {
-    const r = indexedDB.open("gridaw", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("sons");
+    const r = indexedDB.open("gridaw", 2);
+    r.onupgradeneeded = () => {
+      for (const nom of ["sons", "films"]) if (!r.result.objectStoreNames.contains(nom)) r.result.createObjectStore(nom);
+    };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => ko(r.error);
   });
   return base.then(
     (db) =>
       new Promise((ok, ko) => {
-        const r = faire(db.transaction("sons", mode).objectStore("sons"));
+        const r = faire(db.transaction(magasin, mode).objectStore(magasin));
         r.onsuccess = () => ok(r.result);
         r.onerror = () => ko(r.error);
       }),
@@ -24,8 +27,10 @@ function requete(mode, faire) {
 }
 
 /** @returns {Promise<{ type: string, octets: ArrayBuffer } | undefined>} */
-export const lire = (cle) => requete("readonly", (s) => s.get(cle)).catch(() => undefined);
-export const garder = (cle, type, octets) => requete("readwrite", (s) => s.put({ type, octets }, cle)).catch(() => undefined);
+export const lire = (cle) => requete("sons", "readonly", (s) => s.get(cle)).catch(() => undefined);
+export const garder = (cle, type, octets) => requete("sons", "readwrite", (s) => s.put({ type, octets }, cle)).catch(() => undefined);
+export const lireFilm = (cle) => requete("films", "readonly", (s) => s.get(cle)).catch(() => undefined);
+export const garderFilm = (cle, film) => requete("films", "readwrite", (s) => s.put(film, cle)).catch(() => undefined);
 
 /** Un AudioBuffer en fichier WAV 16 bits. */
 export function wav(buf) {

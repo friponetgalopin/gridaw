@@ -17,6 +17,37 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Vidéos importées (Claude, demandé par Eliott)
+
+- Fait :
+  - « Importer un son ou une vidéo » (menu ⋮) prend aussi MP4, WEBM, MOV… (ce que lit le navigateur), 2 minutes
+    et 300 Mo au plus. Dans la feuille, une vidéo est un sample comme un autre : son son, posé sur une nouvelle
+    piste au nom du fichier. Sans piste son, un silence de sa durée (on la place et on la découpe quand même).
+  - Dans la fenêtre Vidéo, la piste qui joue une vidéo montre son image au lieu de l'oscilloscope, à l'instant
+    que joue le sample : note = vitesse (do 3 = vitesse d'origine, glissés compris), start = où dans la vidéo.
+    Quand le sample se tait (autre onde, case vide, fin de la vidéo), l'image reste sur la dernière vue. À l'arrêt :
+    la dernière vue, sinon la première que la piste jouera.
+  - Taille d'une fenêtre vidéo : 60 % de la plus grande taille où la vidéo tiendrait dans l'image (largeur ou
+    hauteur, la plus petite des deux), plus la barre de titre. Placement : mêmes règles que les oscilloscopes,
+    calculées sur les centres et la taille moyenne des deux fenêtres ; sans place libre (trois grandes vidéos),
+    le tirage qui enfreint le moins de règles sur 50.
+- Données et flux :
+  ```
+  fichier vidéo → <video> muet caché, lu ×3 (films.js, requestVideoFrameCallback)
+     ├─ une image JPEG tous les 1/12 s, 640 px au plus de côté, qualité 0,6 → IndexedDB « gridaw » v2, magasin « films »
+     └─ son : decodeAudioData du fichier → WAV → magasin « sons » → sample du projet { nom, cle, fichier, tempo, temps }
+  fenêtre Vidéo : position de lecture → lectures + note (courbes.js) → instant (samples.js) → n° d'image → décodée
+     (createImageBitmap, 48 gardées, 3 d'avance) → canvas
+  .gdw : nouvelle section « films » { clé: { fps, largeur, hauteur, images: [JPEG base64…] } }
+  ```
+  Rien ne part vers le serveur. CSP : `media-src 'self' blob:` ajouté (la vidéo est lue depuis une URL blob locale).
+  Le lien n'emporte pas les images, comme les sons importés : seul le .gdw.
+- Décision : images extraites plutôt qu'un `<video>` piloté en direct : une image exacte à n'importe quelle vitesse
+  et à chaque saut de start, sans attendre un `seek`. Prix : environ 30 Ko par image, 12 images par seconde
+  (≈ 40 Mo pour 2 minutes), une extraction d'un tiers de la durée de la vidéo.
+- `instant` (samples.js) intègre maintenant la note pendant la lecture : l'aperçu des cases suit aussi un glissé de
+  note (avant : la note au début de la lecture seulement).
+
 ## 2026-12-20 — Ligne start et forme des samples étirée (Claude, demandé par Eliott)
 
 - Fait :

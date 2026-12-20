@@ -78,12 +78,12 @@
   <hr>
   <button type="button" id="ouvrir">Ouvrir un fichier .gdw <span>{{ combinaisons("Ctrl+O") }}</span></button>
   <button type="button" id="enregistrer">Enregistrer en .gdw <span>{{ combinaisons("Ctrl+S") }}</span></button>
-  <button type="button" id="importer">Importer un son</button>
+  <button type="button" id="importer">Importer un son ou une vidéo</button>
   <button type="button" id="sampler">Sampler la sélection <span>{{ combinaisons("Alt+A") }}</span></button>
   <button type="button" id="aide">Raccourcis clavier</button>
 </div>
 
-<input type="file" id="fichier-son" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" hidden>
+<input type="file" id="fichier-son" accept="audio/*,video/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.mp4,.mov,.webm,.mkv" hidden>
 <input type="file" id="fichier-gdw" accept=".gdw" hidden>
 
 <dialog class="dialogue accueil" id="accueil" aria-labelledby="accueil-titre">
@@ -133,7 +133,7 @@
     <button class="outil" type="button" id="video-fermer">Fermer</button>
   </div>
   <div class="scene" id="video-scene">
-    <canvas id="video-image" role="img" aria-label="Une fenêtre par piste, qui s'ouvre à sa première note et montre sa forme d'onde"></canvas>
+    <canvas id="video-image" role="img" aria-label="Une fenêtre par piste, qui s'ouvre à sa première note et montre sa forme d'onde ou sa vidéo"></canvas>
     <p class="video-vide" id="video-vide" hidden>Aucune piste ne joue de son. Écris une onde dans la feuille : sa fenêtre s'ouvrira ici.</p>
   </div>
 </dialog>
