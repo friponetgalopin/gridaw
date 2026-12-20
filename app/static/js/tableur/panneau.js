@@ -1,10 +1,10 @@
 // @ts-check
-// Panneau latéral : tous les paramètres du son sous le curseur d'un coup d'œil, puis les réglages de sa piste.
+// Panneau latéral : la piste sous le curseur, son oscilloscope, les paramètres du son, puis ses réglages.
 
 import { parties } from "./courbes.js";
 import { PALETTE, PARAMS, estGroupe, sonA, texteValeur } from "./modele.js";
 import { membresDe } from "./groupes.js";
-import { dessinerApercu } from "./rendu.js";
+import { assombrir, couleurPiste } from "./rendu.js";
 import { dureePas } from "./audio.js";
 import { avecTouches } from "./touches.js";
 
@@ -26,6 +26,52 @@ function resume(piste, param, son) {
   return textes.join(def.genre === "onde" ? " puis " : " → ");
 }
 
+// ——— oscilloscope ———
+
+// Un seul canvas, déplacé d'un redessin du panneau à l'autre : il garde son image.
+const oscillo = el("canvas", "oscillo", { "aria-hidden": "true" });
+const donnees = new Float32Array(2048);
+let echelle = 4;
+
+/** La forme d'onde que sort la piste en ce moment (sa sonde, audio.js), à la couleur de la piste ; un trait plat
+ *  à l'arrêt. Déclenchée sur un passage par zéro montant, pour que la forme tienne en place. */
+export function dessinerOscillo(analyseur, piste) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = oscillo.clientWidth;
+  const h = oscillo.clientHeight;
+  if (!w) return;
+  if (oscillo.width !== Math.round(w * dpr)) {
+    oscillo.width = Math.round(w * dpr);
+    oscillo.height = Math.round(h * dpr);
+  }
+  const ctx = oscillo.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const n = donnees.length / 2;
+  let debut = 0;
+  if (analyseur) {
+    analyseur.getFloatTimeDomainData(donnees);
+    for (let i = 1; i < n; i++) if (donnees[i - 1] < 0 && donnees[i] >= 0) { debut = i; break; }
+    // gain automatique, lissé : un son faible se voit aussi bien qu'un son fort
+    let crete = 0;
+    for (let i = debut; i < debut + n; i++) crete = Math.max(crete, Math.abs(donnees[i]));
+    echelle += (0.85 / Math.max(crete, 0.02) - echelle) * 0.15;
+  } else donnees.fill(0);
+  const couleur = couleurPiste(piste);
+  ctx.strokeStyle = assombrir(couleur, 0.75);
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * w;
+    const y = h / 2 - donnees[debut + i] * echelle * (h / 2);
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+}
+
 /** @param {HTMLElement} zoneSon @param {HTMLElement} zonePiste */
 export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
   const { piste, param } = r;
@@ -34,7 +80,8 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
   zonePiste.style.setProperty("--teinte", `var(--piste-${piste.couleur})`);
   const titre = el("h2");
   titre.append(el("span", "pastille"), document.createTextNode(piste.nom));
-  zoneSon.replaceChildren(titre);
+  zoneSon.replaceChildren(titre, oscillo);
+  dessinerOscillo(null, piste); // redessiné à chaque image pendant la lecture (commandes.js)
   const groupe = estGroupe(piste);
   if (groupe) zoneSon.append(el("p", "son-duree", {}, `Groupe : ${membresDe(projet, piste).map((p) => p.nom).join(", ")}`));
   if (!son && groupe) {
@@ -48,21 +95,14 @@ export function dessinerPanneau(zoneSon, zonePiste, projet, r, t, majPiste) {
     const cols = son.fin - son.debut > 1 ? `colonnes ${son.debut + 1} à ${son.fin}` : `colonne ${son.debut + 1}`;
     if (!groupe) zoneSon.append(el("p", "son-duree", {}, `Son ${cols}, ${ms} ms`));
     const liste = el("div", "params");
-    const apercus = [];
     for (const p of piste.params) {
       const def = PARAMS[p];
       const ligne = el("div", `param${p === param ? " actif" : ""}`);
       const nom = el("span", "param-nom", {}, def.nom);
       ligne.append(nom, el("span", "param-valeur", {}, resume(piste, p, son)));
-      if (def.genre !== "onde") {
-        const c = el("canvas", "param-courbe", { "aria-hidden": "true" });
-        ligne.append(c);
-        apercus.push([c, p]);
-      }
       liste.append(ligne);
     }
     zoneSon.append(liste);
-    for (const [c, p] of apercus) dessinerApercu(c, projet, piste, p, son);
   }
   // les réglages de piste ne sont pas redessinés pendant qu'on s'en sert (champ, curseur)
   if (zonePiste.contains(document.activeElement) && zonePiste.dataset.piste === piste.id && !majPiste) return;

@@ -17,6 +17,17 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Oscilloscope par piste dans le panneau (Claude, demandé par Eliott)
+
+- Fait : sous le nom de la piste (ou du groupe) sous le curseur, un oscilloscope à sa couleur : la forme d'onde
+  qu'elle sort, à chaque image pendant la lecture, un trait plat à l'arrêt. Déclenché sur un passage par zéro
+  montant (la forme tient en place), gain automatique lissé (un son faible se voit aussi). Les mini-courbes de
+  chaque paramètre sont retirées du panneau pour lui faire la place ; la liste des valeurs reste.
+- Flux : audio.js pose une sonde (AnalyserNode, 2048 points, sans sortie) sur le bus de chaque piste et la sortie
+  de chaque groupe, au même endroit que leur branchement (avant réverb et delay, après le volume de piste) ;
+  commandes.js, dans la boucle de la tête de lecture, lit la sonde de la piste du curseur ; panneau.js dessine
+  dans un seul canvas, déplacé d'un redessin du panneau à l'autre. Rien n'est enregistré.
+
 ## 2026-12-20 — Boucle d'exemple : la distorsion passe de Drums à Snare (Claude, demandé par Eliott)
 
 - Fait : dans la boucle d'exemple, Drums n'a plus de distortion (reste reverb 6 et delay 5) ; Snare a une ligne

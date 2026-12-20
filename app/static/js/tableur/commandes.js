@@ -6,6 +6,8 @@ import { PARCOURS } from "./etapes.js";
 import { boucleExemple } from "./exemple.js";
 import { app, changement, contexte, dire, lecteur, marquer, mode, muter, tuto } from "./main.js";
 import { MAX_COLONNES, PARAMS, changerLongueur, fenteA } from "./modele.js";
+import { sonde } from "./audio.js";
+import { dessinerOscillo } from "./panneau.js";
 import * as pistes from "./pistes.js";
 import { sampler } from "./samples.js";
 import { centre, colonnes } from "./selection.js";
@@ -214,6 +216,8 @@ function suivreLecture() {
   const tete = cadre.querySelector(".tete-lecture") ?? cadre.appendChild(Object.assign(document.createElement("div"), { className: "tete-lecture" }));
   const pos = lecteur.position();
   /** @type {HTMLElement} */ (tete).hidden = pos === null;
+  const piste = app.rs[app.curseur.r].piste;
+  dessinerOscillo(lecteur.joue && lecteur.g ? sonde(lecteur.g, piste.id) : null, piste);
   if (!lecteur.joue) {
     feuille.querySelector(".col.joue")?.classList.remove("joue");
     derniere = -1;

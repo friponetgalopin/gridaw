@@ -9,14 +9,27 @@ import { evaluateur, segmentsOnde } from "./courbes.js";
 import { PARAMS, estGroupe, frequence, sons } from "./modele.js";
 import { groupeDe } from "./groupes.js";
 
-/** Branche un nœud sur le circuit du groupe de la piste, ou sur le master ; rebranche s'il a changé. */
+/** Branche un nœud sur le circuit du groupe de la piste, ou sur le master ; rebranche s'il a changé. La sonde de
+ *  la piste (l'oscilloscope du panneau) l'écoute aussi. */
 function brancher(g, projet, piste, noeud) {
   const groupe = groupeDe(projet, piste);
   const vers = groupe ? chaine(g, groupe).entree : g.master;
   if (noeud.vers === vers) return;
   noeud.disconnect();
   noeud.connect(vers);
+  noeud.connect(sonde(g, piste.id));
   noeud.vers = vers;
+}
+
+/** L'analyseur d'une piste ou d'un groupe : il ne sort nulle part, le panneau y lit la forme d'onde. */
+export function sonde(g, id) {
+  let a = g.sondes.get(id);
+  if (!a) {
+    a = g.ctx.createAnalyser();
+    a.fftSize = 2048;
+    g.sondes.set(id, a);
+  }
+  return a;
 }
 
 const RESOLUTION = 400; // points de courbe par seconde
@@ -74,7 +87,7 @@ export function construireGraphe(ctx, projet) {
   retourEcho.gain.value = 0.7;
   assourdi.connect(retourEcho).connect(master);
 
-  const g = { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), voix: new Set() };
+  const g = { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), sondes: new Map(), voix: new Set() };
   return Object.assign(g, { temps: projet.temps });
 }
 

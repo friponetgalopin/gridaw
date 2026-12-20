@@ -196,7 +196,12 @@
   }
   .param-nom { color: var(--color-mute); }
   .param-valeur { font-family: var(--font-cases); font-variant-numeric: tabular-nums; text-align: right; }
-  .param-courbe { grid-column: 1 / -1; width: 100%; height: 28px; margin-top: var(--space-1); }
+  /* l'oscilloscope : ce que sort la piste, sur un fond à peine teinté de sa couleur */
+  .oscillo {
+    display: block; width: 100%; height: 140px; margin-top: var(--space-3);
+    background: color-mix(in srgb, var(--teinte) 10%, var(--color-paper)) linear-gradient(var(--color-line), var(--color-line)) center / 100% 1px no-repeat;
+    border: 1px solid color-mix(in srgb, var(--teinte) 45%, var(--color-line));
+  }
   .vide-son { color: var(--color-mute); }
 
   .reglages { display: grid; gap: var(--space-3); }

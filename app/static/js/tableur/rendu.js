@@ -197,7 +197,7 @@ function cases(projet, piste, param, ligne, r, elements) {
 
 // ——— calque : parties remplies sous leur courbe ———
 
-const assombrir = (hex, k) => {
+export const assombrir = (hex, k) => {
   const n = parseInt(hex.slice(1), 16);
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((x) => Math.round(x * k));
   return `rgb(${c.join(" ")})`;
@@ -268,40 +268,4 @@ function dessinerCalque(canvas, projet, piste, visibles, g) {
   ctx.scale(dpr, dpr);
   const trait = assombrir(couleurPiste(piste), 0.62);
   visibles.forEach((param, i) => remplir(ctx, projet, piste, param, i, g, trait));
-}
-
-/** Petit tracé d'un paramètre pendant un son, pour le panneau. */
-export function dessinerApercu(canvas, projet, piste, param, son) {
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 200;
-  const h = canvas.clientHeight || 28;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.scale(dpr, dpr);
-  const [min, max] = plage(piste, param);
-  const f = evaluateur(piste, param, son);
-  const couleur = couleurPiste(piste);
-  ctx.fillStyle = couleur;
-  ctx.globalAlpha = 0.25;
-  ctx.beginPath();
-  ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x++) {
-    const v = f(son.debut + ((son.fin - son.debut) * x) / w) ?? min;
-    ctx.lineTo(x, h - 3 - ((v - min) / (max - min || 1)) * (h - 6));
-  }
-  ctx.lineTo(w, h);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = assombrir(couleur, 0.62);
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let x = 0; x <= w; x++) {
-    const v = f(son.debut + ((son.fin - son.debut) * x) / w) ?? min;
-    const yy = h - 3 - ((v - min) / (max - min || 1)) * (h - 6);
-    if (x === 0) ctx.moveTo(x, yy);
-    else ctx.lineTo(x, yy);
-  }
-  ctx.stroke();
 }
