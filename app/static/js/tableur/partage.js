@@ -116,6 +116,13 @@ function samples(bruts, noms, version) {
   return bruts.map((s) => {
     const nom = typeof s?.nom === "string" && /^S\d{1,3}$/.test(s.nom) && !noms.includes(s.nom) ? s.nom : echec("nom de sample");
     const cle = typeof s.cle === "string" && /^[a-z0-9]{1,16}$/.test(s.cle) && !cles.includes(s.cle) ? s.cle : echec("clé de sample");
+    if (s.source === undefined) {
+      // un son importé : seul son nom de fichier voyage, l'audio est dans le .gdw
+      const fichier = typeof s.fichier === "string" && s.fichier.trim() ? s.fichier.trim().slice(0, 80) : echec("fichier de sample");
+      noms.push(nom);
+      cles.push(cle);
+      return { nom, cle, fichier };
+    }
     const { tempo, temps, pas, pistes } = valider(s.source, [...noms], version);
     const fin = entier(s.source.fin, 1, pas);
     const debut = entier(s.source.debut, 0, fin - 1);

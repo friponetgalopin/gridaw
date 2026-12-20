@@ -54,6 +54,12 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [S] Zoom horizontal de la timeline (Ctrl+molette, curseur en bas) ; subdivisions effacées quand c'est serré
 - [x] [S] Bitcrush et sidechain bien plus forts à 100 ; exemple et tutoriel : bitcrush 50 sur Drums, unison 40 et delay 100 sur Arp
 - [x] [L] Vidéo (bouton clap) : une fenêtre façon macOS par piste, ouverte à sa première note, avec son oscilloscope ; format et fond au choix
+- [x] [L] Samples figés (WAV gardé dans le navigateur), import de sons (MP3, WAV…), fichier .gdw (Ctrl+S, Ctrl+O)
+- [x] [XS] Bug : sampler toute la boucle perdait la dernière case de la copie (lien refusé au rechargement)
+- [ ] [S] Sons gardés dans le navigateur jamais effacés (un sample annulé ou supprimé y reste) : les nettoyer
+- [ ] [S] Les samples de la boucle d'exemple sont figés au premier calcul : une retouche du moteur ne s'y entend pas chez qui l'a déjà ouverte
+- [ ] [XS] Glisser un fichier (son ou .gdw) sur la feuille pour l'ouvrir, si on le demande
+- [ ] [S] Samples calculés en MP3 plutôt qu'en WAV (×10 plus léger dans le .gdw) : demande un encodeur MP3 (lamejs, ~150 Ko)
 - [ ] [M] Vidéo : l'exporter (le canvas est prêt pour captureStream + MediaRecorder, avec le son du master)
 - [ ] [XS] Vidéo : une piste coupée ouvre quand même sa fenêtre (trait plat) ; la cacher si ça gêne
 - [ ] [XS] Vidéo : positions tirées à l'ouverture ; les garder dans le projet si on veut retrouver une composition

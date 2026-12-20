@@ -76,9 +76,15 @@
   <button type="button" id="tuto-avance">Tutoriel avancé</button>
   <button type="button" id="exemple">Boucle d'exemple</button>
   <hr>
+  <button type="button" id="ouvrir">Ouvrir un fichier .gdw <span>{{ combinaisons("Ctrl+O") }}</span></button>
+  <button type="button" id="enregistrer">Enregistrer en .gdw <span>{{ combinaisons("Ctrl+S") }}</span></button>
+  <button type="button" id="importer">Importer un son</button>
   <button type="button" id="sampler">Sampler la sélection <span>{{ combinaisons("Alt+A") }}</span></button>
   <button type="button" id="aide">Raccourcis clavier</button>
 </div>
+
+<input type="file" id="fichier-son" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" hidden>
+<input type="file" id="fichier-gdw" accept=".gdw" hidden>
 
 <dialog class="dialogue accueil" id="accueil" aria-labelledby="accueil-titre">
   <h2 id="accueil-titre">gridaw</h2>
@@ -164,6 +170,13 @@
         {{ touches("Alt+G", "grouper", "G") }}
         {{ touches("Alt+O", "replier", "O") }}
         {{ touches("Alt+C", "couleur suivante", "C") }}
+      </dl>
+    </section>
+    <section>
+      <h3>Fichiers</h3>
+      <dl>
+        {{ touches("Ctrl+S", "enregistrer en .gdw", "Ctrl+S") }}
+        {{ touches("Ctrl+O", "ouvrir un .gdw", "Ctrl+O") }}
       </dl>
     </section>
   </div>

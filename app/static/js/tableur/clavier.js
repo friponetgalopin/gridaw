@@ -5,6 +5,7 @@
 
 import * as ed from "./edition.js";
 import { basculerLecture, ouvrirMenuParam, samplerSel } from "./commandes.js";
+import { enregistrer } from "./fichiers.js";
 import { annuler, app, contexte, dire, marquer, muter, retablir, saisie } from "./main.js";
 import { fenteA, ligneTete, sonA } from "./modele.js";
 import { clavier } from "./touches.js";
@@ -179,6 +180,8 @@ export function gererTouche(e) {
     }
     if (lettre === "z") return stop(), e.shiftKey ? retablir() : annuler();
     if (lettre === "y") return stop(), retablir();
+    if (lettre === "s") return stop(), enregistrer();
+    if (lettre === "o") return stop(), document.getElementById("fichier-gdw")?.click();
     return; // Ctrl+C, X, V : événements natifs copy, cut, paste (main.js) ; le reste au navigateur
   }
 

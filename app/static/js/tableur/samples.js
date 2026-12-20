@@ -1,7 +1,9 @@
 // @ts-check
-// Les samples. Sampler une zone fige ce qu'on y entend. Le projet garde les pistes de la zone telles qu'elles
-// étaient (l'audio serait trop lourd pour le lien) et le son est recalculé une fois au chargement. Ensuite, un
-// sample se joue comme un enregistrement : à son tempo d'origine, coupé net au bord de la zone et au bout de sa case.
+// Les samples. Sampler une zone fige ce qu'on y entend : le son est calculé une fois, puis gardé en WAV dans ce
+// navigateur (stockage.js) et dans le fichier .gdw. Le projet garde aussi les pistes de la zone telles qu'elles
+// étaient : le lien, trop petit pour l'audio, n'emporte qu'elles, et le son est recalculé chez qui l'ouvre. Un son
+// importé (MP3, WAV…) n'a pas de pistes : seul le .gdw l'emporte. Un sample se joue comme un enregistrement : à son
+// tempo d'origine, coupé net au bord de la zone et au bout de sa case.
 // Il est enregistré à l'entrée du master (sans son gain ni son compresseur, qu'il retraverse en jouant) : à volume
 // 50, il sonne comme la sélection samplée (audio.js, UNITE_SAMPLE).
 
@@ -9,6 +11,7 @@ import { construireGraphe, dureePas, jouerColonne, reglerPistes, tampons } from 
 import { ancetres, descendants } from "./groupes.js";
 import { MAX_SAMPLES, changerLongueur, estGroupe, nouvellePiste, sons } from "./modele.js";
 import { MAX_PISTES } from "./pistes.js";
+import { garder, lire, wav } from "./stockage.js";
 
 const TAUX = 44100;
 /** @type {Map<string, Promise<AudioBuffer | null>>} */
@@ -37,15 +40,50 @@ export function sampler(projet, lignes, debut, fin) {
     });
   const source = { tempo: projet.tempo, temps: projet.temps, pas: projet.pas, debut, fin, pistes };
   changerLongueur(source, fin); // ce qui suit la zone ne s'entend pas dedans
-  const n = Math.max(0, ...projet.samples.map((s) => Number(s.nom.slice(1)))) + 1;
-  const nom = `S${n}`;
-  projet.samples.push({ nom, cle: Math.random().toString(36).slice(2, 10), source });
+  const nom = nomLibre(projet);
+  projet.samples.push({ nom, cle: nouvelleCle(), source });
   const piste = nouvellePiste(projet, nom);
   piste.lignes.onde.cases.splice(debut, fin - debut, { l: fin - debut, p: [{ v: nom, w: 1 }] });
   projet.pistes.push(piste);
   const secondes = ((fin - debut) * dureePas(projet)).toFixed(2).replace(".", ",");
   return `${nom} enregistré : ${secondes} s, posé sur une nouvelle piste. Alt+↑ sur une case d'onde le choisit ailleurs.`;
 }
+
+const nomLibre = (projet) => `S${Math.max(0, ...projet.samples.map((s) => Number(s.nom.slice(1)))) + 1}`;
+export const nouvelleCle = () => Math.random().toString(36).slice(2, 10);
+export const decoderSon = (octets) => new OfflineAudioContext(2, 1, TAUX).decodeAudioData(octets.slice(0));
+
+/** Pose un son importé (déjà décodé) comme sample, sur une nouvelle piste au nom du fichier, à partir de la colonne
+ *  c, sur autant de colonnes qu'il dure (coupé à la fin de la boucle). Renvoie le message de la barre d'état. */
+export function poserSon(projet, fichier, cle, buf, c) {
+  if (projet.samples.length >= MAX_SAMPLES) return `${MAX_SAMPLES} samples au plus dans une feuille.`;
+  if (projet.pistes.filter((p) => !estGroupe(p)).length >= MAX_PISTES) {
+    return `${MAX_PISTES} pistes au plus : supprime-en une, le son se pose sur une nouvelle piste.`;
+  }
+  const nom = nomLibre(projet);
+  projet.samples.push({ nom, cle, fichier });
+  tampons.set(cle, buf);
+  enCours.set(cle, Promise.resolve(buf));
+  const voulu = Math.max(1, Math.ceil(buf.duration / dureePas(projet)));
+  const l = Math.min(voulu, projet.pas - c);
+  const piste = nouvellePiste(projet, fichier.replace(/\.[^.]*$/, "").trim().slice(0, 24) || nom);
+  piste.lignes.onde.cases.splice(c, l, { l, p: [{ v: nom, w: 1 }] });
+  projet.pistes.push(piste);
+  const secondes = buf.duration.toFixed(2).replace(".", ",");
+  const coupe = l < voulu ? `, coupé à la fin de la boucle (il lui faudrait ${voulu} colonnes)` : "";
+  return `${nom} importé : ${fichier}, ${secondes} s, posé sur une nouvelle piste colonnes ${c + 1} à ${c + l}${coupe}.`;
+}
+
+/** Décode un son venu d'un fichier (.gdw ou import) et le prend pour le sample de cette clé. */
+export async function charger(cle, octets) {
+  const buf = await decoderSon(octets);
+  tampons.set(cle, buf);
+  enCours.set(cle, Promise.resolve(buf));
+  return buf;
+}
+
+/** Les sons importés que ce navigateur n'a pas (projet venu d'un lien) : ils restent muets. */
+export const manquants = (projet) => projet.samples.filter((s) => s.fichier && !tampons.has(s.cle) && enCours.has(s.cle));
 
 /** Calcule le son des samples qui ne l'ont pas encore. Résout à true si un nouveau son est prêt. */
 export async function preparer(projet) {
@@ -60,9 +98,13 @@ function rendre(sample, samples) {
 }
 
 async function calculer(sample, samples) {
+  // déjà gardé dans ce navigateur (calculé avant, importé, ou venu d'un .gdw) : relu tel quel, sans recalcul
+  const garde = await lire(sample.cle);
+  if (garde) return charger(sample.cle, garde.octets);
+  if (!sample.source) return null; // un son importé ailleurs : seul son .gdw l'apporte
   // un sample peut jouer ceux d'avant lui (jamais lui-même ni un plus récent : pas de boucle possible)
   const avant = samples.slice(0, samples.indexOf(sample));
-  await Promise.all(avant.map((s) => rendre(s, samples)));
+  const prets = await Promise.all(avant.map((s) => rendre(s, samples)));
   const { source } = sample;
   const projet = { ...source, samples: avant };
   const pas = dureePas(projet);
@@ -79,6 +121,8 @@ async function calculer(sample, samples) {
   const buf = new AudioBuffer({ numberOfChannels: 2, length: tout.length - d0, sampleRate: TAUX });
   for (let ch = 0; ch < 2; ch++) buf.copyToChannel(tout.getChannelData(ch).subarray(d0), ch);
   tampons.set(sample.cle, buf);
+  // figé seulement s'il a tout entendu : sans un son importé absent, il sera recalculé à la prochaine ouverture
+  if (prets.every(Boolean)) garder(sample.cle, "audio/wav", wav(buf));
   return buf;
 }
 

@@ -367,7 +367,8 @@ export function changerLongueur(projet, pas) {
       const ligne = piste.lignes[p];
       if (pas > projet.pas) {
         for (let i = projet.pas; i < pas; i++) ligne.cases.push(caseVide());
-      } else {
+      } else if (pas < projet.pas) {
+        // même longueur : rien à couper (plage ne trouverait pas de case en fin de ligne et en retirerait une)
         const [i0] = plage(ligne, pas, projet.pas);
         ligne.cases.splice(i0);
       }

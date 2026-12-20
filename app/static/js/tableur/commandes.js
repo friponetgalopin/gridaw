@@ -12,6 +12,7 @@ import * as pistes from "./pistes.js";
 import { sampler } from "./samples.js";
 import { centre, colonnes } from "./selection.js";
 import { choisirClavier, clavier, touches } from "./touches.js";
+import "./fichiers.js";
 import "./video.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -39,14 +40,16 @@ export function samplerSel() {
   const avant = app.projet.pistes.length;
   const [debut] = colonnes(contexte().sel);
   muter((x) => sampler(x.projet, x.rs.slice(x.sel.r0, x.sel.r1 + 1), ...colonnes(x.sel)));
-  if (app.projet.pistes.length > avant) {
-    // le curseur va sur le sample posé
-    const r = app.rs.findIndex((x) => x.piste === app.projet.pistes.at(-1) && x.param === "onde");
-    app.curseur = { r, t: centre(fenteA(app.rs[r].ligne, debut + 0.5)) };
-    app.ancre = { ...app.curseur };
-    marquer();
-  }
+  if (app.projet.pistes.length > avant) allerSurPose(debut);
   feuille.focus();
+}
+
+/** Le curseur va sur l'onde de la dernière piste, à la colonne debut : le sample qu'on vient de poser. */
+export function allerSurPose(debut) {
+  const r = app.rs.findIndex((x) => x.piste === app.projet.pistes.at(-1) && x.param === "onde");
+  app.curseur = { r, t: centre(fenteA(app.rs[r].ligne, debut + 0.5)) };
+  app.ancre = { ...app.curseur };
+  marquer();
 }
 
 const FAMILLES = [

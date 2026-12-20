@@ -12,7 +12,7 @@ import { dessinerPanneau } from "./panneau.js";
 import { decoder, encoder, lireLocal, sauverLocal } from "./partage.js";
 import { coller, collerTexte, copier } from "./presse.js";
 import { dessinerFeuille } from "./rendu.js";
-import { preparer } from "./samples.js";
+import { manquants, preparer } from "./samples.js";
 import { Saisie } from "./saisie.js";
 import { rangs, selection } from "./selection.js";
 import { Tuto } from "./tuto.js";
@@ -91,6 +91,7 @@ export const annuler = () => restaurer(app.passe, app.futur, "Annulé");
 export const retablir = () => restaurer(app.futur, app.passe, "Rétabli");
 
 let minuteurSauvegarde = 0;
+let signales = ""; // les sons importés absents déjà signalés : le message ne revient qu'au changement
 let redessin = 0;
 export function changement() {
   app.rs = rangs(app.projet);
@@ -103,7 +104,12 @@ export function changement() {
   redessiner();
   lecteur.regler();
   // le son d'un sample nouveau (ou venu d'un lien) se calcule en tâche de fond ; ses cases se redessinent après
-  preparer(app.projet).then((neuf) => neuf && dessiner());
+  preparer(app.projet).then((neuf) => {
+    if (neuf) dessiner();
+    const absents = manquants(app.projet).map((s) => `${s.nom} (${s.fichier})`).join(", ");
+    if (absents && absents !== signales) dire(`Sons importés absents de ce navigateur : ${absents}. Ils restent muets ; le fichier .gdw qui les contient les apporte (Ctrl+O).`, true);
+    signales = absents;
+  });
   tuto.verifier(app.projet);
   clearTimeout(minuteurSauvegarde);
   minuteurSauvegarde = window.setTimeout(sauver, 250);

@@ -17,6 +17,30 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Samples figés, sons importés, fichier .gdw (Claude, demandé par Eliott)
+
+- Fait :
+  - un sample calculé (Alt+A) est gardé en WAV dans ce navigateur (IndexedDB « gridaw », magasin « sons », clé
+    du sample) : au rechargement il est relu tel quel, plus recalculé, et une retouche du moteur ne le change
+    plus (figé comme un vrai enregistrement). Le projet garde ses pistes d'origine pour le lien, qui ne peut pas
+    porter l'audio ; chez qui ouvre le lien, il est recalculé une fois puis gardé.
+  - « Importer un son » (menu ⋮) : MP3, WAV, OGG, M4A, FLAC (ce que décode le navigateur), 30 Mo et 5 minutes au
+    plus. Il devient un sample sur une nouvelle piste au nom du fichier, au début de la case sous le curseur, sur
+    autant de colonnes qu'il dure (coupé à la fin de la boucle). Gardé tel quel dans le navigateur.
+  - Ctrl+S (« Enregistrer en .gdw ») télécharge `gridaw-AAAA-MM-JJ.gdw` ; Ctrl+O (« Ouvrir un fichier .gdw »)
+    l'ouvre à la place de la feuille (Ctrl+Z la rend). Format : JSON `{ gridaw: 1, projet, sons: { clé: { type,
+    donnees (base64) } } }` ; WAV pour un sample calculé, le fichier d'origine pour un son importé.
+  - Un lien dont des sons importés manquent : message, les cases restent muettes.
+  - Bug corrigé : sampler toute la boucle (Ctrl+A, Alt+A) retirait la dernière case de la copie
+    (`changerLongueur` à longueur égale) ; le lien était refusé au rechargement.
+- Flux : fichier choisi → décodé par le navigateur (decodeAudioData) → sample du projet + son dans IndexedDB →
+  .gdw à l'enregistrement. Rien ne part vers le serveur ; la CSP n'a pas bougé (base64 décodé par atob, pas fetch).
+- Décision : WAV pour les samples calculés (le navigateur n'encode pas le MP3 ; une bibliothèque de 150 Ko pour ça
+  plus tard si les .gdw pèsent trop). Pas de glisser-déposer (non demandé).
+- Onglets (idée d'Eliott, non faite) : plusieurs feuilles indépendantes ouvertes dans un seul gridaw. Bonne idée
+  si un onglet peut devenir un sample d'un autre et se remplacer quand on le resample ; sinon deux onglets Chrome
+  font pareil. Attention : deux onglets Chrome écrivent aujourd'hui la même sauvegarde locale.
+
 ## 2026-12-20 — Oscilloscopes à l'échelle du volume ; fenêtres de la vidéo moins collées (Claude, demandé par Eliott)
 
 - Fait : plus de gain automatique. La hauteur suit le niveau (proportionnelle pour un son faible), adoucie par un
