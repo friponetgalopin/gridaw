@@ -12,6 +12,7 @@ import * as pistes from "./pistes.js";
 import { sampler } from "./samples.js";
 import { centre, colonnes } from "./selection.js";
 import { choisirClavier, clavier, touches } from "./touches.js";
+import "./video.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const feuille = $("feuille");

@@ -37,7 +37,7 @@
   }
   .transport { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
   .marque { font: 900 1.75rem / 1 var(--font-titre); text-transform: uppercase; letter-spacing: 0.01em; }
-  #menu-bouton { justify-self: end; }
+  .outils { justify-self: end; display: flex; gap: var(--space-1); }
   .barre svg { width: 16px; height: 16px; flex: none; }
   .lecture {
     display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: var(--space-2);

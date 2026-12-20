@@ -26,3 +26,34 @@ def test_accueil_decaler_une_case_fusionnee_et_subdivisions():
         page.wait_for_timeout(100)
         assert page.locator(".col.temps").count() == 3  # colonnes 1, 7, 13 sur 16
         navigateur.close()
+
+
+def test_video():
+    """La vidéo s'ouvre en lisant la boucle, montre un état vide sans son, et s'arrête en se fermant."""
+    with _server() as url, sync_playwright() as p:
+        navigateur = _browser(p)
+        page = navigateur.new_page()
+        page.goto(url + "/")
+        page.keyboard.press("Escape")
+        page.click("#video-ouvrir")
+        page.wait_for_timeout(100)
+        assert page.locator("#video-vide").is_visible()  # la feuille neuve ne joue aucun son
+        assert page.get_attribute("#lecture", "aria-pressed") == "true"
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)  # l'événement close arrive juste après
+        assert page.get_attribute("#lecture", "aria-pressed") == "false"
+        # une onde écrite : sa fenêtre remplace l'état vide ; le format choisi est gardé
+        page.keyboard.press("Alt+ArrowUp")
+        page.click("#video-ouvrir")
+        page.select_option("#video-format", "9:16")
+        page.wait_for_timeout(100)
+        assert not page.locator("#video-vide").is_visible()
+        largeur, hauteur = page.evaluate(
+            "[...['width', 'height']].map((k) => document.getElementById('video-image')[k])"
+        )
+        assert abs(largeur / hauteur - 9 / 16) < 0.01
+        page.click("#video-fermer")
+        page.reload()
+        page.click("#video-ouvrir")
+        assert page.input_value("#video-format") == "9:16"
+        navigateur.close()

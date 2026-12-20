@@ -17,6 +17,22 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Vidéo : une fenêtre par piste avec son oscilloscope (Claude, demandé par Eliott)
+
+- Fait : un bouton clap en haut à droite ouvre « Vidéo » et lance la boucle. Chaque piste (pas les groupes) ouvre
+  une fenêtre façon macOS (trois feux, nom en gris au centre, arrondi de 10, barre et contour gris, ombre
+  portée) à sa première note ; elle montre l'oscilloscope de la piste, sans marge, jusqu'à la fin de la boucle,
+  puis tout recommence. La dernière ouverte passe devant (à colonne égale, la piste la plus basse). Position
+  tirée au hasard à l'ouverture et à chaque changement de format, toujours à 8 points du bord au moins. À l'arrêt,
+  toutes les fenêtres restent affichées (on voit la composition). Fermer (ou Échap) arrête la lecture.
+- Format 16:9, 9:16, 1:1 ou 4:5 (petit côté de 720 points, fenêtre de 300 × 178) et couleur de fond :
+  `localStorage["gridaw:video"]`, par appareil, pas dans le lien. Rien ne part vers le serveur.
+- Flux : lecteur (audio.js) → sonde de chaque piste (AnalyserNode, déjà là pour le panneau) → video.js lit la
+  position de lecture et les formes d'onde à chaque image → un seul canvas. Le tracé de l'oscilloscope est partagé
+  avec le panneau (`tracerOnde`, panneau.js).
+- Décision : tout dans un canvas plutôt qu'en fenêtres HTML, pour pouvoir l'enregistrer plus tard
+  (captureStream). Police du titre : celle du système (San Francisco sur Mac), Barlow ailleurs. Pas d'export.
+
 ## 2026-12-20 — Bitcrush et sidechain plus forts ; exemple et tutoriel (Claude, demandé par Eliott)
 
 - Fait : le bitcrush tient chaque valeur 16 échantillons (2,8 kHz au lieu de 44,1) puis l'arrondit par paliers de
