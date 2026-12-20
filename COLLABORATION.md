@@ -17,6 +17,19 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Bitcrush et sidechain plus forts ; exemple et tutoriel (Claude, demandé par Eliott)
+
+- Fait : le bitcrush tient chaque valeur 16 échantillons (2,8 kHz au lieu de 44,1) puis l'arrondit par paliers de
+  1/32 (au lieu de 1/64). Un son de volume 50 bitcrushé à 100 s'écarte de 53 % du son sec, contre environ 10 %
+  avant. Le sidechain à 100 coupe le son au début de chaque temps, le tient au fond 20 % du temps, puis remonte
+  en courbe (un quart du niveau à mi-temps).
+- Boucle d'exemple et tutoriel avancé, toujours identiques : bitcrush 50 sur Drums, unison 40 sur Arp, delay de
+  Arp à 100 (70 avant). Tutoriel rejoué au clavier jusqu'au bout (52 étapes).
+- Données : `exemple.js` (le lien de la boucle) et `etapes.js`. Rien de stocké en plus, rien ne part vers le serveur.
+- Décision : la tenue est faite avec des nœuds natifs (un train d'impulsions qui multiplie le signal, puis une
+  convolution par 16 uns), pas avec un AudioWorklet : il aurait fallu charger un module de façon asynchrone avant
+  chaque lecture, chaque sample et chaque export. Un son très faible (crête sous 0,016) bitcrushé à 100 se tait.
+
 ## 2026-12-20 — Zoom horizontal de la timeline (Claude, demandé par Eliott)
 
 - Fait : en bas à droite, un curseur de 15 à 300 % avec − et + ; Ctrl+molette zoome autour de la souris (la

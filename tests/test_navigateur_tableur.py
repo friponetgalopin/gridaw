@@ -236,7 +236,7 @@ def test_groupe_membres_et_lien(page):
     noms, dans, membres, params, refus, sons, ancien, branches = res
     assert noms == ["Kick", "Snare", "Rim", "Hat"]
     assert dans == ["Drums", None]
-    assert membres == 4 and params == ["reverb", "echo"]
+    assert membres == 4 and params == ["crush", "reverb", "echo"]
     assert refus == [True, True]
     assert sons == [[0, 32]]
     assert ancien == ["Drums", "Kick", "Snare", "Rim", "Hat", "Bass", "Arp"]
@@ -285,7 +285,7 @@ def test_groupes_de_groupes(page):
         "│  ├─ Rim",
         "│  ├─ Hat",
         "│  │  └─ volume",
-        "│  ├─ reverb",
+        "│  ├─ crush",
     ]
     assert noms == ["Groupe 2:7", "Drums:5", "Groupe 3:2", "Kick", "Snare", "Rim", "Hat", "Bass", "Arp"]
     assert relu == [7, 5, 2, "-", "-", "-", "-", "-", "-"]

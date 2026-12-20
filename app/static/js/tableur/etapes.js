@@ -180,8 +180,8 @@ const AVANCE = [
   // les drums
   { son: "Les drums", texte: "Groupe les quatre : de la ligne volume de Hat, remonte jusqu'à Kick ([Maj+↑]) et [Alt+G].",
     ok: (p) => estGroupe(p.pistes[0]) && p.pistes[0].membres >= 4, nom: [0, "Drums"] },
-  { son: "Les drums", texte: "Sur Drums : reverb [6] et delay [5]. Un peu d'espace pour toute la batterie.",
-    ok: (p) => effets(groupe(p, "Drums"), "reverb", "echo") },
+  { son: "Les drums", texte: "Sur Drums : bitcrush [50] ([Alt+P], [C]), reverb [6] et delay [5]. Toute la batterie passe par une vieille machine.",
+    ok: (p) => effets(groupe(p, "Drums"), "crush", "reverb", "echo") },
   // la basse
   { son: "La basse", texte: "La basse : [Alt+N], écris [saw] en colonne 1, puis allonge le son sur quatre colonnes ([Maj+→] trois fois, [Alt+F]).",
     ok: (p) => v(derniere(p), "onde", 0) === "sci" && (sonEn(p, p.pistes.length - 1, 0)?.fin ?? 0) >= 4, nom: [5, "Bass"] },
@@ -212,8 +212,8 @@ const AVANCE = [
     ok: (p) => effets(pn(p, "Arp"), "passehaut", "resonance") },
   { son: "L'arpège", texte: "Un pan qui balaie : ajoute-le, fusionne les colonnes 1 à 8 de sa ligne, écris [-80 80 -80] et duplique trois fois ([Alt+D]).",
     ok: (p) => [0, 8, 16, 24].every((c) => Array.isArray(v(pn(p, "Arp"), "pan", c))) && (caseEn(p, 6, "pan", 0)?.l ?? 0) >= 8 },
-  { son: "L'arpège", texte: "Distortion [80], reverb [100] et delay [70] : l'arpège devient un nuage.",
-    ok: (p) => effets(pn(p, "Arp"), "distorsion", "reverb", "echo") },
+  { son: "L'arpège", texte: "Unison [40] ([Alt+P], [U]), distortion [80], reverb [100] et delay [100] : l'arpège devient un nuage.",
+    ok: (p) => effets(pn(p, "Arp"), "unisson", "distorsion", "reverb", "echo") },
 ];
 
 /** Les deux parcours : le tutoriel (première boucle) et le tutoriel avancé (la boucle d'exemple refaite). */

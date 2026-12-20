@@ -24,22 +24,49 @@ const POINTS = 200; // points de courbe par seconde : assez pour le creux du sid
 
 // attaque 3,5 fois plus fort qu'avant le 2026-12-20 (×8 → ×28) : la saturation arrive plus tôt et plus dure
 export const courbeDistorsion = () => new Float32Array(1024).map((_, i) => Math.tanh(((i / 1023) * 2 - 1) * 28));
-// 64 paliers sur ±0,5 (le niveau d'un son) : le signal se pose en escalier, comme sur une vieille machine 6 bits
-export const courbeCrush = () => new Float32Array(4096).map((_, i) => Math.round(((i / 4095) * 2 - 1) * 64) / 64);
-/** Sidechain : à chaque temps le gain plonge de v % puis remonte sur 70 % du temps. x = colonne dans la boucle. */
+// paliers de 1/32 : un son de volume 50 (crête 0,1) n'a plus que 3 marches de chaque côté
+const courbeCrush = () => new Float32Array(4096).map((_, i) => Math.round(((i / 4095) * 2 - 1) * 32) / 32);
+const TENUE = 16; // échantillons : le bitcrush tient chaque valeur 16 échantillons, 2,8 kHz au lieu de 44,1
+/** Bitcrush : un train d'impulsions ne laisse passer qu'un échantillon sur TENUE, une convolution par TENUE uns le
+ * tient jusqu'au suivant, puis les paliers l'arrondissent. Le train tourne de debut à fin (secondes). */
+export function broyeur(ctx, debut, fin = Infinity) {
+  const impulsion = ctx.createBuffer(1, TENUE, ctx.sampleRate);
+  impulsion.getChannelData(0)[0] = 1;
+  const train = ctx.createBufferSource();
+  train.buffer = impulsion;
+  train.loop = true;
+  const porte = ctx.createGain();
+  porte.gain.value = 0;
+  train.connect(porte.gain);
+  train.start(debut);
+  if (fin < Infinity) train.stop(fin);
+  const tenue = ctx.createConvolver();
+  tenue.normalize = false;
+  const fenetre = ctx.createBuffer(1, TENUE, ctx.sampleRate);
+  fenetre.getChannelData(0).fill(1);
+  tenue.buffer = fenetre; // copié à l'affectation : rempli avant
+  const paliers = ctx.createWaveShaper();
+  paliers.curve = courbeCrush();
+  porte.connect(tenue).connect(paliers);
+  return { entree: porte, sortie: paliers };
+}
+/** Sidechain : à chaque temps le gain plonge de v %, reste au fond 20 % du temps, puis remonte en courbe jusqu'au
+ * temps suivant. À 100 le son est muet au début de chaque temps et encore à un quart à mi-temps. */
 export function pompe(v, x, temps) {
   if (!v) return 1;
   const phase = (x % temps) / temps;
-  return 1 - (v / 100) * Math.max(0, 1 - phase / 0.7) ** 2;
+  return 1 - (v / 100) * (1 - Math.max(0, (phase - 0.2) / 0.8) ** 2);
 }
 
-/** dry + effet, dosés par deux gains : distorsion et bitcrush. Renvoie le nœud de sortie et ses deux gains. */
+/** dry + effet, dosés par deux gains : distorsion et bitcrush. effet : un nœud, ou { entree, sortie }.
+ * Renvoie le nœud de sortie et ses deux gains. */
 export function parallele(ctx, entree, effet) {
   const sec = ctx.createGain();
   const mouille = ctx.createGain();
   const somme = ctx.createGain();
   entree.connect(sec).connect(somme);
-  entree.connect(effet).connect(mouille).connect(somme);
+  entree.connect(effet.entree ?? effet);
+  (effet.sortie ?? effet).connect(mouille).connect(somme);
   return { somme, sec, mouille };
 }
 
@@ -54,12 +81,10 @@ export function chaine(g, groupe) {
   passeHaut.type = "highpass";
   const forme = ctx.createWaveShaper();
   forme.curve = courbeDistorsion();
-  const broie = ctx.createWaveShaper();
-  broie.curve = courbeCrush();
   const pan = ctx.createStereoPanner();
   entree.connect(filtre).connect(passeHaut);
   const dist = parallele(ctx, passeHaut, forme);
-  const crush = parallele(ctx, dist.somme, broie);
+  const crush = parallele(ctx, dist.somme, broyeur(ctx, 0));
   const pompeGain = ctx.createGain();
   const sortie = ctx.createGain(); // branchée par audio.js sur le groupe parent ou le master
   crush.somme.connect(pompeGain).connect(pan).connect(sortie);

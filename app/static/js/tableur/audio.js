@@ -4,7 +4,7 @@
 // Chaque paramètre suit sa courbe, échantillonnée et passée à setValueCurveAtTime. Le même graphe sert à la
 // lecture et à l'export (OfflineAudioContext).
 
-import { CONV, arreterGroupes, automatiser, chaine, courbeCrush, courbeDistorsion, parallele, pompe } from "./bus.js";
+import { CONV, arreterGroupes, automatiser, broyeur, chaine, courbeDistorsion, parallele, pompe } from "./bus.js";
 import { evaluateur, segmentsOnde } from "./courbes.js";
 import { PARAMS, estGroupe, frequence, sons } from "./modele.js";
 import { groupeDe } from "./groupes.js";
@@ -192,14 +192,12 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     piloter(passeHaut.frequency, sur("passehaut", CONV.passehaut), quand, duree);
     fin = fin.connect(passeHaut);
   }
-  for (const [param, courbeForme, convSec, convMouille] of [
-    ["distorsion", courbeDistorsion, CONV.sec, CONV.mouille],
-    ["crush", courbeCrush, CONV.crushSec, CONV.crushMouille],
+  for (const [param, effet, convSec, convMouille] of [
+    ["distorsion", () => Object.assign(ctx.createWaveShaper(), { curve: courbeDistorsion() }), CONV.sec, CONV.mouille],
+    ["crush", () => broyeur(ctx, quand, quand + duree + 0.02), CONV.crushSec, CONV.crushMouille],
   ]) {
     if (!a(param)) continue;
-    const forme = ctx.createWaveShaper();
-    forme.curve = courbeForme();
-    const p = parallele(ctx, fin, forme);
+    const p = parallele(ctx, fin, effet());
     piloter(p.sec.gain, sur(param, convSec), quand, duree);
     piloter(p.mouille.gain, sur(param, convMouille), quand, duree);
     fin = p.somme;

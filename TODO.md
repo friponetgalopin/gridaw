@@ -52,6 +52,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Régler tempo, colonnes et subdivisions en glissant la souris (comme FL Studio) ; aujourd'hui : saisie, ↑/↓
 - [x] [M] Effets unison, vibrato, sidechain, bitcrush ; distorsion ×3,4
 - [x] [S] Zoom horizontal de la timeline (Ctrl+molette, curseur en bas) ; subdivisions effacées quand c'est serré
+- [x] [S] Bitcrush et sidechain bien plus forts à 100 ; exemple et tutoriel : bitcrush 50 sur Drums, unison 40 et delay 100 sur Arp
+- [ ] [S] Réécouter la boucle d'exemple avec le nouveau bitcrush sur Drums (50) et le delay de l'arpège à 100
+- [ ] [M] Bitcrush : tenue réglable (aujourd'hui 16 échantillons fixes, seul le dosage sec/broyé suit la valeur)
 - [ ] [XS] Zoom : le garder dans le projet (lien) plutôt que par appareil, si on le demande
 - [ ] [S] Réécouter la boucle d'exemple avec la nouvelle distorsion (kick, basse, arpège, hat) et baisser si ça sature trop
 - [ ] [XS] Pan : l'aire part du bas ; la faire partir du milieu (0) si ça se lit mal

@@ -26,11 +26,17 @@ MESURE = """async (cas) => {
       const L = buf.getChannelData(0), R = buf.getChannelData(1);
       const rms = (d) => Math.sqrt(d.reduce((x, y) => x + y * y, 0) / d.length);
       const quart = L.length / 4;
+      gauche[JSON.stringify(params)] = L;
       // le niveau, l'écart gauche-droite, le début et la fin du premier temps
       return [rms(L), rms(L.map((x, i) => x - R[i])), rms(L.slice(500, quart / 4)), rms(L.slice(quart * 3, quart * 4))];
     };
+    const gauche = {};
     const out = {};
     for (const [nom, params] of Object.entries(cas)) out[nom] = await rendre(params);
+    // écart entre le son bitcrushé et le son sec, rapporté au son sec
+    const sec = gauche["{}"], broye = gauche['{"crush":100}'];
+    const ecart = broye.reduce((x, y, i) => x + (y - sec[i]) ** 2, 0);
+    out.ecartCrush = Math.sqrt(ecart / sec.reduce((x, y) => x + y * y, 0));
     out.groupe = m.EFFETS_GROUPE;
     return out;
 }"""
@@ -57,8 +63,10 @@ def test_effets():
     assert r["dist"][0] > 8 * r["sec"][0]
     # unison : la stéréo s'ouvre ; un son sec est identique à gauche et à droite
     assert r["sec"][1] < 1e-6 and r["unison"][1] > 0.3 * r["unison"][0]
-    # sidechain : creux au début du temps, plein à la fin
-    assert r["pompe"][2] < 0.5 * r["pompe"][3]
+    # sidechain : quasi muet au début du temps, plein à la fin
+    assert r["pompe"][2] < 0.2 * r["pompe"][3]
+    # bitcrush à fond : le son est déformé de plus de moitié (environ 0,1 avant le 2026-12-20)
+    assert r["ecartCrush"] > 0.5
     # bitcrush et vibrato sonnent (rien de cassé dans le graphe)
     assert r["crush"][0] > 0.5 * r["sec"][0] and r["vibrato"][0] > 0.5 * r["sec"][0]
     # unison et vibrato touchent chaque voix : pas sur un groupe ; sidechain et bitcrush oui
