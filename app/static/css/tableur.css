@@ -173,6 +173,8 @@
   .partie { container-type: inline-size; }
   @container (max-width: 22px) { .partie > * { display: none; } }
   .icone-onde { width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+  .forme-sample { width: 100%; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .partie:has(> .forme-sample) { padding-inline: 0; } /* la forme tombe juste dans le temps */
 
   .tete-lecture {
     position: absolute; z-index: 5; top: 0; bottom: 0; width: 2px; pointer-events: none;

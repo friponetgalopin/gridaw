@@ -3,7 +3,7 @@
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
 import { segmentsOnde } from "./courbes.js";
-import { EFFETS_GROUPE, MAX_COLONNES, MAX_PARTIES, MAX_SAMPLES, MAX_VALEURS, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
+import { EFFETS_GROUPE, MAX_COLONNES, arrondir, MAX_PARTIES, MAX_SAMPLES, MAX_VALEURS, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
 
@@ -57,7 +57,7 @@ function valeur(param, v, noms) {
   }
   if (def.genre === "note") return entier(v, def.min, def.max);
   if (def.genre === "onde") return ONDES.some((o) => o.id === v) || noms.includes(v) ? v : echec(`onde ${v}`);
-  return typeof v === "number" && Number.isFinite(v) ? borner(Math.round(v), def.min, def.max) : echec(`nombre ${v}`);
+  return typeof v === "number" && Number.isFinite(v) ? borner(arrondir(def, v), def.min, def.max) : echec(`nombre ${v}`);
 }
 
 /** Avant la v5, une ligne glissait d'une partie à l'autre (sauf en « escalier ») : les parties posées d'une case
@@ -110,7 +110,7 @@ function ondeDepuisNote(lignes) {
 }
 
 /** Les samples, dans l'ordre : chacun ne peut jouer que ceux d'avant lui. Remplit noms au passage. */
-function samples(bruts, noms, version) {
+function samples(bruts, noms, version, grille) {
   if (bruts.length > MAX_SAMPLES) echec("trop de samples");
   const cles = [];
   return bruts.map((s) => {
@@ -119,9 +119,12 @@ function samples(bruts, noms, version) {
     if (s.source === undefined) {
       // un son importé : seul son nom de fichier voyage, l'audio est dans le .gdw
       const fichier = typeof s.fichier === "string" && s.fichier.trim() ? s.fichier.trim().slice(0, 80) : echec("fichier de sample");
+      // sa grille (la colonne de la ligne start) : celle de la feuille à l'import ; celle du projet s'il n'en a pas
+      const tempo = Number.isInteger(s.tempo) && s.tempo >= 40 && s.tempo <= 240 ? s.tempo : grille.tempo;
+      const temps = Number.isInteger(s.temps) && s.temps >= 1 && s.temps <= 16 ? s.temps : grille.temps;
       noms.push(nom);
       cles.push(cle);
-      return { nom, cle, fichier };
+      return { nom, cle, fichier, tempo, temps };
     }
     const { tempo, temps, pas, pistes } = valider(s.source, [...noms], version);
     const fin = entier(s.source.fin, 1, pas);
@@ -143,7 +146,7 @@ export function valider(brut, noms = null, version = brut?.v ?? 1) {
   if (brut.pistes.length > 32) echec("trop de pistes");
   const source = version >= 2 ? brut.pistes : remonterGroupes(brut.pistes);
   const permisSamples = noms ?? [];
-  const liste = noms ? [] : samples(Array.isArray(brut.samples) ? brut.samples : [], permisSamples, version);
+  const liste = noms ? [] : samples(Array.isArray(brut.samples) ? brut.samples : [], permisSamples, version, { tempo, temps });
   const fins = []; // fins des groupes ouverts : un groupe tient entièrement dans celui qui le contient
   const pistes = source.map((p, i) => {
     while (fins.length && fins[fins.length - 1] < i) fins.pop();

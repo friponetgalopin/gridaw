@@ -77,7 +77,12 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Retirer un sample et voir la liste des samples (raccourci : 16 au plus par feuille, jamais retirés)
 - [ ] [M] Samples venus d'un fichier audio : ils ne tiendront pas dans le lien, il faudra un autre stockage
   (Eliott : le lien est un bonus, on s'en privera alors)
-- [ ] [S] Forme d'un sample : l'étaler sur toute sa case, à l'échelle du temps (aujourd'hui 11 barres sur 22 px au milieu)
+- [x] [S] Forme d'un sample étirée sur toute sa case : ce qu'elle joue vraiment (start et note compris)
+- [x] [M] Ligne start : où lire un sample, en colonnes du sample, décimales permises ; une partie posée = un saut
+- [ ] [S] Le sample entier dans le panneau, portions jouées surlignées, points de coupe, tête de lecture (plan 2026-12-20, étape 3)
+- [ ] [S] « Découper en tranches » : ligne start ajoutée et découpée colonne par colonne avec 1, 2, 3… (étape 4)
+- [ ] [XS] Écouter seulement le son sous le curseur (Maj+Espace ?) (étape 5)
+- [ ] [XS] Ligne start : son aire est presque vide (plage 1 à 512) ; la borner à la longueur du sample
 - [ ] [XS] Nom par défaut « Piste N » : N compte aussi les groupes (Piste 7 pour la 6ᵉ piste de l'exemple)
 - [ ] [M] Redessiner seulement ce qui change (raccourci : feuille entière à chaque modification, 200 ms à 512 colonnes)
 - [ ] [XS] Écouter le charleston (bruit + passe-haut 75) au casque et régler la courbe du passe-haut

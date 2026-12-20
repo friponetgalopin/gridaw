@@ -17,6 +17,22 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Ligne start et forme des samples étirée (Claude, demandé par Eliott)
+
+- Fait :
+  - nouveau paramètre « start » (Alt+P, T ; famille Base) : où lire un sample, en colonnes du sample (1 = son
+    début), décimales permises (2,5 ; Maj+Alt+↑/↓ par 0,25). Chaque partie posée de la ligne fait sauter la lecture
+    à sa valeur, à son début ; une partie qui couvre le début du son le fait démarrer là ; sinon on lit depuis 1 et
+    on continue. La colonne du sample suit sa propre grille : le tempo de sa zone (sample calculé) ou celui de la
+    feuille à l'import (son importé, gardé dans le projet : `tempo`, `temps`). Sans effet sur une onde.
+  - une case de sample dessine ce qu'elle joue, étiré sur toute sa largeur (une barre de crête tous les 3 px,
+    zoom compris), start et note compris : modifier start décale la forme tout de suite. Rien après la fin du sample.
+- Données : `lignes.start` comme les autres lignes (le lien la porte) ; les nombres à décimales sont gardés au
+  millième (`arrondir`, modele.js). Flux : ligne start → `lectures` (courbes.js) → la lecture (`src.start(t0,
+  décalage)`, audio.js) et l'aperçu (`apercu`, samples.js, table de crêtes par blocs de 256 échantillons) → rendu.js.
+- Décision : une valeur qui glisse dans une partie start ne fait pas glisser la lecture (seule la valeur au début
+  de la partie compte) ; pas de lecture à l'envers ni d'étirement au tempo.
+
 ## 2026-12-20 — Samples figés, sons importés, fichier .gdw (Claude, demandé par Eliott)
 
 - Fait :

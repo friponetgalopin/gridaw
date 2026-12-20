@@ -5,7 +5,7 @@
 // lecture et à l'export (OfflineAudioContext).
 
 import { CONV, arreterGroupes, automatiser, broyeur, chaine, courbeDistorsion, parallele, pompe } from "./bus.js";
-import { evaluateur, segmentsOnde } from "./courbes.js";
+import { evaluateur, lectures } from "./courbes.js";
 import { PARAMS, estGroupe, frequence, sons } from "./modele.js";
 import { groupeDe } from "./groupes.js";
 
@@ -240,7 +240,7 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
   const note = f("note");
   const unisson = f("unisson");
   const voix = { sources: [], vca, pan };
-  for (const seg of segmentsOnde(piste, son)) {
+  for (const seg of lectures(piste, son)) {
     const t0 = quand + (seg.debut - son.debut) * pas;
     const d = (seg.fin - seg.debut) * pas;
     const porte = ctx.createGain();
@@ -251,7 +251,7 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
     porte.connect(vca);
     const decalages = a("unisson") && seg.onde !== "bru" ? [-1, -0.5, 0, 0.5, 1] : [0];
     for (const o of decalages) {
-      const { src, sortie } = source(g, projet, seg, note, t0, d);
+      const { src, sortie, decalage } = source(g, projet, seg, note, t0, d);
       if (decalages.length > 1) {
         // chaque voix : désaccordée de o × 50 cents à 100, placée en o dans la stéréo ; le niveau baisse avec
         // le nombre de voix (1/5 quand elles sont à l'unisson, 1/√5 quand elles se décalent)
@@ -264,7 +264,7 @@ export function jouerSon(g, projet, piste, son, quand, sortie = bus(g, piste, pr
         sortie.connect(niveau).connect(place).connect(porte);
       } else sortie.connect(porte);
       vibrato?.connect(src.detune);
-      src.start(t0);
+      src.start(t0, decalage);
       src.stop(t0 + d + 0.01);
       voix.sources.push(src);
     }
@@ -294,14 +294,17 @@ function source(g, projet, seg, note, t0, d) {
     return { src, sortie: passeHaut };
   }
   if (!TYPES[seg.onde]) {
-    // un sample : lu tel quel en C3, plus vite ou plus lentement sinon ; il s'arrête net au bout de la case
+    // un sample : lu tel quel en C3, plus vite ou plus lentement sinon, à partir de sa colonne start (dans sa
+    // propre grille : le tempo de sa zone, ou de la feuille à l'import) ; il s'arrête net au bout de la case
     const src = ctx.createBufferSource();
-    src.buffer = tampons.get(projet.samples?.find((s) => s.nom === seg.onde)?.cle) ?? null;
+    const sample = projet.samples?.find((s) => s.nom === seg.onde);
+    src.buffer = tampons.get(sample?.cle) ?? null;
+    const grille = sample?.source ?? sample;
     piloter(src.playbackRate, courbe(note, seg.debut, seg.fin, d, (m) => 2 ** ((m - 48) / 12)), t0, d);
     const unite = ctx.createGain();
     unite.gain.value = UNITE_SAMPLE;
     src.connect(unite);
-    return { src, sortie: unite };
+    return { src, sortie: unite, decalage: grille?.tempo ? (seg.depart - 1) * dureePas(grille) : 0 };
   }
   const src = ctx.createOscillator();
   src.type = TYPES[seg.onde];

@@ -9,6 +9,7 @@
 
 import { construireGraphe, dureePas, jouerColonne, reglerPistes, tampons } from "./audio.js";
 import { ancetres, descendants } from "./groupes.js";
+import { evaluateur, lectures } from "./courbes.js";
 import { MAX_SAMPLES, changerLongueur, estGroupe, nouvellePiste, sons } from "./modele.js";
 import { MAX_PISTES } from "./pistes.js";
 import { garder, lire, wav } from "./stockage.js";
@@ -61,7 +62,7 @@ export function poserSon(projet, fichier, cle, buf, c) {
     return `${MAX_PISTES} pistes au plus : supprime-en une, le son se pose sur une nouvelle piste.`;
   }
   const nom = nomLibre(projet);
-  projet.samples.push({ nom, cle, fichier });
+  projet.samples.push({ nom, cle, fichier, tempo: projet.tempo, temps: projet.temps }); // sa grille : celle de la feuille
   tampons.set(cle, buf);
   enCours.set(cle, Promise.resolve(buf));
   const voulu = Math.max(1, Math.ceil(buf.duration / dureePas(projet)));
@@ -126,20 +127,55 @@ async function calculer(sample, samples) {
   return buf;
 }
 
-const cretes = new WeakMap();
-/** n crêtes entre 0 et 1, pour dessiner la forme du sample dans ses cases ; null tant qu'il n'est pas calculé. */
-export function forme(projet, nom, n = 11) {
-  const buf = tampons.get(projet.samples.find((s) => s.nom === nom)?.cle);
-  if (!buf) return null;
-  if (!cretes.has(buf)) {
-    const d = buf.getChannelData(0);
-    const out = Array.from({ length: n }, (_, i) => {
+const BLOC = 256; // échantillons par crête de la table
+const tables = new WeakMap();
+/** Crêtes du son par blocs de BLOC échantillons, ramenées entre 0 et 1 : de quoi dessiner n'importe quel morceau. */
+function table(buf) {
+  if (!tables.has(buf)) {
+    const canaux = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c));
+    const t = new Float32Array(Math.ceil(buf.length / BLOC));
+    for (let b = 0; b < t.length; b++) {
       let m = 0;
-      for (let j = Math.floor((i * d.length) / n); j < Math.floor(((i + 1) * d.length) / n); j++) m = Math.max(m, Math.abs(d[j]));
-      return m;
-    });
-    const max = Math.max(1e-6, ...out);
-    cretes.set(buf, out.map((x) => x / max));
+      for (const d of canaux) for (let j = b * BLOC; j < Math.min(d.length, (b + 1) * BLOC); j++) m = Math.max(m, Math.abs(d[j]));
+      t[b] = m;
+    }
+    const max = Math.max(1e-6, ...t);
+    tables.set(buf, t.map((x) => x / max));
   }
-  return cretes.get(buf);
+  return tables.get(buf);
+}
+
+/** Ce que joue le son entre les colonnes debut et fin, en n barres : la crête (0 à 1) du morceau de sample lu sous
+ *  chaque barre, d'après les lectures (ligne start comprise) et la note au début de chacune ; null où rien du
+ *  sample ne sonne (après sa fin, ou une onde). null en entier tant qu'un des sons n'est pas calculé. */
+export function apercu(projet, piste, son, debut, fin, n) {
+  const pas = dureePas(projet);
+  const note = evaluateur(piste, "note", son);
+  const morceaux = lectures(piste, son).filter((l) => l.fin > debut && l.debut < fin);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = debut + (i / n) * (fin - debut);
+    const b = debut + ((i + 1) / n) * (fin - debut);
+    const l = morceaux.find((m) => m.debut <= (a + b) / 2 && (a + b) / 2 < m.fin);
+    const sample = l && projet.samples.find((s) => s.nom === l.onde);
+    if (!sample) {
+      out.push(null);
+      continue;
+    }
+    const buf = tampons.get(sample.cle);
+    if (!buf) return null;
+    const vitesse = 2 ** ((note(l.debut) - 48) / 12);
+    const temps = (c) => (l.depart - 1) * dureePas(sample.source ?? sample) + (c - l.debut) * pas * vitesse;
+    const t = table(buf);
+    const b0 = Math.floor((temps(a) * buf.sampleRate) / BLOC);
+    const b1 = Math.max(b0 + 1, Math.ceil((temps(b) * buf.sampleRate) / BLOC));
+    if (b0 >= t.length) {
+      out.push(null);
+      continue;
+    }
+    let m = 0;
+    for (let j = b0; j < Math.min(b1, t.length); j++) m = Math.max(m, t[j]);
+    out.push(m);
+  }
+  return out;
 }

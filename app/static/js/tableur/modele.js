@@ -36,6 +36,9 @@ export const ONDES = [
 export const PARAMS = {
   onde: { nom: "onde", genre: "onde", obligatoire: true, defaut: "tri" },
   note: { nom: "note", menu: "n", genre: "note", defaut: 48, min: 12, max: 119, pas: 1, pasMaj: 12 },
+  // start : où lire un sample, en colonnes du sample (1 = son début), décimales permises ; chaque partie posée y
+  // fait sauter la lecture à son début (courbes.js, lectures)
+  start: { nom: "start", menu: "t", genre: "nombre", defaut: 1, min: 1, max: 512, pas: 1, pasMaj: 0.25, decimales: true },
   volume: { nom: "volume", menu: "v", genre: "nombre", defaut: 50, min: 0, max: 100, pas: 10, pasMaj: 1 },
   // unison : cinq voix désaccordées (±50 cents à 100) et ouvertes en stéréo ; vibrato : un cycle par colonne, ±1
   // demi-ton à 100. Les deux touchent chaque voix : pas sur un groupe.
@@ -57,7 +60,9 @@ export const PARAMS = {
 export const ORDRE = Object.keys(PARAMS).filter((p) => p !== "resume");
 export const OBLIGATOIRES = ORDRE.filter((p) => PARAMS[p].obligatoire);
 /** Ce qu'un groupe peut ajouter : les effets, appliqués au mélange de ses pistes. */
-export const EFFETS_GROUPE = ORDRE.filter((p) => !["note", "onde", "volume", "unisson", "vibrato"].includes(p));
+export const EFFETS_GROUPE = ORDRE.filter((p) => !["note", "onde", "start", "volume", "unisson", "vibrato"].includes(p));
+/** Un nombre tapé ou venu d'un lien : entier, ou au millième pour un paramètre à décimales. */
+export const arrondir = (def, n) => (def.decimales ? Math.round(n * 1000) / 1000 : Math.round(n));
 
 // ——— notes ———
 
@@ -109,7 +114,7 @@ export function lireValeur(param, texte, samples = []) {
   if (t === "" || !Number.isFinite(n)) {
     return { erreur: `« ${t} » n'est pas un nombre. ${def.nom} : de ${def.min} à ${def.max}.` };
   }
-  return { v: borner(Math.round(n), def.min, def.max) };
+  return { v: borner(arrondir(def, n), def.min, def.max) };
 }
 
 export const borner = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -121,7 +126,7 @@ export function texteValeur(param, v) {
   const genre = PARAMS[param].genre;
   if (genre === "note") return nomNote(v);
   if (genre === "onde") return ONDES.find((o) => o.id === v)?.nom ?? v; // sinon, le nom d'un sample
-  return String(v);
+  return String(v).replace(".", ","); // 2,5 : la virgule française, relue par lireValeur
 }
 
 // ——— création ———

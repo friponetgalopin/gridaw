@@ -53,7 +53,7 @@ export function allerSurPose(debut) {
 }
 
 const FAMILLES = [
-  ["Base", ["volume", "note"]],
+  ["Base", ["volume", "note", "start"]],
   ["Voix", ["unisson", "vibrato"]],
   ["Filtre", ["filtre", "passehaut", "resonance"]],
   ["Effets", ["pan", "pompe", "distorsion", "crush", "reverb", "echo"]],

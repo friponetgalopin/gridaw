@@ -3,9 +3,9 @@
 // chaque partie posée sous sa courbe (nombres et notes) ou en entier (ondes), et l'entoure d'un trait fin.
 
 import { evaluateur } from "./courbes.js";
-import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sons, texteValeur, valeurA } from "./modele.js";
+import { PARAMS, estGroupe, fentes, ligneTete, ligneVide, sonA, sons, texteValeur, valeurA } from "./modele.js";
 import { arbre, descendants, groupeDe } from "./groupes.js";
-import { forme } from "./samples.js";
+import { apercu } from "./samples.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ONDES_DESSIN = {
@@ -138,14 +138,16 @@ function tete(piste, ip, param, branche) {
   return t;
 }
 
-/** Un sample dans sa case : sa forme (des barres de crêtes, comme un éditeur audio) puis son nom. */
-function iconeSample(cretes) {
+/** Un sample dans sa partie de case : ce qu'il y joue, en barres de crêtes (comme un éditeur audio) étirées sur
+ *  toute la largeur ; une barre tous les 3 px. Rien là où le sample est fini. */
+function formeSample(cretes) {
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 22 12");
-  svg.setAttribute("class", "icone-onde");
+  svg.setAttribute("viewBox", `0 0 ${cretes.length * 3} 16`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("class", "forme-sample");
   svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS(NS, "path");
-  path.setAttribute("d", cretes.map((c, i) => `M${1 + i * 2} ${6 - c * 5 - 0.5}V${6 + c * 5 + 0.5}`).join(""));
+  path.setAttribute("d", cretes.map((c, i) => (c === null ? "" : `M${1.5 + i * 3} ${8 - c * 7 - 0.5}V${8 + c * 7 + 0.5}`)).join(""));
   svg.append(path);
   return svg;
 }
@@ -154,6 +156,8 @@ function cases(projet, piste, param, ligne, r, elements) {
   const temps = projet.temps;
   const zone = el("div", "cases");
   const genre = PARAMS[param].genre;
+  // largeur d'une colonne (zoom compris) : un aperçu de sample a une barre tous les 3 px
+  const col = genre === "onde" ? parseFloat(getComputedStyle(document.getElementById("cadre") ?? document.documentElement).getPropertyValue("--col")) || 46 : 0;
   const parCase = new Map();
   for (const f of fentes(ligne)) {
     if (!parCase.has(f.ci)) parCase.set(f.ci, []);
@@ -181,8 +185,10 @@ function cases(projet, piste, param, ligne, r, elements) {
       if (f.v !== null) {
         if (genre === "onde" && f.v in ONDES_DESSIN) p.append(iconeOnde(f.v));
         else if (genre === "onde") {
-          const cretes = forme(projet, f.v);
-          p.append(cretes ? iconeSample(cretes) : f.v); // son nom seulement tant que sa forme n'est pas calculée
+          const son = sonA(piste, f.debut);
+          const n = Math.max(1, Math.floor(((f.fin - f.debut) * col) / 3));
+          const cretes = son && apercu(projet, piste, son, f.debut, f.fin, n);
+          p.append(cretes ? formeSample(cretes) : f.v); // son nom seulement tant que son son n'est pas calculé
         }
         else p.append(el("span", "valeur", {}, texteValeur(param, f.v))); // coupée en « … » si la case est étroite
       }
