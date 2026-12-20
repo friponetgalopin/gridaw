@@ -17,6 +17,15 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-20 — Oscilloscopes à l'échelle du volume ; fenêtres de la vidéo moins collées (Claude, demandé par Eliott)
+
+- Fait : plus de gain automatique. La hauteur suit le niveau (proportionnelle pour un son faible), adoucie par un
+  tanh pour qu'un son fort approche des bords sans les toucher (90 % au plus ; un kick de crête 0,3 : 75 %).
+  Vaut pour le panneau et la vidéo (`tracerOnde`, panneau.js).
+- Vidéo : le tirage d'une place recommence (50 essais au plus) si la fenêtre a moins d'une demi-fenêtre d'écart
+  avec une autre dans les deux sens, ou si elle tombe à moins d'un tiers du petit côté de l'image de la fenêtre
+  ouverte juste avant. Au-delà de 50 essais, la dernière place tirée est gardée.
+
 ## 2026-12-20 — Vidéo : une fenêtre par piste avec son oscilloscope (Claude, demandé par Eliott)
 
 - Fait : un bouton clap en haut à droite ouvre « Vidéo » et lance la boucle. Chaque piste (pas les groupes) ouvre

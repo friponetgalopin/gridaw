@@ -31,7 +31,6 @@ function resume(piste, param, son) {
 // Un seul canvas, déplacé d'un redessin du panneau à l'autre : il garde son image.
 const oscillo = el("canvas", "oscillo", { "aria-hidden": "true" });
 const donnees = new Float32Array(2048);
-let echelle = 4;
 
 /** La forme d'onde que sort la piste en ce moment (sa sonde, audio.js), à la couleur de la piste ; un trait plat
  *  à l'arrêt. */
@@ -48,21 +47,18 @@ export function dessinerOscillo(analyseur, piste) {
   if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  echelle = tracerOnde(ctx, analyseur, 0, 0, w, h, couleurPiste(piste), echelle);
+  tracerOnde(ctx, analyseur, 0, 0, w, h, couleurPiste(piste));
 }
 
 /** Trace sur le rectangle (x, y, w, h) ce qu'entend l'analyseur (un trait plat sans lui), déclenché sur un passage
- *  par zéro montant pour que la forme tienne en place. Renvoie le gain automatique, à repasser à l'image suivante :
- *  lissé, il montre un son faible aussi bien qu'un son fort. Partagé avec la vidéo. */
-export function tracerOnde(ctx, analyseur, x, y, w, h, couleur, echelle) {
+ *  par zéro montant pour que la forme tienne en place. Hauteur proportionnelle au niveau tant qu'il est faible,
+ *  adoucie ensuite (tanh) : un son fort approche des bords sans jamais les toucher. Partagé avec la vidéo. */
+export function tracerOnde(ctx, analyseur, x, y, w, h, couleur) {
   const n = donnees.length / 2;
   let debut = 0;
   if (analyseur) {
     analyseur.getFloatTimeDomainData(donnees);
     for (let i = 1; i < n; i++) if (donnees[i - 1] < 0 && donnees[i] >= 0) { debut = i; break; }
-    let crete = 0;
-    for (let i = debut; i < debut + n; i++) crete = Math.max(crete, Math.abs(donnees[i]));
-    echelle += (0.85 / Math.max(crete, 0.02) - echelle) * 0.15;
   } else donnees.fill(0);
   ctx.strokeStyle = assombrir(couleur, 0.75);
   ctx.lineWidth = 2;
@@ -70,12 +66,11 @@ export function tracerOnde(ctx, analyseur, x, y, w, h, couleur, echelle) {
   ctx.beginPath();
   for (let i = 0; i < n; i++) {
     const px = x + (i / (n - 1)) * w;
-    const py = y + h / 2 - donnees[debut + i] * echelle * (h / 2);
+    const py = y + h / 2 - 0.9 * Math.tanh(4 * donnees[debut + i]) * (h / 2); // un kick (crête 0,3) : 75 %
     if (i) ctx.lineTo(px, py);
     else ctx.moveTo(px, py);
   }
   ctx.stroke();
-  return echelle;
 }
 
 /** @param {HTMLElement} zoneSon @param {HTMLElement} zonePiste */

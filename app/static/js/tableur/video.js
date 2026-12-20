@@ -40,13 +40,23 @@ function lireReglages() {
 let reglages = lireReglages();
 /** id de piste → [x, y] : tiré au hasard à l'ouverture et à chaque changement de format */
 const positions = new Map();
-/** id de piste → gain automatique de son oscilloscope */
-const echelles = new Map();
 let teintes = { papier: "#fff", ligne: "#ccc" };
 
+/** Tire la place d'une fenêtre, dans l'ordre où elles s'ouvrent. Tirage rudimentaire, 50 essais au plus : on
+ *  retire si elle recouvre presque une fenêtre déjà placée (moins d'une demi-fenêtre d'écart dans les deux sens),
+ *  ou si elle tombe à moins d'un tiers du petit côté de l'image de la précédente. */
 function placer(id) {
   const [l, h] = FORMATS[reglages.format];
-  const p = [MARGE + Math.random() * (l - LARGE - 2 * MARGE), MARGE + Math.random() * (h - BARRE - HAUT - 2 * MARGE)];
+  const haut = BARRE + HAUT;
+  const deja = [...positions.values()];
+  const precedente = deja.at(-1);
+  let p = [0, 0];
+  for (let essai = 0; essai < 50; essai++) {
+    p = [MARGE + Math.random() * (l - LARGE - 2 * MARGE), MARGE + Math.random() * (h - haut - 2 * MARGE)];
+    const colle = deja.some(([x, y]) => Math.abs(x - p[0]) < LARGE / 2 && Math.abs(y - p[1]) < haut / 2);
+    const pres = precedente && Math.hypot(precedente[0] - p[0], precedente[1] - p[1]) < Math.min(l, h) / 3;
+    if (!colle && !pres) break;
+  }
   positions.set(id, p);
   return p;
 }
@@ -94,7 +104,7 @@ function fenetre(ctx, piste, x, y) {
   ctx.beginPath();
   ctx.rect(x, y + BARRE, LARGE, HAUT); // la forme d'onde ne déborde pas sur la barre de titre
   ctx.clip();
-  echelles.set(piste.id, tracerOnde(ctx, analyseur, x, y + BARRE, LARGE, HAUT, couleur, echelles.get(piste.id) ?? 4));
+  tracerOnde(ctx, analyseur, x, y + BARRE, LARGE, HAUT, couleur);
   ctx.restore();
 
   // contour fin, et un liseré clair en haut de la barre
