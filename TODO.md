@@ -90,6 +90,21 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Mobile : barre d'outils tactile (split, fusion, lecture) ; aujourd'hui l'écran tient mais tout passe par le clavier
 - [ ] [XS] Modules JS sans empreinte servis en no-cache (raccourci) : ajouter une empreinte aux imports si le chargement ralentit
 
+- [ ] [L] Onglets : plusieurs feuilles gridaw ouvertes dans un seul gridaw (idée d'Eliott 2026-12-20). But : faire sa
+  batterie dans un onglet, la resampler pour la modifier, et tout orchestrer dans un onglet « playlist ».
+  - chaque onglet est une feuille indépendante, comme un .gdw : son tempo, ses colonnes, son historique Ctrl+Z,
+    sa sauvegarde locale (une clé par onglet, plus une seule `gridaw:projet`) ; une barre d'onglets au-dessus de
+    la feuille, Ctrl+Tab pour passer de l'un à l'autre, Ctrl+S enregistre l'onglet ouvert ;
+  - un seul lecteur : Espace joue l'onglet ouvert ;
+  - le geste qui fait l'intérêt : « Envoyer comme sample dans… » (un onglet choisi). Toute la boucle de l'onglet est
+    calculée et posée comme sample dans l'autre. Le sample garde l'onglet d'origine : renvoyer le même onglet
+    remplace le son (même clé, mêmes cases) au lieu d'en créer un nouveau, donc retoucher la batterie puis la
+    renvoyer met la playlist à jour ;
+  - la playlist n'a pas besoin d'un mode à part : une subdivision à 1 (une colonne par temps) et le zoom horizontal
+    suffisent ;
+  - ça règle aussi un défaut d'aujourd'hui : deux onglets Chrome de gridaw écrivent la même sauvegarde locale, le
+    dernier qui modifie écrase l'autre au rechargement.
+
 ## Pistes long terme
 
 - [ ] [L] Formules dans les cases
