@@ -133,6 +133,12 @@ def test_exporter_video(tmp_path):
         page.goto(url + "/")
         page.keyboard.press("Escape")
         page.click("#video-ouvrir")
+        page.check("#video-seules")
+        page.wait_for_timeout(
+            100
+        )  # redessiné à l'image suivante ; la feuille neuve n'a aucune vidéo : l'écran vide le dit
+        assert page.text_content("#video-vide").startswith("Aucune piste ne joue de vidéo.")
+        page.uncheck("#video-seules")
         with page.expect_download(timeout=15000) as tele:
             page.click("#video-exporter")
             page.wait_for_timeout(300)

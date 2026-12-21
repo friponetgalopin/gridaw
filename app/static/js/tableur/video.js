@@ -214,6 +214,17 @@ function fenetre(ctx, piste, { x, y, w, h }, image) {
   ctx.fillText(nom === piste.nom ? nom : `${nom.trimEnd()}…`, x + w / 2, y + BARRE / 2 + 0.5);
 }
 
+/** L'écran vide : ce qui manque pour qu'une fenêtre s'ouvre. */
+function vide(oui) {
+  const p = $("video-vide");
+  p.hidden = !oui;
+  if (oui) {
+    p.textContent = reglages.seulesVideos
+      ? "Aucune piste ne joue de vidéo. Importe-en une (menu ⋮), ou décoche « Seulement les pistes vidéo »."
+      : "Aucune piste ne joue de son. Écris une onde dans la feuille : sa fenêtre s'ouvrira ici.";
+  }
+}
+
 function dessiner() {
   if (!dialogue.open) return;
   requestAnimationFrame(dessiner);
@@ -239,12 +250,11 @@ function dessiner() {
   const pos = lecteur.joue ? (lecteur.position(sortie.echelle > 0) ?? -1) : Infinity;
   const pistes = app.projet.pistes
     .filter((piste) => !estGroupe(piste))
-    .map((piste, i) => ({ piste, i, debut: sons(piste)[0]?.debut, fin: sons(piste).at(-1)?.fin }))
-    .filter((x) => x.debut !== undefined);
-  $("video-vide").hidden = pistes.length > 0;
+    .map((piste, i) => ({ piste, i, debut: sons(piste)[0]?.debut, fin: sons(piste).at(-1)?.fin, premiere: premiereVideo(piste) }))
+    .filter((x) => x.debut !== undefined && (x.premiere || !reglages.seulesVideos));
+  vide(pistes.length === 0);
   const ouvertes = pistes.filter((x) => pos === Infinity || (x.debut <= pos && pos < x.fin));
-  for (const { piste } of ouvertes.sort((a, b) => a.debut - b.debut || a.i - b.i)) {
-    const premiere = premiereVideo(piste);
+  for (const { piste, premiere } of ouvertes.sort((a, b) => a.debut - b.debut || a.i - b.i)) {
     const { w, h: haut } = taille(premiere, l, h);
     const boite = positions.get(piste.id);
     const b = boite && boite.w === w && boite.h === haut ? boite : placer(piste.id, w, haut);

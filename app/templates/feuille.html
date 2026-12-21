@@ -118,58 +118,70 @@
 <dialog class="dialogue video" id="video" aria-labelledby="video-titre">
   <div class="dialogue-tete">
     <h2 id="video-titre">Vidéo</h2>
-    <div class="video-reglages">
+    <div class="video-actions">
       <button class="lecture" id="video-lecture" type="button" aria-pressed="false" aria-label="Lire" title="Lire" autofocus>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path class="si-arret" d="M5 3v10l8.5-5z"/><path class="si-lecture" d="M4 4h8v8H4z"/></svg>
       </button>
-      <label class="reglage">Format
-        <select id="video-format" data-reglage="format">
-          <option value="16:9">16:9 paysage</option><option value="9:16">9:16 portrait</option>
-          <option value="1:1">1:1 carré</option><option value="4:5">4:5</option>
-        </select>
-      </label>
-      <label class="reglage">Fond <input type="color" id="video-fond" data-reglage="fond"></label>
       <button class="outil" type="button" id="video-exporter">Exporter la vidéo</button>
       <p class="video-etat" id="video-etat" role="status"></p>
     </div>
     <button class="outil" type="button" id="video-fermer">Fermer</button>
   </div>
-  <details class="video-plus">
-    <summary>Réglages des fenêtres et de l'export</summary>
-    <div class="video-grille">
-      <label class="reglage">Résolution de l'export
-        <select id="video-resolution" data-reglage="resolution">
-          <option value="720">720p</option><option value="1080">1080p</option>
-          <option value="1440">1440p</option><option value="2160">4K</option>
-        </select>
-      </label>
-      <label class="reglage">Vidéos
-        <select id="video-cadrage" data-reglage="cadrage">
-          <option value="entiere">entières dans l'image</option><option value="remplir">qui remplissent l'image</option>
-        </select>
-      </label>
-      <label class="reglage">Échelle des fenêtres <output id="video-taille-valeur" for="video-taille"></output>
-        <input type="range" id="video-taille" data-reglage="taille" min="10" max="100" step="5">
-      </label>
-      <label class="reglage">Écart entre fenêtres <output id="video-ecart-valeur" for="video-ecart"></output>
-        <input type="range" id="video-ecart" data-reglage="ecart" min="0" max="100" step="5">
-      </label>
-      <label class="reglage">Distance à la précédente <output id="video-saut-valeur" for="video-saut"></output>
-        <input type="range" id="video-saut" data-reglage="saut" min="0" max="100" step="1">
-      </label>
-      <label class="reglage">Marge au bord <output id="video-marge-valeur" for="video-marge"></output>
-        <input type="range" id="video-marge" data-reglage="marge" min="0" max="100" step="1">
-      </label>
-      <label class="reglage">Arrondi <output id="video-arrondi-valeur" for="video-arrondi"></output>
-        <input type="range" id="video-arrondi" data-reglage="arrondi" min="0" max="40" step="1">
-      </label>
-      <label class="reglage"><input type="checkbox" id="video-cadre" data-reglage="cadre"> Barre de titre et contour macOS</label>
-      <button class="outil" type="button" id="video-defauts">Revenir aux réglages d'origine</button>
+  <div class="video-corps">
+    <div class="scene" id="video-scene">
+      <canvas id="video-image" role="img" aria-label="Une fenêtre par piste, ouverte de sa première à sa dernière note, qui montre sa forme d'onde ou sa vidéo"></canvas>
+      <p class="video-vide" id="video-vide" hidden></p>
     </div>
-  </details>
-  <div class="scene" id="video-scene">
-    <canvas id="video-image" role="img" aria-label="Une fenêtre par piste, qui s'ouvre à sa première note et montre sa forme d'onde ou sa vidéo"></canvas>
-    <p class="video-vide" id="video-vide" hidden>Aucune piste ne joue de son. Écris une onde dans la feuille : sa fenêtre s'ouvrira ici.</p>
+    <aside class="video-reglages" aria-label="Réglages de la vidéo">
+      <section>
+        <h3>Image</h3>
+        <label class="reglage">Format
+          <select id="video-format" data-reglage="format">
+            <option value="16:9">16:9 paysage</option><option value="9:16">9:16 portrait</option>
+            <option value="1:1">1:1 carré</option><option value="4:5">4:5</option>
+          </select>
+        </label>
+        <label class="reglage">Fond <input type="color" id="video-fond" data-reglage="fond"></label>
+      </section>
+      <section>
+        <h3>Fenêtres</h3>
+        <label class="reglage coche"><input type="checkbox" id="video-seules" data-reglage="seulesVideos"> Seulement les pistes vidéo</label>
+        <label class="reglage">Vidéos
+          <select id="video-cadrage" data-reglage="cadrage">
+            <option value="entiere">entières</option><option value="remplir">plein cadre</option>
+          </select>
+        </label>
+        <label class="reglage curseur">Échelle <output id="video-taille-valeur" for="video-taille"></output>
+          <input type="range" id="video-taille" data-reglage="taille" min="10" max="100" step="5">
+        </label>
+        <label class="reglage curseur">Arrondi <output id="video-arrondi-valeur" for="video-arrondi"></output>
+          <input type="range" id="video-arrondi" data-reglage="arrondi" min="0" max="40" step="1">
+        </label>
+        <label class="reglage coche"><input type="checkbox" id="video-cadre" data-reglage="cadre"> Barre de titre et contour macOS</label>
+      </section>
+      <section>
+        <h3>Placement</h3>
+        <label class="reglage curseur">Écart entre fenêtres <output id="video-ecart-valeur" for="video-ecart"></output>
+          <input type="range" id="video-ecart" data-reglage="ecart" min="0" max="100" step="5">
+        </label>
+        <label class="reglage curseur">Distance à la précédente <output id="video-saut-valeur" for="video-saut"></output>
+          <input type="range" id="video-saut" data-reglage="saut" min="0" max="100" step="1">
+        </label>
+        <label class="reglage curseur">Marge au bord <output id="video-marge-valeur" for="video-marge"></output>
+          <input type="range" id="video-marge" data-reglage="marge" min="0" max="100" step="1">
+        </label>
+      </section>
+      <section>
+        <h3>Export</h3>
+        <label class="reglage">Résolution
+          <select id="video-resolution" data-reglage="resolution">
+            <option value="720">720p</option><option value="1080">1080p</option>
+            <option value="1440">1440p</option><option value="2160">4K</option>
+          </select>
+        </label>
+      </section>
+      <button class="outil" type="button" id="video-defauts">Revenir aux réglages d'origine</button>
+    </aside>
   </div>
 </dialog>
 

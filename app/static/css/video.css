@@ -1,24 +1,28 @@
 /* La vidéo : une image au format choisi, centrée dans la plus grande scène possible */
 @layer components {
-  .video { width: min(100% - 2 * var(--space-3), 84rem); }
-  .video-reglages { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-right: auto;
+  .video { width: min(100% - 2 * var(--space-3), 96rem); }
+  .video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-right: auto;
     & .lecture { width: 40px; height: 40px; margin: 0; }
-    & input[type="color"] { width: 36px; height: 36px; padding: 2px; border: 1px solid var(--color-line); background: var(--color-paper); cursor: pointer; }
   }
   .video-etat { margin: 0; max-width: 34rem; font-size: var(--step--1); color: var(--color-mute); }
-  .video-plus { margin-bottom: var(--space-3); font-size: var(--step--1);
-    & summary { width: fit-content; cursor: pointer; color: var(--color-ink); }
-    & output { min-width: 3.5em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
-    & input[type="range"] { flex: 1; min-width: 6rem; accent-color: var(--color-accent); }
-    & input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--color-accent); }
-  }
-  .video-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--space-2) var(--space-4);
-    align-items: center; margin-top: var(--space-2);
-    & .reglage { display: flex; }
+  /* la scène à gauche, les réglages en colonne à droite (dessous si l'écran est étroit) */
+  .video-corps { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .video-corps > .scene { flex: 1 1 32rem; min-width: 0; } /* le canvas suit la scène, pas l'inverse */
+  /* rangés par sections, comme le menu des paramètres (Alt+P) */
+  .video-reglages { flex: 0 1 17rem; max-height: min(72svh, 50rem); overflow-y: auto; display: grid; align-content: start;
+    gap: var(--space-3); padding-left: var(--space-4); border-left: 1px solid var(--color-line); font-size: var(--step--1);
+    & section { display: grid; gap: var(--space-2); }
+    & h3 { font-size: var(--step--2); color: var(--color-mute); font-weight: 400; margin: 0; }
+    & .reglage { display: flex; justify-content: space-between; color: var(--color-ink); }
+    & .reglage.curseur { display: grid; grid-template-columns: 1fr auto; row-gap: 0; }
+    & .curseur input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--color-accent); }
+    & .reglage.coche { justify-content: start; }
+    & select { max-width: 11rem; }
+    & output { color: var(--color-mute); font-variant-numeric: tabular-nums; }
+    & input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--color-accent); }
+    & input[type="color"] { width: 36px; height: 36px; padding: 2px; border: 1px solid var(--color-line); background: var(--color-paper); cursor: pointer; }
     & .outil { justify-self: start; }
   }
-  /* réglages ouverts : la scène rétrécit pour que tout tienne à l'écran */
-  .video:has(.video-plus[open]) .scene { height: min(56svh, 40rem); }
   .scene { position: relative; display: grid; place-items: center; height: min(72svh, 50rem); }
   .scene canvas { display: block; }
   .video-vide { position: absolute; max-width: 30rem; padding: var(--space-2) var(--space-3); text-align: center;

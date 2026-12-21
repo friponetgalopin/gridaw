@@ -17,6 +17,17 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-21 — Réglages de la vidéo en panneau latéral, « seulement les pistes vidéo » (Claude, demandé par Eliott)
+
+- Fait : tous les réglages de la fenêtre Vidéo (format et fond compris) passent dans un panneau à droite de
+  l'image, rangé en sections comme le menu Alt+P : Image (format, fond), Fenêtres (seulement les pistes vidéo,
+  vidéos entières ou plein cadre, échelle, arrondi, barre de titre et contour macOS), Placement (écart, distance à
+  la précédente, marge), Export (résolution), puis « Revenir aux réglages d'origine ». L'en-tête ne garde que
+  lecture, export et Fermer. Nouveau réglage « Seulement les pistes vidéo » : les pistes sans vidéo importée
+  n'ouvrent plus de fenêtre ; s'il n'en reste aucune, l'écran vide le dit et dit comment en avoir.
+- Données : `seulesVideos` dans localStorage « gridaw:video » avec les autres réglages.
+- Décision : 1280 px pour les images des vidéos importées, pas pour l'instant (Eliott).
+
 ## 2026-12-21 — Fenêtres refermées après la dernière note, réglages avancés de la vidéo (Claude, demandé par Eliott)
 
 - Fait :

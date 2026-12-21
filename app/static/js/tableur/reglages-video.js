@@ -14,6 +14,7 @@ const DEFAUTS = {
   ecart: 50, // % : deux fenêtres dont les centres sont plus proches que ce % de leur taille moyenne se retirent
   saut: 33, // % du petit côté de l'image : distance minimale au centre de la fenêtre précédente
   cadre: true, // barre de titre, contour et ombre façon macOS
+  seulesVideos: false, // seulement les fenêtres des pistes qui jouent une vidéo importée
   arrondi: 10,
   marge: 8, // une fenêtre ne s'approche pas plus près du bord de l'image
 };
