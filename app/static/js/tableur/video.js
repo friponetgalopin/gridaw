@@ -49,6 +49,10 @@ let reglages = lireReglages();
 const positions = new Map();
 /** id de piste → la dernière image de vidéo montrée @type {Map<string, ImageBitmap>} */
 const dernieres = new Map();
+/** Pendant l'export (export-video.js) : points du canvas par point de l'image (0 = la taille affichée). */
+export const sortie = { echelle: 0 };
+/** Les vidéos repartent de leur première image. */
+export const recommencer = () => dernieres.clear();
 let teintes = { papier: "#fff", ligne: "#ccc" };
 
 /** Tire la place d'une fenêtre de w × h, dans l'ordre où elles s'ouvrent. Tirage rudimentaire, 50 essais au plus :
@@ -109,7 +113,7 @@ function imageVideo(piste, pos, premiere) {
     const i = Math.floor(instant(app.projet, v.sample, v.l, evaluateur(piste, "note", v.son), c) * v.film.fps);
     if (i >= 0 && i < v.film.images.length) {
       const image = vue(v.sample.cle, i);
-      for (let k = 1; k <= 3; k++) vue(v.sample.cle, i + k); // les suivantes se décodent d'avance
+      for (let k = 1; k <= 6; k++) vue(v.sample.cle, i + k); // les suivantes se décodent d'avance
       if (image) dernieres.set(piste.id, image);
     }
   }
@@ -213,18 +217,19 @@ function dessiner() {
   const dpr = window.devicePixelRatio || 1;
   image.style.width = `${l * k}px`;
   image.style.height = `${h * k}px`;
-  if (image.width !== Math.round(l * k * dpr)) {
-    image.width = Math.round(l * k * dpr);
-    image.height = Math.round(h * k * dpr);
+  const px = sortie.echelle || k * dpr;
+  if (image.width !== Math.round(l * px) || image.height !== Math.round(h * px)) {
+    image.width = Math.round(l * px);
+    image.height = Math.round(h * px);
   }
   const ctx = image.getContext("2d");
   if (!ctx) return;
-  ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+  ctx.setTransform(px, 0, 0, px, 0, 0);
   ctx.fillStyle = reglages.fond;
   ctx.fillRect(0, 0, l, h);
 
   // à l'arrêt, toutes les fenêtres (on voit la composition) ; en lecture, celles dont la première note a sonné
-  const pos = lecteur.joue ? (lecteur.position() ?? -1) : Infinity;
+  const pos = lecteur.joue ? (lecteur.position(sortie.echelle > 0) ?? -1) : Infinity;
   const pistes = app.projet.pistes
     .map((piste, i) => ({ piste, i, debut: estGroupe(piste) ? undefined : sons(piste)[0]?.debut }))
     .filter((x) => x.debut !== undefined);
@@ -272,7 +277,7 @@ dialogue.addEventListener("close", () => {
 boutonLecture.addEventListener("click", basculerLecture);
 // Espace lit ou arrête, sauf dans un champ (le choix du format, la couleur)
 dialogue.addEventListener("keydown", (e) => {
-  if (e.key !== " " || (e.target instanceof Element && e.target.matches("input, select, button"))) return;
+  if (e.key !== " " || sortie.echelle || (e.target instanceof Element && e.target.matches("input, select, button"))) return;
   e.preventDefault();
   basculerLecture();
 });

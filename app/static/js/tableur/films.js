@@ -5,10 +5,10 @@
 
 import { garderFilm, lireFilm } from "./stockage.js";
 
-const FPS = 12;
+const FPS = 24;
 const COTE = 640;
 const QUALITE = 0.6;
-const VITESSE = 3; // l'extraction lit la vidéo trois fois plus vite que nature
+const VITESSE = 2; // l'extraction lit la vidéo deux fois plus vite que nature (48 images à prendre par seconde)
 export const MAX_FILM = 120; // secondes
 
 /** @typedef {{ fps: number, largeur: number, hauteur: number, images: Blob[] }} Film */

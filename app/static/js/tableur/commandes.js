@@ -14,6 +14,7 @@ import { centre, colonnes } from "./selection.js";
 import { choisirClavier, clavier, touches } from "./touches.js";
 import "./fichiers.js";
 import "./video.js";
+import "./export-video.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const feuille = $("feuille");

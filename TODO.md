@@ -64,7 +64,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [XS] Vidéo importée : rien ne la distingue d'un son dans la feuille ; une marque sur la case si on s'y perd
 - [ ] [S] Vidéo importée : extraction lente pour une longue vidéo (un tiers de sa durée) ; annuler l'import en cours
 - [ ] [XS] Vidéo importée : navigateur sans requestVideoFrameCallback (Firefox avant 132) → refusée comme illisible
-- [ ] [M] Vidéo : l'exporter (le canvas est prêt pour captureStream + MediaRecorder, avec le son du master)
+- [x] [M] Vidéo : l'exporter (MP4 ou WEBM, 1080p, deux tours de boucle) ; vidéos importées à 24 images/s
+- [ ] [M] Export vidéo hors temps réel (WebCodecs, image par image) si un ordinateur lent perd des images ou pour exporter onglet masqué
+- [ ] [XS] Export vidéo : nombre de tours au choix, si on le demande
 - [ ] [XS] Vidéo : une piste coupée ouvre quand même sa fenêtre (trait plat) ; la cacher si ça gêne
 - [ ] [XS] Vidéo : positions tirées à l'ouverture ; les garder dans le projet si on veut retrouver une composition
 - [ ] [S] Réécouter la boucle d'exemple avec le nouveau bitcrush sur Drums (50) et le delay de l'arpège à 100

@@ -17,6 +17,29 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-21 — Export vidéo, vidéos importées à 24 images/s (Claude, demandé par Eliott)
+
+- Fait :
+  - « Exporter la vidéo » (fenêtre Vidéo) : enregistre la fenêtre telle qu'elle joue, image et son du master, sur
+    deux tours de boucle depuis la colonne 1, puis télécharge `gridaw-AAAA-MM-JJ.mp4` (H.264, si le navigateur sait
+    l'écrire) ou `.webm`. 1080 points sur le petit côté (1920 × 1080 en 16:9), jusqu'à 60 images/s. Pendant
+    l'export : lecture, format et fond bloqués, compteur « Enregistrement : 1,3 s sur 4,3 s » ; le bouton devient
+    « Annuler l'export ». Fermer la fenêtre ou masquer l'onglet annule (rien n'est téléchargé), avec un message.
+  - Vidéos importées : 24 images par seconde au lieu de 12 (extraction lue ×2 au lieu de ×3, 6 images décodées
+    d'avance). Les vidéos déjà importées restent à 12 : les réimporter pour en profiter.
+- Flux de l'export :
+  ```
+  clic → lecture arrêtée puis relancée à la colonne 1 ; sortie du compresseur (audio.js, g.comp) → MediaStreamDestination
+  canvas de la fenêtre (dessiné à l'échelle 1,5) → captureStream(60) ─┐
+  son du master ─────────────────────────────────────────────────────┴→ MediaRecorder → Blob → téléchargement
+  ```
+  Rien ne part vers le serveur. Pendant l'export, la position de lecture ne retire pas le retard de la carte son
+  (`position(true)`) : l'image colle au son enregistré, pas à celui qu'on entend.
+- Décision : enregistrement en temps réel plutôt qu'un rendu image par image hors ligne : le navigateur n'a pas
+  d'encodeur vidéo simple à piloter image par image partout (WebCodecs + un multiplexeur MP4 serait une
+  dépendance) ; prix : l'onglet doit rester visible, et un ordinateur lent perd des images. Pas de queue après les
+  deux tours (la vidéo boucle proprement). Pas de MP4 en VP9 (illisible dans QuickTime) : WEBM à la place.
+
 ## 2026-12-20 — Vidéos importées (Claude, demandé par Eliott)
 
 - Fait :

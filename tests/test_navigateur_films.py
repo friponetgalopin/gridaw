@@ -66,7 +66,7 @@ def test_video_importee(tmp_path):
                 const { films } = await import("/static/js/tableur/films.js");
                 return [...films.values()].map((f) => [f.fps, f.largeur, f.hauteur, f.images.length > 10]);
             }"""
-        ) == [[12, 320, 180, True]]
+        ) == [[24, 320, 180, True]]
 
         # note = vitesse (do 4 : deux fois plus vite), start = où commencer (colonnes du sample)
         assert page.evaluate(
@@ -104,4 +104,32 @@ def test_video_importee(tmp_path):
         assert autre.text_content("#message").startswith("clip.gdw ouvert.")
         autre.click("#video-ouvrir")
         _voir(autre, "rouge")
+        navigateur.close()
+
+
+def test_exporter_video(tmp_path):
+    with _server() as url, sync_playwright() as p:
+        navigateur = _browser(p)
+        page = navigateur.new_page(accept_downloads=True)
+        page.goto(url + "/")
+        page.keyboard.press("Escape")
+        page.click("#video-ouvrir")
+        with page.expect_download(timeout=15000) as tele:
+            page.click("#video-exporter")
+            page.wait_for_timeout(300)
+            assert page.text_content("#video-exporter") == "Annuler l'export"
+            assert page.is_disabled("#video-format")
+            assert page.text_content("#video-etat").startswith("Enregistrement :")
+        nom = tele.value.suggested_filename
+        assert nom.endswith((".mp4", ".webm"))
+        tele.value.save_as(tmp_path / nom)
+        assert (tmp_path / nom).stat().st_size > 1000
+        page.wait_for_timeout(100)
+        assert page.text_content("#video-etat").startswith(f"{nom} enregistré : 2 tours de boucle")
+        assert not page.is_disabled("#video-format")
+        # annuler : rien n'est téléchargé
+        page.click("#video-exporter")
+        page.wait_for_timeout(300)
+        page.click("#video-exporter")
+        assert page.text_content("#video-etat") == "Export annulé : rien n'a été enregistré."
         navigateur.close()

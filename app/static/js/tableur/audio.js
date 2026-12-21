@@ -87,7 +87,7 @@ export function construireGraphe(ctx, projet) {
   retourEcho.gain.value = 0.7;
   assourdi.connect(retourEcho).connect(master);
 
-  const g = { ctx, master, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), sondes: new Map(), voix: new Set() };
+  const g = { ctx, master, comp, reverb, echo, bruit: bufferBruit(ctx), bus: new Map(), envois: new Map(), groupes: new Map(), sondes: new Map(), voix: new Set() };
   return Object.assign(g, { temps: projet.temps });
 }
 
@@ -370,10 +370,11 @@ export class Lecteur {
     }
   }
 
-  /** Colonne (fractionnaire) entendue maintenant, ou null à l'arrêt. */
-  position() {
+  /** Colonne (fractionnaire) entendue maintenant, ou null à l'arrêt. brut : celle qui sort du graphe, sans le
+   *  retard de la carte son (ce qu'enregistre l'export vidéo). */
+  position(brut = false) {
     if (!this.joue || !this.ctx) return null;
-    const now = this.ctx.currentTime - (this.ctx.outputLatency || 0);
+    const now = this.ctx.currentTime - (brut ? 0 : this.ctx.outputLatency || 0);
     let r = null;
     for (const x of this.reperes) if (x.t <= now) r = x;
     return r ? r.c + Math.min(1, (now - r.t) / r.pas) : null;
