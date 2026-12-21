@@ -47,6 +47,17 @@ COULEUR = """() => {
 }"""
 
 
+# chaque coin de l'image est rouge : la fenêtre couvre tout, sans cadre, sans marge, sans arrondi
+PLEIN = """() => {
+    const c = document.getElementById("video-image");
+    const g = c.getContext("2d");
+    return [[1, 1], [c.width - 2, 1], [1, c.height - 2], [c.width - 2, c.height - 2]].every(([x, y]) => {
+        const [r, v, b] = g.getImageData(x, y, 1, 1).data;
+        return r > 200 && v < 60 && b < 60;
+    });
+}"""
+
+
 def _voir(page, couleur):
     page.wait_for_function(f"() => ({COULEUR})() === '{couleur}'", timeout=4000)
 
@@ -86,6 +97,7 @@ def test_video_importee(tmp_path):
         page.click("#video-ouvrir")
         _voir(page, "rouge")
         _voir(page, "vert")
+        _voir(page, "")  # colonnes 13 à 16 : la piste ne joue plus, sa fenêtre est refermée
         page.click("#video-fermer")
         page.wait_for_timeout(100)  # l'événement close rend la main à la feuille un peu après
 
@@ -99,11 +111,18 @@ def test_video_importee(tmp_path):
         autre = navigateur.new_context().new_page()
         autre.goto(url + "/")
         autre.keyboard.press("Escape")
+        # réglages pour qu'une vidéo prenne toute l'image ; une valeur hors bornes est ramenée dedans
+        autre.evaluate(
+            """() => localStorage.setItem("gridaw:video", JSON.stringify({ cadrage: "remplir", taille: 100,
+                marge: 0, arrondi: -5, ecart: 0, saut: 0, cadre: false }))"""
+        )
         autre.set_input_files("#fichier-gdw", str(chemin))
         autre.wait_for_timeout(500)
         assert autre.text_content("#message").startswith("clip.gdw ouvert.")
         autre.click("#video-ouvrir")
         _voir(autre, "rouge")
+        assert autre.input_value("#video-arrondi") == "0"
+        assert autre.evaluate(PLEIN), "la vidéo couvre toute l'image"
         navigateur.close()
 
 

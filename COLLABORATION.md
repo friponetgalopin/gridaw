@@ -17,6 +17,28 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-21 — Fenêtres refermées après la dernière note, réglages avancés de la vidéo (Claude, demandé par Eliott)
+
+- Fait :
+  - En lecture, une fenêtre (vidéo ou oscilloscope) s'ouvre au début de la première note de sa piste et se referme
+    à la fin de sa dernière. Pour ramener une vidéo devant : la jouer sur une autre piste, qui s'ouvre plus tard.
+    À l'arrêt, toutes les fenêtres restent visibles (on voit la composition).
+  - « Réglages des fenêtres et de l'export » (dépliable sous l'en-tête de la fenêtre Vidéo) : résolution de
+    l'export (720p, 1080p, 1440p, 4K) ; vidéos entières dans l'image ou qui la remplissent ; échelle des fenêtres
+    (10 à 100 % de cette taille de référence ; un oscilloscope suit, 300 de large à 60 %) ; écart entre fenêtres et
+    distance à la précédente (les deux règles de placement, 0 = aucune contrainte) ; marge au bord ; arrondi ;
+    barre de titre et contour macOS (ombre comprise) ; « Revenir aux réglages d'origine ».
+  - Une vidéo remplit toujours sa fenêtre, recadrée au centre (avant : entière sur fond noir si la fenêtre n'avait
+    pas son format).
+  - Plein écran façon montage : remplissent l'image, échelle 100 %, marge 0, arrondi 0, écart 0, distance 0, sans
+    barre de titre. Chaque vidéo prend alors toute l'image, la dernière ouverte devant.
+- Données : tout dans localStorage « gridaw:video » (par appareil, pas dans le projet), validé et borné à la
+  lecture (reglages-video.js). Changer le format, la marge ou les règles de placement retire toutes les places ;
+  changer la taille ne replace que les fenêtres touchées. Bitrate de l'export proportionnel au nombre de pixels
+  (8 Mbit/s en 1080p, 32 en 4K).
+- Question ouverte : les images des vidéos importées font 640 px au plus de côté ; en plein écran 1080p elles
+  sont floues. Passer à 1280 multiplierait par 4 le poids (≈ 300 Mo pour 2 minutes) : à décider par Eliott.
+
 ## 2026-12-21 — Export vidéo, vidéos importées à 24 images/s (Claude, demandé par Eliott)
 
 - Fait :

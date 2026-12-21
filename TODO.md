@@ -67,6 +67,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Vidéo : l'exporter (MP4 ou WEBM, 1080p, deux tours de boucle) ; vidéos importées à 24 images/s
 - [ ] [M] Export vidéo hors temps réel (WebCodecs, image par image) si un ordinateur lent perd des images ou pour exporter onglet masqué
 - [ ] [XS] Export vidéo : nombre de tours au choix, si on le demande
+- [x] [S] Vidéo : fenêtre refermée à la fin de la dernière note ; réglages avancés (résolution, échelle, placement, marge, arrondi, cadre macOS)
+- [ ] [S] Vidéos importées nettes en plein écran : images de 1280 px au lieu de 640 (×4 en poids), si Eliott le veut
 - [ ] [XS] Vidéo : une piste coupée ouvre quand même sa fenêtre (trait plat) ; la cacher si ça gêne
 - [ ] [XS] Vidéo : positions tirées à l'ouverture ; les garder dans le projet si on veut retrouver une composition
 - [ ] [S] Réécouter la boucle d'exemple avec le nouveau bitcrush sur Drums (50) et le delay de l'arpège à 100
