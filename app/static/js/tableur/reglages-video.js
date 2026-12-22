@@ -15,12 +15,16 @@ const DEFAUTS = {
   saut: 33, // % du petit côté de l'image : distance minimale au centre de la fenêtre précédente
   cadre: true, // barre de titre, contour et ombre façon macOS
   seulesVideos: false, // seulement les fenêtres des pistes qui jouent une vidéo importée
+  pause: 32, // colonnes de silence au-delà desquelles une fenêtre se ferme jusqu'à la note suivante ; 32 = jamais
   arrondi: 10,
   marge: 8, // une fenêtre ne s'approche pas plus près du bord de l'image
 };
 const CHOIX = { format: Object.keys(FORMATS), cadrage: ["entiere", "remplir"], resolution: [720, 1080, 1440, 2160] };
-const BORNES = { taille: [10, 100], ecart: [0, 100], saut: [0, 100], arrondi: [0, 40], marge: [0, 100] };
+export const PAUSE_JAMAIS = 32;
+const BORNES = { pause: [0, PAUSE_JAMAIS], taille: [10, 100], ecart: [0, 100], saut: [0, 100], arrondi: [0, 40], marge: [0, 100] };
 const UNITES = { taille: " %", ecart: " %", saut: " %", arrondi: "", marge: "" };
+// pause n : un silence de n + 1 colonnes ou plus ferme la fenêtre (les sons commencent et finissent sur une colonne)
+const TEXTES = { pause: (v) => (v >= PAUSE_JAMAIS ? "jamais" : `≥ ${v + 1} colonne${v > 0 ? "s" : ""}`) };
 
 /** Les réglages valides tirés de brut, les défauts pour le reste. */
 function valider(brut) {
@@ -54,7 +58,7 @@ export function montrer() {
     if (champ.type === "checkbox") champ.checked = reglages[cle];
     else champ.value = String(reglages[cle]);
     const sortie = document.getElementById(`${champ.id}-valeur`);
-    if (sortie) sortie.textContent = `${reglages[cle]}${UNITES[cle] ?? ""}`;
+    if (sortie) sortie.textContent = TEXTES[cle]?.(reglages[cle]) ?? `${reglages[cle]}${UNITES[cle] ?? ""}`;
   }
 }
 

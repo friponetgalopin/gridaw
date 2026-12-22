@@ -17,6 +17,18 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-22 — Fenêtre fermée pendant un long silence (Claude, demandé par Eliott)
+
+- Fait : réglage « Fermer après un silence » (panneau Vidéo, section Fenêtres), de « ≥ 1 colonne » à « jamais »
+  (le défaut, comme avant). Pendant un silence au moins aussi long, la fenêtre de la piste (vidéo ou
+  oscilloscope) se ferme, puis se rouvre à la note suivante, à la même place, et passe devant : l'ordre suit
+  maintenant le début du passage en cours, plus la première note de la piste. Une vidéo rouverte montre d'abord
+  sa dernière image vue, le temps que la bonne se décode.
+- Données : `pause` (0 à 32, 32 = jamais) dans localStorage « gridaw:video ». Calcul : `plages` (video.js) réunit
+  les sons d'une piste tant que le silence entre deux ne dépasse pas `pause` colonnes. Le silence entre la
+  dernière note et la première du tour suivant ne compte pas : la fenêtre se ferme de toute façon en fin de
+  boucle.
+
 ## 2026-12-21 — Réglages de la vidéo en panneau latéral, « seulement les pistes vidéo » (Claude, demandé par Eliott)
 
 - Fait : tous les réglages de la fenêtre Vidéo (format et fond compris) passent dans un panneau à droite de

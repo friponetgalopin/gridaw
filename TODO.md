@@ -70,6 +70,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [S] Vidéo : fenêtre refermée à la fin de la dernière note ; réglages avancés (résolution, échelle, placement, marge, arrondi, cadre macOS)
 - [ ] [S] Vidéos importées nettes en plein écran : images de 1280 px au lieu de 640 (×4 en poids), pas pour l'instant (Eliott 2026-12-21)
 - [x] [S] Vidéo : réglages en panneau latéral par sections ; « Seulement les pistes vidéo »
+- [x] [XS] Vidéo : fenêtre fermée pendant un silence plus long que le réglage, rouverte (devant) à la note suivante
+- [ ] [XS] Vidéo : une fenêtre rouverte pourrait reprendre une place au hasard, si on le demande
 - [ ] [XS] Vidéo : une piste coupée ouvre quand même sa fenêtre (trait plat) ; la cacher si ça gêne
 - [ ] [XS] Vidéo : positions tirées à l'ouverture ; les garder dans le projet si on veut retrouver une composition
 - [ ] [S] Réécouter la boucle d'exemple avec le nouveau bitcrush sur Drums (50) et le delay de l'arpège à 100

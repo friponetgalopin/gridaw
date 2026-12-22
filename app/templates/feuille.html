@@ -129,7 +129,7 @@
   </div>
   <div class="video-corps">
     <div class="scene" id="video-scene">
-      <canvas id="video-image" role="img" aria-label="Une fenêtre par piste, ouverte de sa première à sa dernière note, qui montre sa forme d'onde ou sa vidéo"></canvas>
+      <canvas id="video-image" role="img" aria-label="Une fenêtre par piste, ouverte pendant ses notes, qui montre sa forme d'onde ou sa vidéo"></canvas>
       <p class="video-vide" id="video-vide" hidden></p>
     </div>
     <aside class="video-reglages" aria-label="Réglages de la vidéo">
@@ -146,6 +146,9 @@
       <section>
         <h3>Fenêtres</h3>
         <label class="reglage coche"><input type="checkbox" id="video-seules" data-reglage="seulesVideos"> Seulement les pistes vidéo</label>
+        <label class="reglage curseur">Fermer après un silence <output id="video-pause-valeur" for="video-pause"></output>
+          <input type="range" id="video-pause" data-reglage="pause" min="0" max="32" step="1">
+        </label>
         <label class="reglage">Vidéos
           <select id="video-cadrage" data-reglage="cadrage">
             <option value="entiere">entières</option><option value="remplir">plein cadre</option>

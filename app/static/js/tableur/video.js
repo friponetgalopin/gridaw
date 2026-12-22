@@ -1,6 +1,7 @@
 // @ts-check
 // La vidéo : chaque piste (pas les groupes) ouvre une fenêtre à sa première note, qui montre son oscilloscope, et la
-// referme à la fin de sa dernière ; la dernière ouverte passe devant. Une piste qui joue une vidéo importée montre
+// referme à la fin de sa dernière, ou pendant une pause plus longue que le réglage « pause » (rouverte à la note
+// suivante) ; la dernière ouverte passe devant. Une piste qui joue une vidéo importée montre
 // l'image que son sample joue à l'instant entendu (note = vitesse, start = où dans la vidéo), et garde la dernière
 // vue quand il se tait. Tout est dessiné dans un seul canvas, que l'export enregistre (export-video.js). Taille,
 // placement et habillage des fenêtres : reglages-video.js.
@@ -12,7 +13,7 @@ import { chargerFilms, films, vue } from "./films.js";
 import { app, lecteur } from "./main.js";
 import { estGroupe, sonA, sons } from "./modele.js";
 import { tracerOnde } from "./panneau.js";
-import { FORMATS, montrer, reglages, suivre } from "./reglages-video.js";
+import { FORMATS, PAUSE_JAMAIS, montrer, reglages, suivre } from "./reglages-video.js";
 import { couleurPiste } from "./rendu.js";
 import { instant } from "./samples.js";
 
@@ -214,6 +215,18 @@ function fenetre(ctx, piste, { x, y, w, h }, image) {
   ctx.fillText(nom === piste.nom ? nom : `${nom.trimEnd()}…`, x + w / 2, y + BARRE / 2 + 0.5);
 }
 
+/** Les moments où la fenêtre d'une piste est ouverte : ses sons, réunis tant que le silence entre deux ne dépasse
+ *  pas pause colonnes. */
+export function plages(liste, pause) {
+  const out = [];
+  for (const s of liste) {
+    const p = out.at(-1);
+    if (p && s.debut - p.fin <= pause) p.fin = s.fin;
+    else out.push({ debut: s.debut, fin: s.fin });
+  }
+  return out;
+}
+
 /** L'écran vide : ce qui manque pour qu'une fenêtre s'ouvre. */
 function vide(oui) {
   const p = $("video-vide");
@@ -248,13 +261,16 @@ function dessiner() {
   // à l'arrêt, toutes les fenêtres (on voit la composition) ; en lecture, celles des pistes entre le début de leur
   // première note et la fin de leur dernière
   const pos = lecteur.joue ? (lecteur.position(sortie.echelle > 0) ?? -1) : Infinity;
+  const pause = reglages.pause >= PAUSE_JAMAIS ? Infinity : reglages.pause;
   const pistes = app.projet.pistes
     .filter((piste) => !estGroupe(piste))
-    .map((piste, i) => ({ piste, i, debut: sons(piste)[0]?.debut, fin: sons(piste).at(-1)?.fin, premiere: premiereVideo(piste) }))
-    .filter((x) => x.debut !== undefined && (x.premiere || !reglages.seulesVideos));
+    .map((piste, i) => ({ piste, i, plages: plages(sons(piste), pause), premiere: premiereVideo(piste) }))
+    .filter((x) => x.plages.length && (x.premiere || !reglages.seulesVideos));
   vide(pistes.length === 0);
-  const ouvertes = pistes.filter((x) => pos === Infinity || (x.debut <= pos && pos < x.fin));
-  for (const { piste, premiere } of ouvertes.sort((a, b) => a.debut - b.debut || a.i - b.i)) {
+  const ouvertes = pistes
+    .map((x) => ({ ...x, plage: pos === Infinity ? x.plages[0] : x.plages.find((p) => p.debut <= pos && pos < p.fin) }))
+    .filter((x) => x.plage);
+  for (const { piste, premiere } of ouvertes.sort((a, b) => a.plage.debut - b.plage.debut || a.i - b.i)) {
     const { w, h: haut } = taille(premiere, l, h);
     const boite = positions.get(piste.id);
     const b = boite && boite.w === w && boite.h === haut ? boite : placer(piste.id, w, haut);

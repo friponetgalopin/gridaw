@@ -132,6 +132,15 @@ def test_exporter_video(tmp_path):
         page = navigateur.new_page(accept_downloads=True)
         page.goto(url + "/")
         page.keyboard.press("Escape")
+        # fenêtre fermée pendant un silence de plus de « pause » colonnes, rouverte à la note suivante
+        assert page.evaluate(
+            """async () => {
+                const { plages } = await import("/static/js/tableur/video.js");
+                const sons = [{ debut: 0, fin: 2 }, { debut: 4, fin: 6 }, { debut: 6, fin: 8 }, { debut: 12, fin: 13 }];
+                const bornes = (pause) => plages(sons, pause).map((p) => [p.debut, p.fin]);
+                return [bornes(2), bornes(1), bornes(0), bornes(Infinity)];
+            }"""
+        ) == [[[0, 8], [12, 13]], [[0, 2], [4, 8], [12, 13]], [[0, 2], [4, 8], [12, 13]], [[0, 13]]]
         page.click("#video-ouvrir")
         page.check("#video-seules")
         page.wait_for_timeout(
