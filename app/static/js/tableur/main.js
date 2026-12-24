@@ -138,7 +138,7 @@ async function sauver() {
 
 function dessiner() {
   app.parRang = dessinerFeuille(feuille, app.projet);
-  /** @type {HTMLInputElement} */ ($("tempo")).value = String(app.projet.tempo);
+  /** @type {HTMLInputElement} */ ($("tempo")).value = String(app.projet.tempo).replace(".", ",");
   /** @type {HTMLInputElement} */ ($("longueur")).value = String(app.projet.pas);
   /** @type {HTMLInputElement} */ ($("temps")).value = String(app.projet.temps);
   marquer(true);

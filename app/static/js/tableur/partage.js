@@ -3,7 +3,7 @@
 // partagée vient d'ailleurs : tout ce qui en sort est revalidé ici avant d'entrer dans la feuille.
 
 import { segmentsOnde } from "./courbes.js";
-import { EFFETS_GROUPE, MAX_COLONNES, arrondir, MAX_PARTIES, MAX_SAMPLES, MAX_VALEURS, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
+import { EFFETS_GROUPE, MAX_COLONNES, MAX_TEMPO, MIN_TEMPO, arrondir, arrondirTempo, MAX_PARTIES, MAX_SAMPLES, MAX_VALEURS, ONDES, OBLIGATOIRES, ORDRE, PALETTE, PARAMS, borner } from "./modele.js";
 
 const CLE = "gridaw:projet";
 
@@ -120,7 +120,7 @@ function samples(bruts, noms, version, grille) {
       // un son importé : seul son nom de fichier voyage, l'audio est dans le .gdw
       const fichier = typeof s.fichier === "string" && s.fichier.trim() ? s.fichier.trim().slice(0, 80) : echec("fichier de sample");
       // sa grille (la colonne de la ligne start) : celle de la feuille à l'import ; celle du projet s'il n'en a pas
-      const tempo = Number.isInteger(s.tempo) && s.tempo >= 40 && s.tempo <= 240 ? s.tempo : grille.tempo;
+      const tempo = s.tempo >= MIN_TEMPO && s.tempo <= MAX_TEMPO ? arrondirTempo(s.tempo) : grille.tempo;
       const temps = Number.isInteger(s.temps) && s.temps >= 1 && s.temps <= 16 ? s.temps : grille.temps;
       noms.push(nom);
       cles.push(cle);
@@ -142,7 +142,9 @@ export function valider(brut, noms = null, version = brut?.v ?? 1) {
   const pas = entier(brut.pas, 1, MAX_COLONNES);
   // colonnes par temps ; absent des liens d'avant le ternaire
   const temps = Number.isInteger(brut.temps) && brut.temps >= 1 && brut.temps <= 16 ? brut.temps : 4;
-  const tempo = entier(brut.tempo, 40, 240);
+  const tempo = typeof brut.tempo === "number" && brut.tempo >= MIN_TEMPO && brut.tempo <= MAX_TEMPO
+    ? arrondirTempo(brut.tempo)
+    : echec(`tempo ${brut.tempo}`);
   if (brut.pistes.length > 32) echec("trop de pistes");
   const source = version >= 2 ? brut.pistes : remonterGroupes(brut.pistes);
   const permisSamples = noms ?? [];

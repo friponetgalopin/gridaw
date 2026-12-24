@@ -61,6 +61,8 @@
       &::-webkit-inner-spin-button, &::-webkit-outer-spin-button { appearance: none; margin: 0; }
     }
     & #temps { width: calc(2ch + 6px); }
+    /* un tempo à décimales (33,33) élargit son champ là où le navigateur sait le faire */
+    @supports (field-sizing: content) { & #tempo { width: auto; min-width: calc(3ch + 6px); field-sizing: content; } }
   }
   .outil-rond {
     display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: 50%;

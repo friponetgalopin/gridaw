@@ -58,3 +58,39 @@ def test_start():
     assert r["depuis1"] > 0.01 and r["depuis2"] < r["depuis1"] / 50
     # les décimales passent la saisie, le lien et l'affichage
     assert r["relu"] == 1.25 and r["lu"] == 2.75 and r["texte"] == "2,75"
+
+
+def test_tempo_lent_a_virgule():
+    with _server() as url, sync_playwright() as p:
+        navigateur = _browser(p)
+        page = navigateur.new_page()
+        page.goto(url + "/")
+        page.keyboard.press("Escape")
+        page.fill("#tempo", "19")
+        page.keyboard.press("Enter")
+        assert "Le tempo va de 20 à 240" in page.text_content("#message")
+        page.wait_for_timeout(100)  # la feuille remet l'ancien tempo dans le champ, juste après le message
+        page.fill("#tempo", "33,333")  # la virgule comme le point
+        page.keyboard.press("Enter")
+        assert page.text_content("#message").startswith("Tempo : 33,33.")
+        page.click("#tempo")
+        page.keyboard.press("ArrowUp")
+        assert page.input_value("#tempo") == "34,33"
+        page.keyboard.press("ArrowDown")
+        page.fill("#tempo", "33.33")
+        page.keyboard.press("Enter")
+        # le lien garde le tempo à décimales
+        page.wait_for_timeout(300)
+        page.reload()
+        page.wait_for_timeout(300)
+        assert page.input_value("#tempo") == "33,33"
+        assert page.evaluate(
+            """async () => {
+                const s = await import("/static/js/tableur/partage.js");
+                const m = await import("/static/js/tableur/modele.js");
+                const q = m.nouveauProjet();
+                const t = (x) => { try { return s.valider({ ...q, tempo: x }).tempo; } catch { return null; } };
+                return [t(20), t(27.456), t(19.99), t(241), t("30")];
+            }"""
+        ) == [20, 27.46, None, None, None]
+        navigateur.close()

@@ -5,7 +5,7 @@
 import { PARCOURS } from "./etapes.js";
 import { boucleExemple } from "./exemple.js";
 import { app, changement, contexte, dire, lecteur, marquer, mode, muter, redessiner, tuto } from "./main.js";
-import { MAX_COLONNES, PARAMS, changerLongueur, fenteA } from "./modele.js";
+import { MAX_COLONNES, MAX_TEMPO, MIN_TEMPO, PARAMS, arrondirTempo, changerLongueur, fenteA } from "./modele.js";
 import { sonde } from "./audio.js";
 import { dessinerOscillo } from "./panneau.js";
 import * as pistes from "./pistes.js";
@@ -190,10 +190,22 @@ async function ouvrirExemple() {
 }
 // Entrée dans un champ de la barre : la valeur est prise (change) et la feuille reprend les touches
 for (const id of ["tempo", "longueur", "temps"]) $(id).addEventListener("keydown", (e) => e.key === "Enter" && feuille.focus());
+// ↑/↓ : un battement de plus ou de moins, comme dans les champs nombre (Maj : un dixième)
+$("tempo").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  const champ = /** @type {HTMLInputElement} */ (e.target);
+  const t = arrondirTempo(app.projet.tempo + (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 0.1 : 1));
+  champ.value = String(Math.min(MAX_TEMPO, Math.max(MIN_TEMPO, t))).replace(".", ",");
+  champ.dispatchEvent(new Event("change"));
+});
 $("tempo").addEventListener("change", (e) => {
-  const t = Math.round(Number(/** @type {HTMLInputElement} */ (e.target).value));
-  if (!(t >= 40 && t <= 240)) return dire("Le tempo va de 40 à 240 battements par minute.", true), changement();
-  muter(() => ((app.projet.tempo = t), `Tempo : ${t}.`));
+  // champ texte, pas nombre : la virgule (33,5) y est permise comme le point
+  const t = arrondirTempo(Number(/** @type {HTMLInputElement} */ (e.target).value.trim().replace(",", ".") || NaN));
+  if (!(t >= MIN_TEMPO && t <= MAX_TEMPO)) {
+    return dire(`Le tempo va de ${MIN_TEMPO} à ${MAX_TEMPO} battements par minute, décimales permises (33,5).`, true), changement();
+  }
+  muter(() => ((app.projet.tempo = t), `Tempo : ${String(t).replace(".", ",")}.`));
 });
 $("longueur").addEventListener("change", (e) => {
   const pas = Math.round(Number(/** @type {HTMLInputElement} */ (e.target).value));

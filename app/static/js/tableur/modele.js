@@ -19,6 +19,10 @@
 export const MAX_PARTIES = 8;
 export const MAX_VALEURS = 8;
 export const MAX_COLONNES = 512;
+export const MIN_TEMPO = 20;
+export const MAX_TEMPO = 240;
+/** Un tempo est gardé au centième (33,33). */
+export const arrondirTempo = (t) => Math.round(t * 100) / 100;
 export const MAX_SAMPLES = 16;
 export const PALETTE = 8; // nombre de couleurs de piste (définies dans les tokens CSS)
 
